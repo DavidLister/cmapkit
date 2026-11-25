@@ -1,0 +1,494 @@
+# Long colour maps from which a value can be read
+
+Status: exploratory. This note records one night's study of a question left
+open by [hdrmaps.md](hdrmaps.md). The measures and maps described here are
+not part of the public interface of cmapkit, no perceptual experiment
+supports them, and Section 8 lists what is unresolved. The companion file
+[absolute-maps-review.md](absolute-maps-review.md) says what to examine
+first.
+
+![The candidate maps, five references and the shipped maps, in normal vision and in simulated protan, deutan and tritan vision](img/absolute_maps.png)
+
+## 1. The question and the answer in brief
+
+The maps path10 and path20 of `cmapkit.hdrmaps` are long (302 and 594 in
+the measure of Section 3, against 107 for grey) but have no readable order:
+a value cannot be read from their colour bar. We ask how long a map can be
+while a reader can still read a value from the bar, for observers of normal
+vision and for protan, deutan and tritan observers at once.
+
+The answer depends on one quantity that we could not find measured: the
+colour difference δ within which a reader matches a colour in an image to a
+colour on the bar. Section 3 defines a map as locatable up to δ0 if, for
+every tolerance below δ0, the colours of the bar that match a given colour
+form one interval about its true place. Under that definition, with
+lightness that rises throughout, and with speed held within a factor of
+1.86 for every observer, the longest maps found were as follows.
+
+| Locatable up to δ0 | L normal | L protan | L deutan | L tritan |
+|---|---|---|---|---|
+| any tolerance (map `mono`) | 200 | 169 | 166 | 173 |
+| about 19 (`loc20`) | 268 | 237 | 233 | 218 |
+| about 8 (`loc10`) | 327 | 292 | 290 | 266 |
+| about 4.4 (`loc5`) | 360 | 314 | 314 | 298 |
+
+The strictest condition therefore allows a map about 1.9 times as long as
+grey in normal vision and 1.6 times for the colour-deficient observers, and
+relaxing the tolerance to 4.4 raises these to 3.4 and 2.8. The gain in the
+precision of a reading is smaller than the gain in length, about a factor
+of two at best (Section 6). Normal vision alone would allow far more (758
+at δ0 near 19); the protan and deutan observers, whose colours lie nearly
+on a surface, set the limit. The results are local optima under one colour
+difference formula, and the property of being locatable at any tolerance
+does not survive a moderate change of the weight given to lightness
+(Section 7).
+
+## 2. Earlier work
+
+Ware (1988) separated two uses of a colour sequence: reading the quantity
+at a point against a key (metric information) and seeing the shape of the
+surface (form information). In his first experiment ten observers matched a
+disc at the centre of a surface to a key of sixteen steps. A sequence that
+approximated the spectrum gave readings significantly more accurate than
+grey, saturation or red to green sequences, with a mean error less than a
+third of any other, and the errors of the grey sequences lay away from the
+colour of the surround, as simultaneous contrast predicts. He recommended a
+sequence "that increases monotonically in luminance, while cycling through
+a range of hues", and described it as a spiral upward through colour space.
+The error sizes are given only in figures, in steps of the key. Reda,
+Nalawade and Ansah-Koi (2018) repeated the comparison with ninety
+participants who located a stated value on a map with a legend. Every
+coloured map they tried gave smaller errors than grey, a rainbow the
+smallest, and a cubehelix map an error between those of grey and the
+rainbow.
+
+The helix of rising lightness has been built several times. Green (2011)
+made cubehelix as a helix about the diagonal of the RGB cube with rising
+perceived intensity. Kovesi (2015) made maps of uniform contrast in CIELAB
+and argued that lightness carries fine spatial detail; his paper does not
+treat the length of a map or the accuracy of readings. Crameri, Shephard
+and Heron (2020) require a scientific map to be perceptually uniform,
+ordered, readable by colour-deficient observers and readable in grey, and
+batlow is such a map. Nuñez, Anderton and Renslow (2018) made cividis, which
+runs from blue to yellow with linearly rising lightness and looks nearly
+the same to protan and deutan observers. Moreland (2009) lists among the
+requirements of a map a maximal perceptual resolution and an order that is
+the same for all people.
+
+Bujack et al. (2018) gave definitions that can be computed. As restated by
+Nardini et al. (2021), whose text we could read, their discriminative power
+is the length of the map or the mean of its speeds, their legend-based
+order is invertibility, measured by the least distance between two colours
+of the map, and intrinsic order asks of every three values i < j < k that
+the colour difference between the outer two exceed both of the others. We
+did not see the 2018 paper itself, and Nardini et al. attribute intrinsic
+order to a companion paper. The locating condition of Section 3 is close to
+intrinsic order and was arrived at from the reading task.
+
+Two experiments bear on whether a long map helps. Liu and Heer (2018) asked
+which of two colours lay nearer a reference, found viridis the most
+accurate and jet the least, and state that they were not studying how well
+an exact quantity is extracted. Reda and Szafir (2021) found that observers
+picked the odd field out of four more accurately with maps that cross many
+nameable colours, rainbows included.
+
+The condition of Section 3 at an unlimited tolerance is known in geometry.
+A curve has increasing chords if, of four points in order along it, the
+outer two are at least as far apart as the inner two. Rote (1994) proved
+that a plane curve with increasing chords is at most 2π/3 (about 2.09)
+times as long as the distance between its ends, and that this is attained;
+in three dimensions he proved a factor below 30. Dumitrescu and Lángi
+(2025) report that the longest example known in three dimensions has a
+factor of about 3.09.
+
+## 3. Definitions
+
+Let u(t) be the colour of the map at the value t in [0, 1], for one
+observer, in the coordinates of [hdrmaps.md](hdrmaps.md), Section 5:
+CAM16-UCS under a mid-grey surround with a lightness weight of 0.77
+(`paths.PATH_VIEW`), in which the first coordinate is J'/0.77. The
+colour-deficient observers are simulated by the method of Machado et al.
+(2009) at full severity. The length L of the map is the length of the curve
+u, and its speed is the colour difference per unit of t. Let
+
+$$d(s, t) = |u(s) - u(t)|. \tag{1}$$
+
+A reader who sees the colour u(t) in an image looks for the place on the
+bar with the same colour. The two colours are seen apart and on different
+surrounds, so the match is uncertain. We model the uncertainty by a single
+number, the tolerance δ: the reader may settle on any place s of the set
+
+$$A(t, \delta) = \{\, s : d(s, t) \le \delta \,\}. \tag{2}$$
+
+The reading error at the tolerance δ is
+
+$$E(t, \delta) = \max_{s \in A(t, \delta)} |s - t|, \tag{3}$$
+
+a fraction of the range. We report its mean over t, written Ē(δ). For a
+straight map of uniform speed E = δ/L, so that Ē falls as the map
+lengthens. A map that returns near an earlier colour has places far from t
+in A(t, δ), and E is then large however long the map is.
+
+A map is locatable up to δ0 if A(t, δ) is a single interval for every t and
+every δ < δ0. Equivalently, as s moves away from t in either direction,
+d(s, t) does not fall until it has passed δ0, and does not return below δ0
+afterwards. The largest such δ0 is the locating tolerance of the map. Below
+it a colour has one place on the bar and a small error of matching gives a
+small error of reading. At it some colour acquires a second place, apart
+from the first.
+
+A map whose locating tolerance is unlimited is called distance-monotone
+here: d(s, t) never falls as s moves away from t. This is the property of
+increasing chords of Section 2, applied to u for each observer. It is the
+strongest form of the condition that colours far apart in the data be far
+apart in colour, and it is stronger than the separation of
+[hdrmaps.md](hdrmaps.md), Section 6, which asks only that d exceed a
+constant beyond a tenth of the range.
+
+The locating conditions say where a colour lies on the bar but not which
+end of the bar is the greater. For that we use the conventional rule that
+lightness rises with the data, for every observer. Two measures describe
+it: the fall of J', the total of its decreases along the map, which is zero
+for a map of monotone lightness; and the lightness share, the rise of the
+first coordinate divided by the length traversed, taken over the whole map
+and as its least value over windows of 1/64 of the range. Grey has a share
+of 1. A share near zero over a window means that the map there changes hue
+or chroma at nearly constant lightness.
+
+All four measures are computed by `cmapkit.hdrmaps.readable.readability`
+from 600 samples of the map. In finding the locating tolerance, a fall of
+d of less than 0.5 below its greatest earlier value is ignored, so that the
+rounding of a table is not counted.
+
+## 4. Bounds
+
+Three limits on the length follow from the definitions.
+
+Lightness. The first coordinate runs from 23 at black to 130 at white, a
+range of 107 (J' from 18 to 100), for every observer, since the simulation
+leaves the greys unchanged. A map whose lightness share is at least r
+throughout has
+
+$$L \le 107 / r. \tag{4}$$
+
+Monotone lightness alone (r near zero) does not limit the length.
+
+Increasing chords. For protan and deutan observers the gamut is nearly a
+surface: the standard deviation of its colours about their best plane is
+2.4 and 2.5, against 15 for normal vision and 4.8 for tritan. If it were
+exactly a plane, the theorem of Rote (1994) would limit a distance-monotone
+map to 2π/3 times the distance between its ends, and that distance is at
+most the diameter of the gamut, 113 for protan and 115 for deutan. The
+limit is then about 240. It is not rigorous here, because the surface is
+curved and has some thickness. In three dimensions the proven factor is
+below 30 and the longest known example has 3.09, which for ends 107 apart
+would be 330.
+
+Thickness. A curve that is locatable up to δ0 and turns no more sharply
+than a circle of diameter δ0 has a thickness of δ0 in the sense of
+[hdrmaps.md](hdrmaps.md), equation (4). Tubes of diameter δ0 about its
+parts do not overlap and lie within δ0/2 of the gamut, so that
+
+$$L \le \frac{V(\delta_0 / 2)}{\pi \delta_0^2 / 4}, \tag{5}$$
+
+where V(r) is the volume of the set of points within r of the observer's
+gamut. The values, found on a grid, are
+
+| δ0 | normal | protan | deutan | tritan |
+|---|---|---|---|---|
+| 5 | 14 900 | 1 800 | 1 830 | 6 550 |
+| 10 | 4 640 | 990 | 1 000 | 2 350 |
+| 20 | 1 710 | 590 | 590 | 1 020 |
+| 40 | 790 | 390 | 390 | 560 |
+
+For normal vision the bound falls as 1/δ0², and for protan and deutan
+vision nearly as 1/δ0, as for a surface. Equation (5) ignores the
+conditions on lightness and on speed and is loose: the maps of Section 6
+reach between a sixth and a half of it for the protan observer.
+
+## 5. Construction
+
+The function `readable.lengthen` adapts the curve optimiser of
+[hdrmaps.md](hdrmaps.md), Section 5. The map is the polyline through M
+points, with coordinates u_i in normal vision and u_i^o for the observer o.
+The step ℓ, and so the length (M − 1)ℓ, is maximised under the conditions
+
+$$|u_{i+1} - u_i| = \ell, \tag{6}$$
+
+$$|u_i^o - u_j^o| \ge \min(|u_i^o - u_{j-1}^o|,\ \delta_0), \qquad |u_i^o - u_j^o| \ge \min(|u_{i+1}^o - u_j^o|,\ \delta_0) \quad (j \ge i + 2), \tag{7}$$
+
+$$|u_i^o - u_{i+2}^o| \ge \min\!\left(\tfrac{1}{\sqrt 2}\,(|u_i^o - u_{i+1}^o| + |u_{i+1}^o - u_{i+2}^o|),\ \delta_0\right), \tag{8}$$
+
+$$J_{i+1}^o - J_i^o \ge r\,\ell, \tag{9}$$
+
+for every observer, together with the limits on the other observers' steps
+of [hdrmaps.md](hdrmaps.md), equation (5), with b = 0.3 and q = 0.7, and
+the sRGB cube. Equation (7) is the locating condition at the points.
+Equation (8) limits the turn at each point to 90° for equal steps. Without
+it the points satisfy (7) while the polyline does not: at a sharper corner
+the distance from a place just before the corner falls just after it, and
+maps built without (8) had locating tolerances near 3.5 in place of an
+unlimited one. Equation (9) makes the lightness rise, with r = 0.05. The
+lightness floor and ceiling of the shipped maps are not applied, so the
+maps run from near black to near white. The method is sequential linear
+programming in a trust region, with each condition elastic at a penalty.
+
+The start is a helix of rising lightness about the grey axis
+(`readable.helix`), with its chroma a fraction of the greatest the gamut
+holds at each lightness and hue, resampled to M points at equal steps. The
+maps reported here are `mono` (δ0 unlimited, M = 40, from a helix of three
+turns at 0.6 of the chroma), `loc20` (δ0 = 20, M = 60, two turns at 0.9),
+`loc10` (δ0 = 10, M = 60, three turns at 0.6) and `loc5` (δ0 = 5, M = 100,
+started from `loc10`). They are built by `tools/absolute_maps.py build` in
+about two and a half minutes together, and stored in
+`docs/data/absolute_maps.json`.
+
+## 6. Results
+
+### 6.1 The maps
+
+The table gives, for each map: the length in normal vision and the least
+length over the four observers; the locating tolerance δ0 in normal vision
+and its least value over the observers; the mean reading error Ē, in per
+cent of the range, of the observer for whom it is greatest, at tolerances
+of 5, 10 and 20; the worst ratio of speeds p95/p5 of
+[hdrmaps.md](hdrmaps.md); the greatest fall of J'; and the least lightness
+share over windows. It is printed by `tools/absolute_maps.py table`.
+
+| Map | L normal | L least | δ0 normal | δ0 least | Ē(5) | Ē(10) | Ē(20) | p95/p5 | J' fall | least share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| grey | 107 | 107 | none | none | 4.8 | 9.6 | 18.9 | 1.63 | 0 | 1.00 |
+| cividis | 106 | 98 | none | none | 5.2 | 10.6 | 21.2 | 1.38 | 0 | 0.72 |
+| viridis | 132 | 108 | none | none | 4.9 | 9.9 | 19.9 | 2.71 | 0 | 0.34 |
+| batlow | 138 | 118 | none | 59.0 | 4.7 | 9.9 | 21.1 | 2.51 | 0 | 0.21 |
+| CET-L20 | 164 | 134 | 41.4 | 33.7 | 4.7 | 9.8 | 20.2 | 4.53 | 0 | 0.18 |
+| cubehelix | 203 | 157 | 26.6 | 24.5 | 4.2 | 8.2 | 16.1 | 5.14 | 0 | 0.25 |
+| turbo | 251 | 202 | 32.4 | 4.9 | 4.9 | 9.6 | 17.8 | 11.83 | 64.5 | −1.00 |
+| path10 | 302 | 273 | 9.7 | 2.3 | 7.0 | 20.2 | 43.2 | 1.25 | 76.6 | −1.00 |
+| path20 | 594 | 498 | 2.1 | 0.6 | 5.8 | 24.1 | 41.8 | 1.52 | 117.0 | −1.00 |
+| mono | 200 | 166 | none | none | 3.6 | 7.6 | 16.6 | 1.89 | 0 | 0.24 |
+| loc20 | 268 | 218 | 19.6 | 18.9 | 2.8 | 5.9 | 13.1 | 1.87 | 0 | 0.05 |
+| loc10 | 327 | 266 | 8.8 | 8.3 | 2.3 | 5.1 | 14.3 | 1.86 | 0 | 0.04 |
+| loc5 | 360 | 298 | 4.8 | 4.4 | 2.1 | 5.5 | 14.1 | 1.84 | 0 | 0.05 |
+
+The published maps of monotone lightness are distance-monotone or nearly
+so, and short. Their extra length over grey brings almost no gain in the
+reading error of the worst observer: viridis and batlow are 132 and 138
+long in normal vision but 108 and 118 for the observer who sees them
+shortest, and their speed is uneven. cubehelix is as long as `mono` in
+normal vision, with a locating tolerance of 24.5 and a speed ratio of 5.1.
+turbo has a locating tolerance of 32 in normal vision and 4.9 for the
+deutan observer, to whom its two halves look alike.
+
+The shipped maps are not locatable beyond a tolerance of 2.3 (path10) and
+0.6 (path20). At a tolerance of 5 their reading errors, 7.0 and 5.8 per
+cent, already exceed that of grey, and at 10 they are 20 and 24 per cent.
+This is the limitation stated in [hdrmaps.md](hdrmaps.md), Section 7, as a
+number. The locating tolerance of path20 in normal vision, 2.1, is below
+its separation of 3.8. The separation ignores places less than a tenth of
+the range apart, and the corners of the map, of up to 133°, are the likely
+cause; this was not examined.
+
+The candidate maps have the locating tolerances they were built for, less a
+shortfall between the points of the polyline (8.3 for 10, 4.4 for 5). Their
+speed ratio is at the limit that b = 0.3 allows, 1.86. `mono` reduces the
+reading error of the worst observer from the 4.8 per cent of grey to 3.6
+at a tolerance of 5, and `loc5` to 2.1. In normal vision alone the figures
+are 2.6 for `mono` and 1.5 for `loc5`. At a tolerance of 20 the gain is
+small for every map: 18.9 for grey against 13.1 to 16.6.
+
+### 6.2 Value lookup
+
+The figure below shows the sets A(t, δ) directly. In each panel the value
+shown, t, runs across and the places s of the bar run up, and the shaded
+regions are the pairs whose colours differ by at most 20, 10 and 5. A map
+from which values can be read has a narrow band about the diagonal. The
+width of the band measured upward is twice the reading error. Shading away
+from the diagonal marks second places.
+
+![For each map and observer, the places on the bar whose colour is within 20, 10 and 5 of the colour shown](img/absolute_maps_lookup.png)
+
+The bands of grey, cividis and viridis are wide and clean. Those of the
+candidate maps are narrower and stay single at the tolerance each was built
+for; `loc10` and `loc5` show spurs at a tolerance of 20, where neighbouring
+turns of the curve are taken for one another. cubehelix and turbo have wide
+patches for the protan and deutan observers where the map moves along the
+direction those observers do not see. path10 and path20 have narrow bands
+with second places scattered over the range.
+
+### 6.3 Length against tolerance
+
+![Left: length against locating tolerance, each the least over the four observers. Right: mean reading error of the worst observer against the tolerance of the match](img/absolute_maps_tradeoff.png)
+
+The left panel is the trade-off asked for. The four candidate maps trace a
+frontier from 166 at an unlimited tolerance to 298 at 4.4 (least over the
+observers), and the published maps lie below it. path10 lies near the
+frontier and path20 far beyond its end: a tolerance of 0.6 buys a least
+length of 498. The right panel shows that the tolerance at which a map is
+used matters more than its length. Below a tolerance of about 3 the long
+maps read best. Between 5 and 20 the candidate maps read best, by a factor
+of up to two over grey. Above 20 every map of monotone lightness reads
+alike, and the path maps read worst at every tolerance above 5.
+
+### 6.4 The cost of the conditions
+
+The colour-deficient observers. With the conditions applied in normal
+vision alone, the longest distance-monotone map found was 243 long (against
+200), and the longest locatable up to 20 was 758 (against 268; M = 120,
+locating tolerance 18.5 as measured). Neither can be read by the protan
+observer, for whom their locating tolerances are 1.0 and 0.2 and the
+lightness of the second falls by 32. The factor of nearly three at δ0 = 20
+is the difference between filling a volume and filling a surface
+(Section 4).
+
+The lightness share. With δ0 unlimited, raising r of equation (9) from 0.05
+to 0.5 shortens the map from 200 to 185, and to 0.7, to 149. The
+distance-monotone condition already keeps the share above 0.24, so that (9)
+costs little. At δ0 = 10 the least share lies at its limit of 0.05, and
+raising r to 0.15 and 0.3 gave lengths of 265 and 237 in place of 327 to
+337. A map locatable only up to a small tolerance gains its length from
+stretches of nearly constant lightness.
+
+Uniformity. Narrowing the band from b = 0.3 to 0.2 at an unlimited
+tolerance shortened the map from 200 to 190.
+
+A margin. Equation (7) holds with equality at many pairs of points. Asking
+instead that the distance grow by at least 0.05, 0.1 or 0.2 of a step at
+each step outward gave lengths of 194, 187 and 175.
+
+Starts. Twenty-four helices of one to three turns, of both senses and three
+starting hues, were optimised at an unlimited tolerance. Twenty-three ended
+between 188 and 200 and one at 170, so the figure of 200 does not rest on
+one start. At δ0 = 10 the results of forty-two starts of one to six turns
+ranged from 207 to 337, and three starts of five and six turns did not
+converge. None of eight starts at δ0 = 5, of six and nine turns, converged;
+`loc5` was therefore started from `loc10`.
+
+## 7. Limitations
+
+- The model of reading is a guess. Equation (2) treats the uncertainty of a
+  match as a ball of one radius in CAM16-UCS. Ware (1988) found the errors
+  of grey maps to be systematic, caused by simultaneous contrast, and much
+  larger than those of a sequence of hues; a ball in which lightness counts
+  as much as hue is then wrong in the direction that favours lightness. No
+  value of δ has been measured. The published experiments report errors in
+  steps of a key or per cent of the range, for whole maps.
+- The results depend on the weight of lightness. Measured with a weight of
+  1.0 in place of 0.77 (the standard CAM16-UCS), the locating tolerance of
+  `mono` falls from unlimited to about 7; with lightness counted half as much
+  (a weight of 1.54) those of all four candidates fall to about 2, that of
+  cubehelix to 3.3 and that of cividis to 7.5, while grey remains
+  unlimited. A map built to the edge of condition (7) under one measure is
+  not locatable under a neighbouring one. With the margin of 0.2 of
+  Section 6.4 the tolerance under the standard weight is 27.
+- CAM16-UCS is fitted to small and moderate colour differences. Condition
+  (7) at an unlimited tolerance compares distances of up to 100, where the
+  formula is not known to be valid.
+- The locating tolerance is sensitive to rounding. Sampled to 256 entries
+  of 8 bits, as a display would show it, `mono` has a locating tolerance of
+  25.6 and cubehelix 11.7 in place of 24.5, with the allowance of 0.5 for
+  falls. With an allowance of 1.0 the tolerances of `loc10` and `loc5` rise
+  from 8.3 and 4.4 to 8.8 and 5.0; with 0.25 they fall to 7.3 and 3.7.
+- The maps are local optima of a problem with many of them, found from
+  helical starts only, and the conditions hold at the points of a polyline.
+  The values for δ0 of 10 and 5 are the best of a small number of runs and
+  could be improved. The longest lengths in normal vision alone (Section
+  6.4) were found with steps of 6 to 12, coarse against the tolerance.
+- The candidate maps are held to a speed ratio of 1.86 at their points and
+  measure up to 1.89 by p95/p5 and 2.2 by max/min, against 1.25 for path10.
+  They are less uniform than the shipped maps and than cividis.
+- Monotone lightness is taken as the sign of order without test. Where the
+  lightness share is 0.05, the lightness rises by 0.05 of each step and hue
+  carries the rest; whether a reader perceives the order there is not
+  known.
+- The maps run from near black to near white. On a white page or a dark
+  screen their ends merge with the surround, and the lightness limits that
+  MCCP calibrated for visibility are not applied.
+- The simulation of colour vision is a model at full severity. The maps
+  have not been seen by colour-deficient observers, nor judged by any
+  observer on a calibrated display.
+- The bounds of Section 4 are loose or not rigorous. No upper bound is
+  given that the constructions approach.
+
+## 8. Open questions
+
+1. What is the tolerance of a match between an image and a colour bar, in
+   CAM16-UCS, and is it larger along lightness than along hue? The whole
+   trade-off of Section 6.3 turns on this number. An experiment of the kind
+   of Ware (1988) or Reda et al. (2018), with these maps and with grey,
+   would give it.
+2. Should the locating condition be asked under a family of measures (a
+   range of lightness weights), so that the result does not sit on the edge
+   of one of them? The cost in length is not known.
+3. Is a least lightness share of 0.05 enough for order, or is something
+   near the 0.24 of `mono` needed? The answer decides between `mono` and
+   the longer maps.
+4. Is there a use for a map between `mono` and path10: one that can be read
+   to a few per cent and also shows more structure than viridis? The ripple
+   figure of [hdrmaps.md](hdrmaps.md) drawn for these maps would show the
+   second property.
+5. Can the limit of about 240 for a surface be made rigorous for the protan
+   and deutan gamuts, and is 166 to 173 near the true maximum under the
+   speed and lightness conditions?
+6. Would a start other than a helix, such as a zigzag in the plane of
+   lightness and blue to yellow that protan and deutan observers share, do
+   better for those observers?
+
+## 9. Use
+
+```python
+import numpy as np
+from cmapkit.hdrmaps import readable
+
+r = readable.readability(lut)             # lut: sRGB (n, 3) at equal steps
+r["deutan"]["locating_tolerance"]         # inf for a distance-monotone map
+r["deutan"]["error"][10.0]                # (worst, mean) reading error
+r["deutan"]["lightness"]                  # low, high, rise, fall, share, least_share
+
+x0 = readable.helix(turns=2, chroma=0.6, hue=30)
+x, info = readable.lengthen(x0, tolerance=20.0, band=0.3, least_step=0.7, rise=0.05)
+```
+
+`tools/absolute_maps.py` builds the candidate maps, prints the table of
+Section 6.1 and draws the figures. The rows and points for batlow and
+CET-L20 need their published tables (`--tables`), which are not distributed
+with cmapkit. The module is exploratory and its
+interface may change.
+
+## References
+
+- Bujack, R., Turton, T. L., Samsel, F., Ware, C., Rogers, D. H., and
+  Ahrens, J. (2018). The good, the bad, and the ugly: a theoretical
+  framework for the assessment of continuous colormaps. IEEE Transactions on
+  Visualization and Computer Graphics 24(1), 923–933. (Not seen; cited
+  through Nardini et al. 2021.)
+- Crameri, F., Shephard, G. E., and Heron, P. J. (2020). The misuse of
+  colour in science communication. Nature Communications 11, 5444.
+- Dumitrescu, A., and Lángi, Z. (2025). Preprint, arXiv:2509.01580.
+- Green, D. A. (2011). A colour scheme for the display of astronomical
+  intensity images. Bulletin of the Astronomical Society of India 39,
+  289–295.
+- Kovesi, P. (2015). Good colour maps: how to design them. arXiv:1509.03700.
+- Liu, Y., and Heer, J. (2018). Somewhere over the rainbow: an empirical
+  assessment of quantitative colormaps. Proceedings of CHI 2018, 1–12.
+- Machado, G. M., Oliveira, M. M., and Fernandes, L. A. F. (2009). A
+  physiologically-based model for simulation of color vision deficiency.
+  IEEE Transactions on Visualization and Computer Graphics 15(6), 1291–1298.
+- Moreland, K. (2009). Diverging color maps for scientific visualization.
+  Advances in Visual Computing (ISVC 2009), Lecture Notes in Computer
+  Science 5876, 92–103.
+- Nardini, P., Chen, M., Bujack, R., Böttinger, M., and Scheuermann, G.
+  (2021). Computer Graphics Forum 40(3), 361–373.
+- Nuñez, J. R., Anderton, C. R., and Renslow, R. S. (2018). Optimizing
+  colormaps with consideration for color vision deficiency to enable
+  accurate interpretation of scientific data. PLOS ONE 13(7), e0199239.
+- Reda, K., Nalawade, P., and Ansah-Koi, K. (2018). Graphical perception of
+  continuous quantitative maps: the effects of spatial frequency and
+  colormap design. Proceedings of CHI 2018.
+- Reda, K., and Szafir, D. A. (2021). Rainbows revisited: modeling effective
+  colormap design for graphical inference. IEEE Transactions on
+  Visualization and Computer Graphics 27(2), 1032–1042.
+- Rote, G. (1994). Curves with increasing chords. Mathematical Proceedings
+  of the Cambridge Philosophical Society 115(1), 1–12.
+- Ware, C. (1988). Color sequences for univariate maps: theory, experiments
+  and principles. IEEE Computer Graphics and Applications 8(5), 41–49.
