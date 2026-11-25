@@ -110,6 +110,17 @@ RECIPES = {
                      settings=dict(warmth=dict(normal=0.01, protan=0.0025, deutan=0.0025))),
     "heatP-n": dict(tolerance=None, m=40, start="mpl:plasma",
                     settings=dict(warmth=0.01, warm_kinds=("normal",))),
+    # The same with the turn at each point limited to 30 degrees (-s, -mids,
+    # -pds): the maps above gain a part of their length by turns of 90
+    # degrees at alternate points, which the reading error does not reward.
+    "heatA-s": dict(tolerance=None, m=60, start="heatA-n",
+                    settings=dict(warmth=0.01, warm_kinds=("normal",), turn=30.0)),
+    "heatA-mids": dict(tolerance=None, m=40, start="heatA-n",
+                       settings=dict(warmth=0.01, warm_kinds=("normal",), turn=30.0,
+                                     j_range=(30, 92))),
+    "heatA-pds": dict(tolerance=None, m=40, start="heatA-n",
+                      settings=dict(warmth=dict(normal=0.01, protan=0.0025, deutan=0.0025),
+                                    turn=30.0)),
     "heatA-u": dict(tolerance=None, m=40, start="heatA-n",
                     settings=dict(warmth=0.01, warm_kinds=("normal",),
                                   order_kinds=("normal",))),

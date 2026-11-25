@@ -264,3 +264,18 @@ def test_lengthen_with_order_for_normal_vision_alone():
     for o in u[1:]:                                    # the steps of the others stay in the band
         st = np.linalg.norm(np.diff(o, axis=0), axis=1)
         assert st.max() / st.min() < 1.3 / 0.7 + 0.05
+
+
+def test_effective_length_does_not_count_a_fine_zigzag():
+    d = readable.distance_matrix(_line(m=400))
+    assert readable.effective_length(d, 10.0) == pytest.approx(100.0, rel=0.05)
+    # A zigzag with corners of 90 degrees and legs of 4: longer by the square
+    # root of 2, and little better read at a tolerance of 10.
+    k = np.arange(801)
+    along = k * 100.0 / 800
+    p = 2 * np.sqrt(2.0)
+    side = np.abs(along % (2 * p) - p)
+    u = np.stack([along, side, 0 * along], -1)
+    length = np.linalg.norm(np.diff(u, axis=0), axis=1).sum()
+    assert length == pytest.approx(100.0 * np.sqrt(2.0), rel=0.03)
+    assert readable.effective_length(readable.distance_matrix(u), 10.0) < 112.0

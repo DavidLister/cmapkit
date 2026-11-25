@@ -5,6 +5,7 @@ Usage:
     python tools/order_maps.py trials [GROUP ...] [--seconds S]
     python tools/order_maps.py show [GROUP ...]
     python tools/order_maps.py table
+    python tools/order_maps.py turns
     python tools/order_maps.py cues
     python tools/order_maps.py figures [--out DIR]
 
@@ -22,14 +23,19 @@ each result in docs/data/order_trials.json; a trial is cut off after
     rate      heatA-n at several rates of rise of the heat index
     normal    order for normal vision alone, uniform steps for every observer
     two       maps of two scales: lightness rising over a span of steps
+    observers the heat index rising for some observers and for all, from heatA
+    turn      the turn at each point limited to 30, 45 or 60 degrees
 
 and take from a few minutes to half an hour each on 24 cores. show prints
-the stored results. table prints the table of section 8 of the note, and
-cues that of section 7.2 (contrast against a background, and chroma).
+the stored results. table prints the table of section 8 of the note,
+turns that of section 5.1 (the turns of each polyline and its effective
+length), and cues that of section 7.2 (contrast against a background, and
+chroma).
 figures draws, in docs/img, order_maps_warm.png, order_maps_family.png,
 order_maps_other.png (colour bars beside the path in the plane of L* and
 the heat index, as tools/absolute_maps.py draws them), order_maps_rate.png
-(length against the change of the heat index, from the stored trials) and
+(length and effective length against the change of the heat index, from
+the stored trials) and
 order_maps_ripple.png (a ramp with a ripple shown through some of the maps).
 """
 
@@ -60,7 +66,7 @@ def _trials():
     """The groups of trials: dict group -> list of (label, start, stages,
     settings over absolute_maps.COMMON). Starts are those of
     absolute_maps.start_of."""
-    g = {k: [] for k in ("warm", "family", "rate", "normal", "two")}
+    g = {k: [] for k in ("warm", "family", "rate", "normal", "two", "observers", "turn")}
 
     def add(group, label, start, stages, **settings):
         g[group].append((f"{group}/{label}", start, stages, settings))
@@ -149,6 +155,33 @@ def _trials():
             add("normal", f"warm/{t}/{name}", f"mpl:{name}", m, tolerance=tol, order_kinds=N,
                 rise=None, warmth=0.005, warm_kinds=N)
 
+    # Which observers limit a map whose heat index rises for several: from
+    # heatA, of low chroma, and from heatA-pd.
+    small = dict(protan=0.0025, deutan=0.0025, tritan=0.0025)
+    for label, kinds in (("all", ALL), ("no-tritan", ("normal", "protan", "deutan")),
+                         ("no-protan-deutan", ("normal", "tritan")), ("normal", N)):
+        add("observers", f"heatA/{label}", "heatA", [40],
+            warmth={k: 0.01 if k == "normal" else small[k] for k in kinds})
+    add("observers", "heatA-pd/all", "heatA-pd", [40], warmth=dict(small, normal=0.01))
+
+    # A limit on the turn at each point, in place of 90 degrees.
+    for turn in (30.0, 45.0, 60.0):
+        t = f"{turn:.0f}"
+        for name, st, m in (("cividis", "mpl:cividis", 40), ("heatA-n", "heatA-n", 40),
+                            ("heatA-n-60", "heatA-n", 60), ("plasma", "mpl:plasma", 40),
+                            ("heatP-n", "heatP-n", 40), ("heatA-n2", "heatA-n2", 60)):
+            add("turn", f"{t}/heat/{name}", st, [m], turn=turn, **BASE)
+        add("turn", f"{t}/heat-mid/heatA-n", "heatA-n", [40], turn=turn, j_range=(30, 92), **BASE)
+        add("turn", f"{t}/heat-pd/heatA-n", "heatA-n", [40], turn=turn,
+            warmth=dict(normal=0.01, protan=0.0025, deutan=0.0025))
+        add("turn", f"{t}/light/mono", "mono", [40], turn=turn)
+        add("turn", f"{t}/light/helix3", dict(turns=-3, chroma=0.6, hue=30), [40], turn=turn)
+        add("turn", f"{t}/light-normal/mono", "mono", [40], turn=turn, order_kinds=N)
+        add("turn", f"{t}/light-normal-20/helix3", dict(turns=-3, chroma=0.6, hue=30), [60],
+            turn=turn, tolerance=20.0, order_kinds=N)
+        add("turn", f"{t}/warm/bwr", "mpl:bwr", [40], turn=turn, rise=None, warmth=0.005,
+            warm_kinds=N)
+
     for r in (0.2, 0.3):
         add("normal", f"light/20/helix3-rise{r}", dict(turns=-3, chroma=0.6, hue=30), [60],
             tolerance=20.0, order_kinds=N, rise=r)
@@ -191,13 +224,15 @@ def measures(lut):
         L=[round(a[o]["length"], 1) for o in obs],
         tol=tol("locating_tolerance"), tol_apart=tol("locating_tolerance_apart"),
         E10=[round(100 * r[o]["error"][10.0][1], 1) for o in obs],
+        eff5=[round(r[o]["effective"][5.0], 1) for o in obs],
+        eff10=[round(r[o]["effective"][10.0], 1) for o in obs],
         L_back=[round(c[o]["L_back"], 2) for o in obs],
         H_back=[round(c[o]["H_back"], 2) for o in obs],
         L_scale=[round(c[o]["L_scale"], 2) for o in obs],
         H_scale=[None if np.isnan(c[o]["H_scale"]) else round(c[o]["H_scale"], 2) for o in obs],
         H_range=[round(float(np.ptp(readable.heat(readable._seen(
             readable._resample(lut, 600), OBSERVERS[o])))), 2) for o in obs],
-        dL=[round(c[o]["dL"], 1) for o in obs], dH=[round(sign * c[o]["dH"], 2) for o in obs],
+        dL=[round(c[o]["dL"], 1) for o in obs], dH=[round(float(sign * c[o]["dH"]), 2) for o in obs],
         p95=round(max(v["speed_p95_p5"] for v in a.values()), 2),
         light=[round(sh[o]["light"], 2) for o in obs],
         least_light=[round(sh[o]["least_light"], 2) for o in obs],
@@ -248,7 +283,8 @@ def show(groups):
 # The maps of the note, in the order of its table, and the figures.
 
 WARM = ["warm-n", "warm", "warm-band", "warm20-n", "coolwarm", "bwr"]
-FAMILY = ["heatA-n", "heatA-n2", "heatA-mid", "heatA-pd", "heatP-n", "heatA", "cividis", "plasma"]
+FAMILY = ["heatA-n", "heatA-n2", "heatA-mid", "heatA-pd", "heatA-s", "heatA-mids", "heatA-pds",
+          "heatP-n", "heatA", "cividis", "plasma"]
 OTHER = ["mono", "mono-u", "heatA-u", "loc20", "loc20-u", "wave-u", "path10"]
 TABLE = (["grey", "cividis", "plasma", "coolwarm", "bwr", "mono", "loc20", "loc10", "heatA",
           "heatA-n"] + [n for n in am.RECIPES if n not in am.READABLE + am.ORDERED] + ["path10"])
@@ -260,29 +296,64 @@ def _have(name):
 
 
 def table(names=None):
-    print("| Map | L normal | L least | δ0 normal | δ0 least | L* back | L* scale | H back normal "
-          "| H back p, d | H back tritan | ΔH normal | ΔH least | light share | Ē(10) | p95/p5 |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Map | L normal | L least | Le normal | Le least | δ0 normal | δ0 least | L* back "
+          "| L* scale | H back normal | H back p, d | H back tritan | ΔH normal | ΔH least "
+          "| light share | p95/p5 |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for name in names or TABLE:
         if not _have(name):
             continue
         m = measures(am.table_of(name, None))
         t = [np.inf if v is None else v for v in m["tol"]]
         # "–": the heat index does not vary; "∘": it varies with no net change.
-        hb = ["–" if r <= 0.1 else "∘" if abs(d) < 0.1 else f"{b:.2f}" for b, r, d in
+        hb = ["–" if r <= 0.1 else "∘" if abs(d) < 0.25 else f"{b:.2f}" for b, r, d in
               ((m["H_back"][0], m["H_range"][0], m["dH"][0]),
                max(zip(m["H_back"][1:3], m["H_range"][1:3], m["dH"][1:3])),
                (m["H_back"][3], m["H_range"][3], m["dH"][3]))]
-        print(f"| {name} | {m['L'][0]:.0f} | {min(m['L']):.0f} | {am._tol(t[0])} "
+        print(f"| {name} | {m['L'][0]:.0f} | {min(m['L']):.0f} | {m['eff5'][0]:.0f} "
+              f"| {min(m['eff5']):.0f} | {am._tol(t[0])} "
               f"| {am._tol(min(t))} | {max(m['L_back']):.2f} | {np.nanmax(m['L_scale']):.2f} "
               f"| {hb[0]} | {hb[1]} | {hb[2]} "
               f"| {m['dH'][0]:+.2f} | {min(m['dH']):+.2f} | {m['light'][0]:.2f} "
-              f"| {max(m['E10']):.1f} | {m['p95']:.2f} |")
+              f"| {m['p95']:.2f} |")
+
+
+TURNS = ["cividis", "heatA-n", "heatA-n2", "heatA-mid", "heatA-pd", "heatP-n", "heatA-s",
+         "heatA-mids", "heatA-pds", "mono"]
+
+
+def turns(names=None):
+    """The table of section 5.1: for each map, the number of points of its
+    polyline, the mean step, the median turn at the points and the share of
+    points turning through more than 80 degrees (normal vision), with the
+    length and the effective lengths at tolerances of 5 and 10 as normal
+    vision (least over the observers)."""
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import Observer, Space
+    space = Space(PATH_VIEW, (Observer(),))
+    print("| Map | points | step | median turn | points turning more than 80° | L | L_e(5) "
+          "| L_e(10) |")
+    print("|---|---|---|---|---|---|---|---|")
+    for name in names or TURNS:
+        if not _have(name):
+            continue
+        m = measures(am.table_of(name, None))
+        row = [name, "", "", "", ""]
+        if name in am.RECIPES:
+            u = space.coords(am.start_of(name))[0]
+            d = np.diff(u, axis=0)
+            n = np.linalg.norm(d, axis=1)
+            angle = np.degrees(np.arccos(np.clip((d[:-1] * d[1:]).sum(1) / n[:-1] / n[1:],
+                                                 -1, 1)))
+            row = [name, str(len(u)), f"{n.mean():.1f}", f"{np.median(angle):.0f}°",
+                   f"{np.mean(angle > 80):.2f}"]
+        row += [f"{m[k][0]:.0f} ({min(m[k]):.0f})" for k in ("L", "eff5", "eff10")]
+        print("| " + " | ".join(row) + " |")
 
 
 BACKGROUNDS = {"dark": [0.15, 0.15, 0.15], "white": [1.0, 1.0, 1.0]}
-CUES = ["grey", "cividis", "plasma", "inferno", "hot", "OrRd", "coolwarm", "mono", "heatA-n",
-        "heatA-mid", "heatP-n", "warm-n", "heatB-n", "path10"]
+CUES = ["grey", "cividis", "plasma", "inferno", "OrRd", "coolwarm", "mono", "heatA-n",
+        "heatA-s", "heatA-mids", "heatP-n", "warm-n", "heatB-n", "path10"]
 
 
 def cues(names=None):
@@ -307,31 +378,48 @@ def cues(names=None):
 
 
 def rate_figure(path):
-    """Length in normal vision (above) and least over the observers (below)
-    against the change of the heat index in normal vision, for the trials
-    of the groups `rate` and `family` whose conditions were met, and for
-    maps."""
+    """Length (left) and effective length at a tolerance of 5 (right), in
+    normal vision, against the change of the heat index in normal vision,
+    for the trials of the groups `rate`, `family` and `turn` whose
+    conditions were met and whose heat index rises for normal vision, and
+    for maps."""
     import matplotlib.pyplot as plt
     rows = [r for r in json.loads(STORE.read_text())
-            if r["label"].split("/")[0] in ("rate", "family") and r.get("met")]
+            if r.get("met") and "eff5" in r and (
+                r["label"].split("/")[0] in ("rate", "family")
+                or r["label"].startswith("turn/") and "/heat" in r["label"])]
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
-    for ax, pick, text in ((axes[0], lambda L: L[0], "length in normal vision"),
-                           (axes[1], min, "least length over the observers")):
-        ax.plot([r["dH"][0] for r in rows], [pick(r["L"]) for r in rows], ".", color="#9a9a9a",
-                ms=5, label="trials (heat index monotone in normal vision)")
+    for ax, key, text in ((axes[0], "L", "length"),
+                          (axes[1], "eff5", "effective length at a tolerance of 5")):
+        for turned, mark, label in ((False, ".", "trials, turns of up to 90°"),
+                                    (True, "+", "trials, turns of up to 30°, 45° or 60°")):
+            pick = [r for r in rows if r["label"].startswith("turn/") == turned]
+            ax.plot([r["dH"][0] for r in pick], [r[key][0] for r in pick], mark,
+                    color="#9a9a9a", ms=5, label=label)
+        pts = {}
         for name in ("grey", "cividis", "plasma", "viridis", "inferno", "mono", "heatA",
-                     "heatA-n", "heatA-n2", "heatA-pd", "heatP-n", "heatA-mid", "heatA-u"):
-            if not _have(name):
-                continue
-            m = measures(am.table_of(name, None))
+                     "heatA-n", "heatA-n2", "heatA-pd", "heatP-n", "heatA-s", "heatA-pds"):
+            if _have(name):
+                m = measures(am.table_of(name, None))
+                pts[name] = (m["dH"][0], m[key][0])
+        # The maps near a change of 2 are labelled in a column at the right.
+        crowd = [n for n, (x, _) in pts.items() if 1.8 < x < 2.2]
+        ys = am._spread([pts[n][1] for n in crowd], 6.5)
+        for name, (x, y) in pts.items():
             own = name in am.OWN
-            ax.plot(m["dH"][0], pick(m["L"]), "o" if own else "s", color="#1f4e79" if own
-                    else "#666666", ms=5)
-            ax.annotate(name, (m["dH"][0], pick(m["L"])), xytext=(4, 3),
-                        textcoords="offset points", fontsize=8, color=am.INK,
-                        fontweight=am._weight(name))
+            ax.plot(x, y, "o" if own else "s", color="#1f4e79" if own else "#666666", ms=5,
+                    zorder=3)
+            if name in crowd:
+                ax.annotate(name, (x, y), xytext=(3.0, ys[crowd.index(name)]), fontsize=8,
+                            color=am.INK, fontweight=am._weight(name), va="center",
+                            arrowprops=dict(arrowstyle="-", color="#888888", lw=0.6,
+                                            shrinkA=0, shrinkB=3))
+            else:
+                ax.annotate(name, (x, y), xytext=(4, 3), textcoords="offset points",
+                            fontsize=8, color=am.INK, fontweight=am._weight(name))
+        ax.set_xlim(-0.15, 3.5)
         ax.set_xlabel("change of the heat index, normal vision")
-        ax.set_title(text, fontsize=10, color=am.INK)
+        ax.set_title(text + ", normal vision", fontsize=10, color=am.INK)
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("length")
     axes[0].legend(fontsize=8, frameon=False, loc="lower left")
@@ -369,14 +457,14 @@ def figures(out):
     if STORE.exists():
         rate_figure(out / "order_maps_rate.png")
     ripple_figure(out / "order_maps_ripple.png",
-                  have(["cividis", "heatA-n", "heatA-n2", "mono", "mono-u", "loc20-u", "wave-u",
+                  have(["cividis", "heatA-n", "heatA-s", "mono", "loc20", "loc20-u", "wave-u",
                         "path10"]))
     print("wrote the figures in", out)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["trials", "show", "table", "cues", "figures"])
+    ap.add_argument("command", choices=["trials", "show", "table", "turns", "cues", "figures"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--seconds", type=float, default=None)
     ap.add_argument("--out", default=str(ROOT / "docs/img"))
@@ -389,6 +477,8 @@ def main():
         table(args.names)
     elif args.command == "cues":
         cues(args.names)
+    elif args.command == "turns":
+        turns(args.names)
     else:
         figures(Path(args.out))
 

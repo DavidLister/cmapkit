@@ -26,6 +26,9 @@ section 3).
   A second place close to the first does little harm, so the tolerance is
   also found counting only second places more than 5 % of the range beyond
   the end of the first interval (locating_tolerance_apart).
+- Effective length at a tolerance: the tolerance divided by the mean
+  reading error, which is the length of the straight map that reads as
+  well. It does not count turns made at a scale below the tolerance.
 - Lightness: the rise of J' from one end to the other, its total fall (zero
   for a map of monotone lightness), and the share of the map's speed that is
   lightness, least over windows of the range and overall.
@@ -247,6 +250,16 @@ def reading_error(d, tolerance):
     return float(e.max()), float(e.mean())
 
 
+def effective_length(d, tolerance):
+    """The length of the straight map of uniform speed that has the same
+    mean reading error at the given tolerance: tolerance / mean error. It
+    equals the length for a straight map. A map that winds or zigzags at a
+    scale below the tolerance has a smaller effective length than length:
+    its turns add to the colour difference between neighbouring values and
+    not to that between values further apart."""
+    return float(tolerance / max(reading_error(d, tolerance)[1], 1e-12))
+
+
 def lightness(u, k_l=PATH_VIEW.lightness_weight, window=1 / 64):
     """Lightness along one observer's coordinates u (m, 3), whose first
     coordinate is J' / k_l. Returns dict(low, high, rise, fall, share,
@@ -271,8 +284,8 @@ def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, 
 
     Returns a dict observer -> dict(length, locating_tolerance,
     locating_tolerance_apart (second places within `apart` of the first
-    interval left out), error (a dict tolerance -> (worst, mean)), lightness (see
-    `lightness`))."""
+    interval left out), error (a dict tolerance -> (worst, mean)), effective
+    (a dict tolerance -> `effective_length`), lightness (see `lightness`))."""
     k_l = CAM16UCS(view).K_L
     out = {}
     for name, u in zip(OBSERVERS, coordinates(rgb, view, samples)):
@@ -282,6 +295,7 @@ def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, 
             locating_tolerance=locating_tolerance(d, dip),
             locating_tolerance_apart=locating_tolerance(d, dip, apart),
             error={float(t): reading_error(d, t) for t in tolerances},
+            effective={float(t): effective_length(d, t) for t in tolerances},
             lightness=lightness(u, k_l))
     return out
 
