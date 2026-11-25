@@ -102,28 +102,84 @@ PUBLISHED = {"batlow": "crameri_batlow", "CET-L20": "cet_L20_gouldian"}
 TOLERANCES = (5.0, 10.0, 20.0)
 
 
+def start_of(spec, data=None):
+    """The curve from which a map is lengthened, as sRGB (n, 3). `spec` is
+    the name of a stored map; "mpl:NAME", a map of matplotlib ("mpl:NAME!"
+    reversed); a list of colours, the corners of a polyline; a dict with
+    the key "waves", the settings of `wave`; or another dict, the settings
+    of readable.helix."""
+    if isinstance(spec, str) and spec.startswith("mpl:"):
+        import matplotlib
+        name = spec[4:].rstrip("!")
+        t = matplotlib.colormaps[name](np.linspace(0, 1, 256))[:, :3]
+        return t[::-1] if spec.endswith("!") else t
+    if isinstance(spec, str):
+        data = data or json.loads(DATA.read_text())
+        return np.asarray(data["maps"][spec]["points"], float)
+    if isinstance(spec, (list, tuple)):
+        return np.asarray(spec, float)
+    if "waves" in spec:
+        return wave(**spec)
+    return readable.helix(m=200, **spec)
+
+
+def wave(turns, waves, amplitude, chroma=0.6, hue=0.0, low=0.03, high=0.97, m=400):
+    """A helix about the grey axis, as readable.helix, whose lightness is a
+    rising trend with `waves` waves of the given amplitude (in the first
+    coordinate, J' / K_L) upon it: a start for the maps of two scales."""
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import CAM16UCS, linear_to_srgb
+    ucs = CAM16UCS(PATH_VIEW)
+    j0, j1 = ucs(np.array([[low] * 3, [high] * 3]))[:, 0]
+    t = np.linspace(0, 1, m)
+    j = np.clip(j0 + amplitude + (j1 - j0 - 2 * amplitude) * t
+                - amplitude * np.cos(2 * np.pi * waves * t), j0, j1)
+    ang = np.radians(hue) + 2 * np.pi * turns * t
+    ray = np.stack([np.zeros(m), np.cos(ang), np.sin(ang)], -1)
+    base = np.stack([j, np.zeros(m), np.zeros(m)], -1)
+    lo, hi = np.zeros(m), np.full(m, 80.0)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        ok = readable._in_gamut(ucs, base + mid[:, None] * ray)
+        lo, hi = np.where(ok, mid, lo), np.where(ok, hi, mid)
+    return linear_to_srgb(ucs.to_linear(base + (chroma * lo)[:, None] * ray))
+
+
+def lengthened(start, stages, settings, rounds=40, seconds=None, report=None):
+    """The curve `start` resampled to each number of points of `stages` in
+    turn and lengthened by rounds of readable.lengthen under `settings`
+    (over COMMON; "tolerance" None or absent stands for infinity), until a
+    round gains less than a thousandth or `seconds` have passed. Returns
+    (x, info, settings used)."""
+    kw = dict(COMMON, **settings)
+    tol = kw.pop("tolerance", None)
+    t0 = time.time()
+    x = start
+    for m in stages:
+        x, last = resample_equal(x, m), 0.0
+        for k in range(rounds):
+            x, info = readable.lengthen(x, tolerance=np.inf if tol is None else tol, iters=60,
+                                        **kw)
+            if report:
+                report(k, info)
+            if (k > 3 and info["length"] < 1.001 * last) or (
+                    seconds and time.time() - t0 > seconds):
+                break
+            last = info["length"]
+    return x, info, kw
+
+
 def build(names, rounds=40, out=DATA):
     data = json.loads(out.read_text()) if out.exists() else {"maps": {}}
     for name in names or RECIPES:
         r = RECIPES[name]
         t0 = time.time()
-        if isinstance(r["start"], str) and r["start"].startswith("mpl:"):
-            import matplotlib
-            start = matplotlib.colormaps[r["start"][4:]](np.linspace(0, 1, 256))[:, :3]
-        elif isinstance(r["start"], str):
-            start = np.asarray(data["maps"][r["start"]]["points"], float)
-        else:
-            start = readable.helix(m=200, **r["start"])
-        x = resample_equal(start, r["m"])
-        kw = dict(COMMON, **r.get("settings", {}))
-        tol = np.inf if r["tolerance"] is None else r["tolerance"]
-        last = 0.0
-        for k in range(rounds):
-            x, info = readable.lengthen(x, tolerance=tol, iters=60, **kw)
-            print(f"{name} round {k}: length {info['length']:.1f}", flush=True)
-            if k > 3 and info["length"] < 1.001 * last:
-                break
-            last = info["length"]
+        stages = r["m"] if isinstance(r["m"], list) else [r["m"]]
+        x, info, kw = lengthened(
+            start_of(r["start"], data), stages,
+            dict(r.get("settings", {}), tolerance=r["tolerance"]), rounds,
+            report=lambda k, info: print(f"{name} round {k}: length {info['length']:.1f}",
+                                         flush=True))
         short = {k: info[k] for k in ("step_dev", "locate", "light", "slow")}
         if max(short.values()) > 0.02 * info["step"]:
             raise SystemExit(f"{name}: the conditions are not met: {short}")
@@ -245,7 +301,7 @@ def table_of(name, n=1024, tables=None):
     if name in PUBLISHED:
         return np.load(Path(tables) / f"{PUBLISHED[name]}.npy")[:, :3]
     import matplotlib
-    cmap = matplotlib.colormaps[MATPLOTLIB[name]]
+    cmap = matplotlib.colormaps[MATPLOTLIB.get(name, name)]
     t = cmap(np.linspace(0, 1, cmap.N))[:, :3]
     s = np.linspace(0, cmap.N - 1, n)
     return np.stack([np.interp(s, np.arange(cmap.N), t[:, k]) for k in range(3)], -1)
@@ -448,16 +504,9 @@ SWEEP_STARTS = {
 SWEEP_WARMTH = (0.0025, 0.005, 0.01, 0.02, 0.03, 0.04)
 
 
-def _start(spec):
-    if isinstance(spec, str):
-        import matplotlib
-        return matplotlib.colormaps[spec[4:]](np.linspace(0, 1, 256))[:, :3]
-    return readable.helix(m=200, **spec)
-
-
 def _sweep_one(job, rounds=60):
     design, k, w = job
-    x = resample_equal(_start(SWEEP_STARTS[design][k]), 40)
+    x = resample_equal(start_of(SWEEP_STARTS[design][k]), 40)
     sign = 1 if design == "A" else -1
     last = 0.0
     for r in range(rounds):
@@ -531,13 +580,14 @@ def sweep_figure(path):
     plt.close(fig)
 
 
-def order_table():
+def order_table(names=None):
     """The table of section 8: length, locating tolerance, and the order
     cues (readable.order_cues) of each map, worst over the observers."""
+    names = names or ORDER_MAPS
     print("| Map | L normal | L least | δ0 least | L* back | heat back | heat change "
           "normal | heat change least |")
     print("|---|---|---|---|---|---|---|---|")
-    for name in ORDER_MAPS:
+    for name in names:
         lut = table_of(name, None)
         a = assess(lut)
         r = readable.readability(lut, (10.0,))
@@ -552,18 +602,19 @@ def order_table():
               f"| {min(sign * v['dH'] for v in c.values()) * sign:+.2f} |")
 
 
-def order_figure(path, width=1024, height=22, gap=16, label=150, cue=230):
-    """For each map of ORDER_MAPS, four colour bars (normal and simulated
+def order_figure(path, names=None, width=1024, height=22, gap=16, label=150, cue=230):
+    """For each map of `names` (ORDER_MAPS if None), four colour bars (normal and simulated
     protan, deutan and tritan vision) and, at the right, the path of the
     map in the plane of L* (across) and the heat index (up), drawn in the
     map's own colours for normal vision and in grey for the others."""
     from matplotlib.collections import LineCollection
     from hdrmaps_figures import _axes, _pixel_figure, simulate
+    names = names or ORDER_MAPS
     W = label + width + 20 + cue + 10
     group = len(OBSERVERS) * height
-    H = gap + len(ORDER_MAPS) * (group + gap) + 30
+    H = gap + len(names) * (group + gap) + 30
     fig = _pixel_figure(W, H)
-    for r, name in enumerate(ORDER_MAPS):
+    for r, name in enumerate(names):
         y0 = gap + r * (group + gap)
         lut = table_of(name, width)
         fig.text(6 / W, 1 - (y0 + group / 2) / H, name, ha="left", va="center", fontsize=12,
@@ -587,7 +638,7 @@ def order_figure(path, width=1024, height=22, gap=16, label=150, cue=230):
         ax.set_xlim(0, 100)
         ax.set_ylim(-1.8, 2.6)
         ax.tick_params(labelsize=7, colors=MUTED, length=2)
-        if r < len(ORDER_MAPS) - 1:
+        if r < len(names) - 1:
             ax.set_xticklabels([])
         else:
             ax.set_xlabel("L*", fontsize=9, color=MUTED)

@@ -141,3 +141,126 @@ def test_lengthen_makes_heat_rise():
     for kind in ("normal", "protan", "deutan", "tritan"):
         h, _ = readable.heat_gradient(x, Observer(kind))
         assert np.all(np.diff(h) > 0.02 - 0.05 * info["step"] / readable.HEAT_SCALE)
+
+
+def test_order_scale_of_monotone_and_returning_cues():
+    assert readable.order_scale(np.arange(10.0)) == 0.0
+    assert readable.order_scale(-np.arange(10.0)) == 0.0
+    # A fall of two samples within a rise: out of order over at most 3 of 21 steps.
+    v = np.concatenate([np.arange(10.0), [8.0, 7.0], np.arange(10.0, 20.0)])
+    assert readable.order_scale(v) == pytest.approx(3 / 21)
+    assert readable.order_scale(v, allow=3.5) == 0.0          # falls within the allowance
+    # A wave of 16 from crest to trough on a trend of 100: out of order up to
+    # the distance in which the trend makes good the fall, with the half period.
+    t = np.linspace(0, 1, 401)
+    saw = 100 * t + 8 * np.sin(2 * np.pi * 10 * t)
+    assert 0.1 < readable.order_scale(saw) < 0.2
+    # A cue that returns to its first value has no order.
+    assert np.isnan(readable.order_scale(np.sin(np.linspace(0, np.pi, 50)), allow=1e-6))
+    assert readable.order_scale(np.sin(np.linspace(0, 0.9 * np.pi, 50))) > 0.7
+
+
+def test_order_cues_give_scales():
+    import matplotlib
+    c = readable.order_cues(matplotlib.colormaps["cividis"](np.linspace(0, 1, 256))[:, :3])
+    assert all(v["L_scale"] == 0.0 for v in c.values())
+    assert c["normal"]["H_scale"] < 0.2
+    j = readable.order_cues(matplotlib.colormaps["jet"](np.linspace(0, 1, 256))[:, :3])
+    assert j["normal"]["L_scale"] > 0.5
+
+
+def test_shares_of_grey_and_of_a_blue_to_red_map():
+    grey = readable.shares(np.linspace(0, 1, 50)[:, None].repeat(3, 1))
+    for v in grey.values():
+        assert v["light"] == pytest.approx(1.0, abs=1e-3)
+        assert v["heat"] == pytest.approx(0.0, abs=1e-3)
+    t = np.linspace(0, 1, 50)[:, None]
+    warm = readable.shares((1 - t) * [0.2, 0.3, 0.8] + t * [0.8, 0.3, 0.2])
+    assert warm["normal"]["heat"] > 0.5 > warm["normal"]["light"]
+    assert warm["normal"]["least_heat"] > 0.2
+
+
+def test_contrast_cue_rises_from_a_dark_background_and_falls_to_a_light_one():
+    grey = np.linspace(0.2, 0.9, 50)[:, None].repeat(3, 1)
+    dark = readable.contrast_cue(grey, [0.1, 0.1, 0.1])
+    light = readable.contrast_cue(grey, [1.0, 1.0, 1.0])
+    for o in dark:
+        assert dark[o]["change"] > 0 and dark[o]["back"] == pytest.approx(0.0, abs=1e-9)
+        assert light[o]["change"] < 0 and light[o]["low"] > 0
+    # A background within the range of the map: the contrast falls, then rises.
+    assert readable.contrast_cue(grey, [0.5, 0.5, 0.5])["normal"]["back"] > 0.2
+
+
+def _j(x, kind="normal"):
+    """J' of the points x for one observer."""
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import Observer, Space
+    space = Space(PATH_VIEW, (Observer() if kind == "normal" else Observer(kind),))
+    return space.ucs.K_L * space.coords(x)[0][:, 0]
+
+
+def _blue_to_red(m=14):
+    from cmapkit.hdrmaps.curve import resample_equal
+    return resample_equal(np.linspace([0.2, 0.3, 0.8], [0.8, 0.3, 0.2], 50), m)
+
+
+def test_lengthen_with_warmth_alone_and_limits_of_lightness():
+    from cmapkit.space import Observer
+    x, info = readable.lengthen(_blue_to_red(), rise=None, warmth=0.01, warm_kinds=("normal",),
+                                j_range=(45.0, 50.0), iters=25, penalty=50.0)
+    assert info["length"] > 80.0                       # the start is 60 long
+    assert info["light"] < 0.05 * info["step"]
+    h, _ = readable.heat_gradient(x, Observer())
+    assert np.all(np.diff(h) > 0.0)
+    j = _j(x)
+    assert j.min() > 44.9 and j.max() < 50.1
+    assert np.diff(j).min() < 0 < np.diff(j).max()     # the lightness is not monotone
+
+
+def test_lengthen_takes_warmth_for_each_kind_of_observer():
+    from cmapkit.space import Observer
+    x, info = readable.lengthen(_blue_to_red(), rise=None, iters=15, penalty=50.0,
+                                warmth=dict(normal=0.01, deutan=0.004))
+    assert info["light"] < 0.05 * info["step"]
+    for kind, w in (("normal", 0.01), ("deutan", 0.004)):
+        h, _ = readable.heat_gradient(x, Observer(kind))
+        assert np.all(np.diff(h) > w - 0.05 * info["step"] / readable.HEAT_SCALE)
+
+
+def test_lengthen_with_a_peak_of_lightness():
+    import matplotlib
+    from cmapkit.hdrmaps.curve import resample_equal
+    x0 = resample_equal(matplotlib.colormaps["coolwarm"](np.linspace(0, 1, 64))[:, :3], 15)
+    x, info = readable.lengthen(x0, rise=0.05, peak=0.5, iters=20, penalty=50.0)
+    assert info["light"] < 0.05 * info["step"]
+    dj = np.diff(_j(x))
+    assert np.all(dj[:7] > 0) and np.all(dj[7:] < 0)
+
+
+def test_lengthen_with_lightness_rising_over_a_span():
+    # A grey ramp with every second point raised: with a span of 2 the
+    # lightness need rise only over two steps, and the map is locatable up
+    # to a small tolerance.
+    g = np.linspace(0.1, 0.9, 16)[:, None].repeat(3, 1)
+    g[::2] += 0.04
+    x, info = readable.lengthen(g, rise=0.1, span=2, tolerance=3.0, iters=25, penalty=50.0)
+    assert max(info["light"], info["locate"]) < 0.05 * info["step"]
+    for kind in ("normal", "protan", "deutan", "tritan"):
+        j = _j(x, kind)
+        assert np.all(j[2:] - j[:-2] > 0)
+    assert info["length"] > 150.0                      # grey is 107 long
+
+
+def test_lengthen_with_order_for_normal_vision_alone():
+    from cmapkit.hdrmaps.curve import resample_equal
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import Observer, Space
+    x0 = resample_equal(readable.helix(1.0, 0.6, hue=270, m=100), 16)
+    x, info = readable.lengthen(x0, rise=0.05, band=0.3, least_step=0.7, iters=25,
+                                penalty=50.0, order_kinds=("normal",))
+    assert max(info["locate"], info["light"], info["slow"]) < 0.05 * info["step"]
+    u = Space(PATH_VIEW, (Observer(),) + readable.CVD).coords(x)
+    assert np.all(np.diff(u[0][:, 0]) > 0)             # lightness rises in normal vision
+    for o in u[1:]:                                    # the steps of the others stay in the band
+        st = np.linalg.norm(np.diff(o, axis=0), axis=1)
+        assert st.max() / st.min() < 1.3 / 0.7 + 0.05
