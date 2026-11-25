@@ -78,7 +78,8 @@ def test_log_is_appended_and_the_last_row_can_be_removed(tmp_path):
 def test_resolve_finds_experimental_and_matplotlib_names():
     maps = {"heatA-n (exp.)": np.zeros((4, 3)), "path10": np.ones((4, 3))}
     out = bc.resolve(["heatA-n", "path10", "cividis"], maps)
-    assert list(out) == ["heatA-n", "path10", "cividis"] and out["cividis"].shape[1] == 3
+    assert list(out) == ["heatA-n", "path10", "cividis"]
+    assert all(v.shape == (1024, 3) for v in out.values())   # one size for every table
     with pytest.raises(SystemExit):
         bc.resolve(["no-such-map", "path10"], maps)
     with pytest.raises(SystemExit):
@@ -101,16 +102,18 @@ def test_window_records_choices_offscreen(tmp_path, monkeypatch):
               "blue": (ramp * [0, 0, 1]).astype(np.float32)}
     log = tmp_path / "log.csv"
     blind = bc.Blind(bc.find_images([tmp_path]), tables, log, trials=4, crop=50, seed=3)
-    monkeypatch.setattr(blind, "show_tally", lambda: None)
+    monkeypatch.setattr(blind, "show_tally", lambda final=False: None)
     blind.win.show()
     app.processEvents()
     shown = (blind.current["left"], blind.current["right"])
     assert blind.current["rgb"][0].shape == (50, 50, 3)
-    blind.choose("left")
-    blind.choose("none")
+    blind.choose("left")                                # too soon after the display
+    assert bc.read_log(log) == []
+    blind.choose("left", least=0)
+    blind.choose("none", least=0)
     blind.undo()
     for choice in ("right", "left", "right"):
-        blind.choose(choice)
+        blind.choose(choice, least=0)
     app.processEvents()
     rows = bc.read_log(log)
     assert [r["choice"] for r in rows] == ["left", "right", "left", "right"]
@@ -118,3 +121,14 @@ def test_window_records_choices_offscreen(tmp_path, monkeypatch):
     assert all(r["crop"] == "50" for r in rows)
     assert not blind.win.isVisible()                    # finished after four trials
     assert QtCore.QCoreApplication.instance() is app
+
+
+def test_chance_ratio_and_a_foreign_log(tmp_path):
+    rows = _rows([(a, b, "left") for a in "abc" for b in "abc" if a != b] * 3)
+    mid, high = bc.chance_ratio(rows, sessions=60)
+    assert 1.0 < mid < high < 20.0
+    assert "With these pairs" in bc.format_tally(rows)
+    other = tmp_path / "other.csv"
+    other.write_text("x,y\n1,2\n")
+    with pytest.raises(SystemExit):
+        bc.append_row(other, dict.fromkeys(bc.FIELDS, ""))

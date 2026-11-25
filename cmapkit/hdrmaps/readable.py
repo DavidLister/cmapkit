@@ -256,8 +256,32 @@ def effective_length(d, tolerance):
     equals the length for a straight map. A map that winds or zigzags at a
     scale below the tolerance has a smaller effective length than length:
     its turns add to the colour difference between neighbouring values and
-    not to that between values further apart."""
-    return float(tolerance / max(reading_error(d, tolerance)[1], 1e-12))
+    not to that between values further apart.
+
+    The reading error of each sample is here carried past the last sample
+    within the tolerance to the place, between it and the next sample
+    outward, where the distance crosses the tolerance. Without this the
+    error is rounded down to a whole number of samples and the effective
+    length of a long map is too great by a few per cent. The result is a
+    mean over the map: it falls where the speed is uneven, and it does not
+    show a rare gross error (reading_error gives the worst)."""
+    m = len(d)
+    k = np.arange(m)
+    within = d <= tolerance
+    offset = np.abs(k[:, None] - k[None])
+    far = np.where(within, offset, 0).argmax(axis=1)          # the furthest place within
+    reach = offset[k, far].astype(float)
+    out = far + np.sign(far - k)                              # the next sample outward
+    ok = (out >= 0) & (out < m) & (far != k)
+    d0, d1 = d[k[ok], far[ok]], d[k[ok], out[ok]]
+    step = np.where(d1 > tolerance, (tolerance - d0) / np.maximum(d1 - d0, 1e-12), 0.0)
+    reach[ok] += np.clip(step, 0.0, 1.0)
+    # A sample whose neighbours are both beyond the tolerance reaches part of a step.
+    alone = far == k
+    near = np.minimum(np.where(k > 0, d[k, np.maximum(k - 1, 0)], np.inf),
+                      np.where(k < m - 1, d[k, np.minimum(k + 1, m - 1)], np.inf))
+    reach[alone] = np.clip(tolerance / np.maximum(near[alone], 1e-12), 0.0, 1.0)
+    return float(tolerance * (m - 1) / max(reach.mean(), 1e-12))
 
 
 def lightness(u, k_l=PATH_VIEW.lightness_weight, window=1 / 64):
@@ -464,6 +488,11 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     x = np.clip(np.asarray(x, float), 0, 1)
     m = len(x)
     obs = (Observer(),) + tuple(observers)
+    kinds = {o.kind for o in obs}
+    named = set(order_kinds or ()) | (set(warmth) if isinstance(warmth, dict) else set())
+    if named - kinds:
+        raise ValueError(f"No observer of kind {sorted(named - kinds)}; the kinds are "
+                         f"{sorted(kinds)}")
     space = Space(view, obs)
     prio = np.array([o.priority for o in obs])
     k = len(obs)

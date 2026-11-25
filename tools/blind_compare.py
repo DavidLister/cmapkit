@@ -5,7 +5,7 @@ Usage:
     python tools/blind_compare.py IMAGE_OR_DIR [...] --candidates A,B,C[,...]
                                   [--log FILE] [--trials N] [--crop PIXELS]
                                   [--scale sqrt|linear|log] [--height ROWS]
-                                  [--maps DIR] [--seed N]
+                                  [--maps DIR] [--seed N] [--peek]
     python tools/blind_compare.py --tally [--log FILE]
 
 Each trial shows one image through two of the candidate maps, side by side
@@ -23,9 +23,20 @@ matplotlib named in that tool's BUILTIN list or any other matplotlib name
 (cividis), or a lookup table in a directory given with --maps.
 
 With --crop N each trial shows a region of N by N image pixels, placed at
-random and the same for both maps, without scaling down, so that fine detail
-is judged; otherwise the whole image is fitted to the window. The images are
-scaled as in the viewer (square root by default).
+random and the same for both maps, pixel for pixel if it fits the pane;
+otherwise the whole image is fitted to the window. An image fitted to the
+window is resampled after the map has been applied, which averages
+neighbouring colours and hides fine alternations of colour in a map; --crop,
+with a region smaller than half the window, is to be preferred where those
+are in question. The images are scaled as in the viewer (square root by
+default), and every table is brought to 1024 entries, so that a map of 256
+entries is not known by its steps.
+
+The names of the maps are shown only when the session is finished, since the
+tally of a session in progress would name the pair just seen; --peek allows
+the tally at any time. An observer who knows the maps may still recognise
+them: the comparison is blind as to labels only. A choice is accepted once
+the pair has been shown for 0.4 s, and a key held down is not repeated.
 
 The log has one row per trial: time, image, left, right, choice (left,
 right or none), chosen, rejected, seconds (from the display of the pair to
@@ -43,15 +54,28 @@ against a map of mean strength, half won, so that a map that has won or
 lost every trial has a finite strength; they are scaled to a geometric mean
 of 1. The shares of wins compare maps fairly only if each was shown against
 the same opponents equally often, which the choice of pairs brings about in
-a long session; the strengths allow for unequal opponents.
+a long session; the strengths allow for unequal opponents. The log may hold
+several sessions; if their candidates do not overlap, the strengths of the
+two sets are not comparable.
+
+Few trials say little. The tally therefore gives the ratio of the greatest
+strength to the least together with the values that this ratio takes by
+chance: its median and 90th percentile over simulated sessions with the same
+pairs in which each choice is made by the toss of a coin. A ratio within
+that range is no evidence of a preference. The intervals of the shares are
+one for each map and are not corrected for their number. A question between
+two maps is best put in a session with those two alone: of 40 decided
+trials 27 for one map, or of 60 trials 39, are significant at 5 per cent
+(two-sided).
 
 Keys:
 
     Left arrow, 1 or f     prefer the left image
     Right arrow, 2 or j    prefer the right image
     Space, 0 or n          no preference
-    u                      take back the last choice (its row is removed)
-    t                      show the tally
+    u                      take back the last choice of this session (its row
+                           is removed; the pair is not shown again)
+    t                      show the tally (with --peek), or the number of trials
     q or Escape            finish: show the tally and quit
 """
 
@@ -88,6 +112,11 @@ def read_log(path):
 def append_row(path, row):
     path = Path(path)
     new = not path.exists() or path.stat().st_size == 0
+    if not new:
+        with path.open(newline="") as f:
+            if next(csv.reader(f), None) != FIELDS:
+                raise SystemExit(f"{path} is not a log of this tool (its columns differ); "
+                                 "another file is to be named with --log.")
     with path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new:
@@ -179,6 +208,25 @@ def tally(rows):
     return names, table, w
 
 
+def chance_ratio(rows, sessions=300, seed=0):
+    """The ratio of the greatest Bradley-Terry strength to the least in
+    sessions with the pairs of `rows` and every choice made at random:
+    (median, 90th percentile) over `sessions` simulated sessions."""
+    rng = np.random.default_rng(seed)
+    names = sorted({r[k] for r in rows for k in ("left", "right")})
+    index = {n: i for i, n in enumerate(names)}
+    a = np.array([index[r["left"]] for r in rows])
+    b = np.array([index[r["right"]] for r in rows])
+    ratios = []
+    for _ in range(sessions):
+        first = rng.random(len(rows)) < 0.5
+        w = np.zeros((len(names), len(names)))
+        np.add.at(w, (np.where(first, a, b), np.where(first, b, a)), 1.0)
+        p = np.array(list(bradley_terry(names, w, iters=200).values()))
+        ratios.append(p.max() / p.min())
+    return float(np.median(ratios)), float(np.percentile(ratios, 90))
+
+
 def format_tally(rows):
     """The tally as text: the table of `tally`, the count of each pair, and
     the share of choices of the left image."""
@@ -193,6 +241,11 @@ def format_tally(rows):
                  f"{t['share']:5.2f} ({t['low']:.2f} to {t['high']:.2f})")
         lines.append(f"{t['map']:<{width}}  {t['shown']:5d}  {t['wins']:4d}  {t['losses']:6d}  "
                      f"{t['none']:4d}  {share}   {t['strength']:8.2f}")
+    if len(names) > 1:
+        ratio = table[0]["strength"] / table[-1]["strength"]
+        mid, high = chance_ratio(rows)
+        lines += ["", f"Greatest strength over least: {ratio:.1f}.   With these pairs and "
+                      f"choices made at random: median {mid:.1f}, 90th percentile {high:.1f}."]
     lines += ["", "Pairs (preferences for the first, for the second, none):"]
     index = {n: i for i, n in enumerate(names)}
     for a, b in itertools.combinations(names, 2):
@@ -261,18 +314,30 @@ def resolve(candidates, maps):
             out[name] = cm(np.linspace(0, 1, n))[:, :3].astype(np.float32)
     if len(out) < 2:
         raise SystemExit("At least two different candidate maps are needed.")
-    return out
+    return {k: _resampled(v) for k, v in out.items()}
+
+
+def _resampled(lut, n=1024):
+    """The table at n entries, by linear interpolation, so that tables of
+    different sizes show no difference of quantisation."""
+    lut = np.asarray(lut, np.float32)
+    if len(lut) == n:
+        return lut
+    s = np.linspace(0, len(lut) - 1, n)
+    return np.stack([np.interp(s, np.arange(len(lut)), lut[:, c]) for c in range(3)],
+                    -1).astype(np.float32)
 
 
 # The window.
 
 class Blind:
     def __init__(self, images, tables, log, trials=None, crop=None, scale="sqrt", height=None,
-                 seed=None):
+                 seed=None, peek=False):
         from matplotlib.backends.qt_compat import QtCore, QtGui, QtWidgets
         self.QtCore, self.QtGui, self.QtWidgets = QtCore, QtGui, QtWidgets
         self.images, self.tables, self.log = list(images), tables, Path(log)
         self.trials, self.crop, self.scale, self.height = trials, crop, scale, height
+        self.peek = peek
         self.rng = np.random.default_rng(seed)
         self.names = list(tables)
         self.done = 0
@@ -329,6 +394,8 @@ class Blind:
         class Filter(QtCore.QObject):
             def eventFilter(self, obj, event):
                 if event.type() == QtCore.QEvent.Type.KeyPress and outer.win.isActiveWindow():
+                    if event.isAutoRepeat():
+                        return True
                     key = event.key()
                     if key in keys:
                         outer.choose(keys[key])
@@ -368,15 +435,19 @@ class Blind:
             return
         left, right = next_pair(self.names, read_log(self.log), self.rng)
         render = None
-        for _ in range(4 * len(self.images)):
+        while self.images and render is None:
             path = self.images[self.rng.integers(len(self.images))]
             try:
                 render = self.renderer(path)
-                break
-            except Exception as e:               # an unreadable file is passed over
-                print(f"skipped {path}: {e}", file=sys.stderr)
+            except Exception as e:               # an unreadable file is left out
+                print(f"left out {path}: {e}", file=sys.stderr)
+                self.images.remove(path)
         if render is None:
-            raise SystemExit("None of the images could be read.")
+            print("None of the images could be read.", file=sys.stderr)
+            if self.current is None and self.done == 0:
+                raise SystemExit(1)
+            self.finish()
+            return
         h, w = render.raw.shape
         if self.crop:
             n = self.crop
@@ -408,9 +479,9 @@ class Blind:
                                  Qt.TransformationMode.SmoothTransformation)
             pane.setPixmap(pix)
 
-    def choose(self, choice):
+    def choose(self, choice, least=0.4):
         c = self.current
-        if c is None:
+        if c is None or time.monotonic() - c["shown"] < least:
             return
         chosen = {"left": c["left"], "right": c["right"], "none": ""}[choice]
         rejected = {"left": c["right"], "right": c["left"], "none": ""}[choice]
@@ -428,8 +499,12 @@ class Blind:
             self.done -= 1
             self.note.setText(f"The last choice was taken back.   Trial {self.done + 1}.")
 
-    def show_tally(self):
+    def show_tally(self, final=False):
         QtWidgets, QtGui = self.QtWidgets, self.QtGui
+        if not (final or self.peek):
+            self.note.setText(f"{len(read_log(self.log))} trials are recorded in the log, "
+                              f"{self.done} in this session.   The tally is shown at the end.")
+            return
         box = QtWidgets.QDialog(self.win)
         box.setWindowTitle("Tally")
         lay = QtWidgets.QVBoxLayout(box)
@@ -453,7 +528,7 @@ class Blind:
         self.note.setText("Finished.")
         print(format_tally(read_log(self.log)))
         print(f"\nLog: {self.log}")
-        self.show_tally()
+        self.show_tally(final=True)
         self.win.close()
 
 
@@ -477,6 +552,8 @@ def main(argv=None):
     parser.add_argument("--maps", action="append", default=[],
                         help="directory of lookup tables (.npy, n x 3); may be repeated")
     parser.add_argument("--seed", type=int, default=None, help="seed of the random choices")
+    parser.add_argument("--peek", action="store_true",
+                        help="allow the tally, which names the maps, during the session")
     parser.add_argument("--tally", action="store_true",
                         help="print the tally of the log and exit")
     args = parser.parse_args(argv)
@@ -499,7 +576,7 @@ def main(argv=None):
     tables = resolve(names, {**own, **other})
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
     blind = Blind(images, tables, args.log, trials=args.trials, crop=args.crop, scale=args.scale,
-                  height=args.height, seed=args.seed)
+                  height=args.height, seed=args.seed, peek=args.peek)
     blind.win.show()
     app.exec()
 

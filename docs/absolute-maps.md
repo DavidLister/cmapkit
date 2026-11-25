@@ -55,9 +55,9 @@ longer than grey or cividis, and about half the length of `mono`.
 A later note, [order-maps.md](order-maps.md), continues Section 8. It finds
 that the maps built with the heat condition gain a part of their length by
 turns of 90° at alternate points, which raise local contrast and do not
-improve the reading of a value, so that `heatA-n` reads little better than
-cividis by the measure of Section 3 (the lengths of `mono` and of the `loc`
-maps are little affected); that a smooth map of the hues of `heatA-n` can
+improve the reading of a value at a tolerance of 5 or more, so that
+`heatA-n` then reads little better than cividis by the measure of Section 3
+(the lengths of `mono` and of the `loc` maps are little affected); that a smooth map of the hues of `heatA-n` can
 be 145 long; that warmth alone, with the lightness left free, gives every
 observer a monotone warmth at a length of 121; that the limit of 75 to 106
 is not set by the protan and deutan observers in general, as Section 8.3

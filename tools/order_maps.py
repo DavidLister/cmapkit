@@ -211,7 +211,7 @@ def measures(lut):
     observers normal, protan, deutan, tritan. The change of the heat index
     is signed so that it is positive for normal vision."""
     a = assess(lut)
-    r = readable.readability(lut, (5.0, 10.0, 20.0))
+    r = readable.readability(lut, (3.0, 5.0, 10.0, 20.0))
     c = readable.order_cues(lut)
     sh = readable.shares(lut)
     sign = np.sign(c["normal"]["dH"]) or 1.0
@@ -224,6 +224,7 @@ def measures(lut):
         L=[round(a[o]["length"], 1) for o in obs],
         tol=tol("locating_tolerance"), tol_apart=tol("locating_tolerance_apart"),
         E10=[round(100 * r[o]["error"][10.0][1], 1) for o in obs],
+        eff3=[round(r[o]["effective"][3.0], 1) for o in obs],
         eff5=[round(r[o]["effective"][5.0], 1) for o in obs],
         eff10=[round(r[o]["effective"][10.0], 1) for o in obs],
         L_back=[round(c[o]["L_back"], 2) for o in obs],
@@ -326,14 +327,14 @@ def turns(names=None):
     """The table of section 5.1: for each map, the number of points of its
     polyline, the mean step, the median turn at the points and the share of
     points turning through more than 80 degrees (normal vision), with the
-    length and the effective lengths at tolerances of 5 and 10 as normal
+    length and the effective lengths at tolerances of 3, 5 and 10 as normal
     vision (least over the observers)."""
     from cmapkit.hdrmaps.paths import PATH_VIEW
     from cmapkit.space import Observer, Space
     space = Space(PATH_VIEW, (Observer(),))
-    print("| Map | points | step | median turn | points turning more than 80° | L | L_e(5) "
-          "| L_e(10) |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Map | points | step | median turn | points turning more than 80° | L | L_e(3) "
+          "| L_e(5) | L_e(10) |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for name in names or TURNS:
         if not _have(name):
             continue
@@ -347,7 +348,7 @@ def turns(names=None):
                                                  -1, 1)))
             row = [name, str(len(u)), f"{n.mean():.1f}", f"{np.median(angle):.0f}°",
                    f"{np.mean(angle > 80):.2f}"]
-        row += [f"{m[k][0]:.0f} ({min(m[k]):.0f})" for k in ("L", "eff5", "eff10")]
+        row += [f"{m[k][0]:.0f} ({min(m[k]):.0f})" for k in ("L", "eff3", "eff5", "eff10")]
         print("| " + " | ".join(row) + " |")
 
 

@@ -18,7 +18,7 @@ lightness L* and its warmth, measured by the heat index H of Ou et al.
 lightness alone allows a map 201 long (`mono`; 166 for the observer who
 sees it shortest), that warmth added for normal vision alone allows 147
 (`heatA-n`; 114), and that warmth added for every observer allows 75 to
-106, no more than grey (107). Lengths are in the lightness-weighted
+106 for the worst observer, no more than grey (107). Lengths are in the lightness-weighted
 CAM16-UCS of that note, and are written below as the length in normal
 vision followed, in parentheses, by the least length over the four
 observers.
@@ -34,18 +34,20 @@ that the map is read more accurately.
 The first finding qualifies the lengths themselves. `heatA-n` turns through
 90° at seven of every ten of its points: it is a zigzag whose legs are one
 step, 3.8 units, long. The construction allows such turns and gains length
-by them, up to a factor of √2. The turns raise the colour difference
-between neighbouring values and do nothing for values further apart. The
-effective length (Section 3.1), which is the length of the straight map
-with the same reading error, is 109 (94) for `heatA-n` at a tolerance of 5,
-against 105 (96) for cividis. By the measures of this study `heatA-n`
-differs from cividis in its local contrast, which is higher by four
-tenths, and hardly at all in how well a value is read from it. With the
-turn at each point limited to 30° the same construction gives `heatA-s`,
-145 (121) long with an effective length of 143 (107). `mono`, the maps of
-the `loc` family and the maps of warmth alone have few sharp turns, and
-their effective lengths in normal vision are within a tenth of their
-lengths. Both figures are given throughout.
+by them, by a factor of up to √2 in a plane. The turns raise the colour
+difference between neighbouring values and do nothing for values further
+apart than about two steps. The effective length (Section 3.1), which is
+the length of the straight map with the same reading error, is 107 (92)
+for `heatA-n` at a tolerance of 5 and 122 (92) at a tolerance of 3,
+against 103 (95) and 104 (96) for cividis. By the measures of this study,
+then, `heatA-n` is read like cividis at any tolerance of 5 or more and
+about a sixth better at a tolerance of 3, in normal vision; what it adds to
+cividis is colour difference between close values. With the turn at each
+point limited to 30° the same construction gives `heatA-s`, 145 (121) long
+with an effective length of 140 (105). `mono`, the maps of the `loc`
+family and the maps of warmth alone with free lightness have few sharp
+turns, and their effective lengths in normal vision are within a tenth of
+their lengths. Both figures are given throughout.
 
 Four questions were then put, and answered by construction with
 `readable.lengthen` under altered conditions (Section 3).
@@ -58,20 +60,20 @@ shorter than `mono` and no longer than coolwarm (145; 135), which is
 nearly such a map already. Warmth alone does reach every observer at a
 length of 121, where warmth with rising lightness reached 75 to 106. Held
 within a band of lightness the maps shorten and begin to zigzag: within
-ten units of J' the best was 116 (95) with an effective length of 94 (74),
+ten units of J' the best was 116 (95) with an effective length of 92 (73),
 below grey. A map of warmth alone has no order of lightness, and by the
 literature of Section 2 it is a poor carrier of fine detail.
 
 The neighbours of `heatA-n` (Section 5). The stored map was not at the end
 of its optimisation; continued with more points it reaches 165 (133) by
-further zigzag (`heatA-n2`, effective length 125; 106). Its length is
+further zigzag (`heatA-n2`, effective length 122; 104). Its length is
 insensitive to the required lightness share up to 0.3 and falls by about
 ten for each five units of J' by which the ends are kept from black and
 white. A start from plasma gives a smooth map through purple and orange,
-162 (137) with an effective length of 150 (126) (`heatP-n`). The heat
+162 (137) with an effective length of 146 (123) (`heatP-n`). The heat
 index can be made to rise for the protan and deutan observers as well as
 for normal vision at no loss (`heatA-pds`, 149 (125), effective length
-150 (114)); adding the tritan observer was not possible near `heatA-n`.
+147 (112)); no map near `heatA-n` was found that adds the tritan observer.
 The earlier note attributed the limit of 75 to 106 to the protan and
 deutan observers. That does not hold in general: which observer limits the
 map depends on where in the gamut the map lies.
@@ -81,17 +83,17 @@ lightness conditions are asked of normal vision only, while the steps of
 the other observers stay within the band of uniformity, a
 distance-monotone map can be 230 (179) in place of 201 (166) (`mono-u`). At
 a locating tolerance of 20 the gain is large: 460 (367) in place of 253
-(201), with an effective length in normal vision of 444 (`loc20-u`). The
+(201), with an effective length in normal vision of 414 (`loc20-u`). The
 colour-deficient observers then see a map that is still uniform and still
 nearly monotone in lightness, but in which a colour has a second place on
-the bar at a tolerance below 1, and their effective lengths (155 to 248)
-are near those of `mono` and `loc20` (141 to 210).
+the bar at a tolerance below 1, and their effective lengths (151 to 239)
+are near those of `mono` and `loc20` (138 to 203).
 
 Other cues (Section 7). A map of two scales, in which the lightness rises
 over every tenth of the range and may fall within it, can be 520 long in
-normal vision with a locating tolerance of 9 (`wave-u`), but only if the
-locating condition is dropped for the colour-deficient observers; asked of
-every observer the construction failed. Contrast against the background,
+normal vision with a locating tolerance of 9 (`wave-u`). It was found only
+with the locating condition dropped for the colour-deficient observers;
+asked of every observer, the trials did not meet the conditions. Contrast against the background,
 chroma and the sequence of a heated body were examined as cues by
 measurement only, and none gave a longer ordered map.
 
@@ -205,11 +207,22 @@ zigzags, at a scale below δ has an effective length below its length,
 because its turns add to the colour difference between neighbouring values
 and not to the difference between values that the tolerance can tell
 apart. A map with second places has a small effective length however long
-it is. We give L_e at δ = 5 unless another value is stated. The length
-remains the measure of local contrast, which is what the maps of
-[hdrmaps.md](hdrmaps.md) were made for; the effective length is the
-measure of how well a value is read. `readable.effective_length` and the
-entry `effective` of `readable.readability` give it.
+it is. L_e depends on δ, and is given at δ = 5 unless another value is
+stated. Three properties limit it. It is a mean over the map, and does not
+show a rare gross error; the greatest reading error is given where that
+matters. It falls where the speed is uneven, so that grey, which is
+straight, has 102 against a length of 107, and the published maps are
+discounted for unevenness where the maps built here at equal steps are
+not. And it rests on the model of reading of the earlier note. In
+computing it the reading error of each of the 600 samples is carried, by
+interpolation, to the place between samples where the colour difference
+crosses δ; counted in whole samples, as the reading error of the earlier
+note is, the effective length of a map 450 long would be too great by a
+fifteenth. The length remains the measure of the colour difference between
+neighbouring values, which is what the maps of [hdrmaps.md](hdrmaps.md)
+were made for; the effective length is the measure of how well a value is
+read. `readable.effective_length` and the entry `effective` of
+`readable.readability` give it.
 
 The order scale. Let v(t) be a cue, L* or H, along the map for one
 observer, with v(1) > v(0); otherwise its sign is changed. The order scale
@@ -274,13 +287,18 @@ The least rise w of the heat index per step, condition (A9) of Section 8,
 may also be given separately for each kind of observer. Unless stated, the
 settings are those of `mono` and `heatA-n`: unlimited tolerance, r = 0.05,
 band 0.3, least step 0.7, turns of up to 90°, and 40 points. A map is
-counted only if every condition is met to within 0.02 of a step.
+counted only if every shortfall is less than 0.02 of a step, the shortfall
+of the heat condition being taken as 50 times that of H; at a step of 4
+this passes a rise of H of 0.0016 less than the one asked.
 
 The trials below are defined in `tools/order_maps.py` and stored in
 `docs/data/order_trials.json`. Each lengthens one start under one setting
 and is cut off after five minutes (ten for the trials of Section 7.1). Their
 results are local optima; the spread between starts is given where it
-matters.
+matters. A trial that does not meet its conditions has usually stalled
+within seconds at a point from which the linearised problem offers no
+acceptable step. Such a trial shows that the method failed from that
+start, and does not show that no map exists.
 
 ## 4. Warmth alone
 
@@ -326,7 +344,7 @@ With the lightness free the optimiser keeps the form of a diverging map:
 `warm-n` and `warm` run from a saturated blue through pale lavender or
 white to orange-red, with the lightness rising and then falling. They are
 smooth, with a median turn of 6° to 7° at their points and effective
-lengths of 128 (118) and 128 (116). Their heat share is about 1.4, which
+lengths of 126 (116) and 124 (114). Their heat share is about 1.4, which
 is to say that they run nearly straight down the gradient of H, and the
 change of H is 3.6 to 3.7 in normal vision against 1.96 for `heatA-n`.
 They do not spend length on turns, as `mono` does. We do not know that
@@ -346,14 +364,16 @@ The construction makes such a map distance-monotone and uniform, and
 shortens it in doing so.
 
 For the protan and deutan observers the maps of warmth alone are maps from
-blue to dark yellow. Their change of H is 2.0 to 2.4, more than the 0.8 of
-`heatA` and of cividis, and their lengths (121 to 128) are close to those
-of normal vision. Warmth alone is therefore the cheapest way found to give
+blue to dark yellow. Their change of H for those observers is 2.0 to 2.4,
+about that of cividis (2.2 and 1.9) and twice that of `heatA` (0.9 and
+1.0); for the tritan observer it is 2.9 to 3.3, against 0.8 for both of
+those maps. Their lengths for the protan and deutan observers (121 to 128)
+are close to those of normal vision. Warmth alone is therefore the cheapest way found to give
 every observer a monotone heat index: 121 for the worst observer against
 89 for `heatA`.
 
 `warm20-n` gains its length differently. It turns through more than 80° at
-half of its points, and its effective length is 199 (169) against a length
+half of its points, and its effective length is 193 (164) against a length
 of 252 (197).
 
 ### 4.3 What a map of warmth alone loses
@@ -369,7 +389,7 @@ point of greatest lightness and will show as a band (Moreland 2009).
 A band of lightness removes the peak and little else. `warm-band` has a
 light share of 0.53: half of its colour difference is still lightness,
 which zigzags within the band of ten units, and its effective length is
-94 (74) against a length of 116 (95). In a band of two units the same
+92 (73) against a length of 116 (95). In a band of two units the same
 happens on a smaller scale: the trials gave lengths of 84 to 97 with light
 shares of 0.2 to 0.5, made of steps of two units of J' up and down, and
 mean reading errors of 12 to 17 per cent of the range at a tolerance of 10
@@ -395,48 +415,69 @@ time, starting in most trials from the stored map.
 
 ### 5.1 Turns
 
-Condition (A8) allows a turn of up to 90° at each point of the polyline,
-the limit at which a map stays distance-monotone at its corners. The
-optimiser uses the allowance. Of the 38 interior points of `heatA-n`, 71
-per cent turn through more than 80°, and the median turn is 90°: the map
-is a zigzag about a path that resembles cividis. A zigzag of right angles
-is √2 times as long as its axis. Over two steps the chord of `heatA-n` is
-0.78 of the arc, and over four steps 0.73. The table is printed by
+Condition (A8) of Section 5 of the earlier note allows a turn of up to 90°
+at each point of the polyline, the limit at which a map stays
+distance-monotone at its corners. The optimiser uses the allowance. Of the
+38 interior points of `heatA-n`, 71 per cent turn through more than 80°,
+and the median turn is 90°: the map is a zigzag about a path that
+resembles cividis. A plane zigzag of right angles is √2 times as long as
+its axis, and a staircase in three dimensions √3 times. Over two steps the
+chord of `heatA-n` is 0.78 of the arc, and over four steps 0.73. The table
+gives the turns of each map in normal vision, with the length and the
+effective lengths at tolerances of 3, 5 and 10. It is printed by
 `tools/order_maps.py turns`.
 
-| Map | points | step | median turn | points turning more than 80° | L | L_e(5) | L_e(10) |
-|---|---|---|---|---|---|---|---|
-| cividis | | | | | 106 (98) | 105 (96) | 103 (94) |
-| `heatA-n` | 40 | 3.8 | 90° | 0.71 | 147 (114) | 109 (94) | 105 (91) |
-| `heatA-n2` | 60 | 2.8 | 57° | 0.43 | 165 (133) | 125 (106) | 117 (102) |
-| `heatA-mid` | 40 | 3.9 | 89° | 0.66 | 152 (116) | 114 (94) | 110 (91) |
-| `heatA-pd` | 40 | 4.0 | 59° | 0.26 | 157 (132) | 131 (115) | 122 (108) |
-| `heatP-n` | 40 | 4.1 | 10° | 0.08 | 162 (137) | 150 (126) | 140 (123) |
-| `heatA-s` | 60 | 2.5 | 18° | 0.00 | 145 (121) | 143 (107) | 131 (102) |
-| `heatA-mids` | 40 | 3.6 | 18° | 0.00 | 141 (118) | 142 (104) | 134 (97) |
-| `heatA-pds` | 40 | 3.8 | 21° | 0.00 | 149 (125) | 150 (114) | 141 (112) |
-| `mono` | 40 | 5.2 | 33° | 0.11 | 201 (166) | 191 (141) | 172 (131) |
+| Map | points | step | median turn | points turning more than 80° | L | L_e(3) | L_e(5) | L_e(10) |
+|---|---|---|---|---|---|---|---|---|
+| cividis |  |  |  |  | 106 (98) | 104 (96) | 103 (95) | 102 (93) |
+| `heatA-n` | 40 | 3.8 | 90° | 0.71 | 147 (114) | 122 (92) | 107 (92) | 104 (90) |
+| `heatA-n2` | 60 | 2.8 | 57° | 0.43 | 165 (133) | 132 (106) | 122 (104) | 116 (101) |
+| `heatA-mid` | 40 | 3.9 | 89° | 0.66 | 152 (116) | 126 (91) | 112 (93) | 110 (90) |
+| `heatA-pd` | 40 | 4.0 | 59° | 0.26 | 157 (132) | 139 (114) | 128 (113) | 121 (107) |
+| `heatP-n` | 40 | 4.1 | 10° | 0.08 | 162 (137) | 152 (125) | 146 (123) | 139 (121) |
+| `heatA-s` | 60 | 2.5 | 18° | 0.00 | 145 (121) | 144 (108) | 140 (105) | 130 (101) |
+| `heatA-mids` | 40 | 3.6 | 18° | 0.00 | 141 (118) | 140 (106) | 139 (102) | 132 (96) |
+| `heatA-pds` | 40 | 3.8 | 21° | 0.00 | 149 (125) | 148 (114) | 147 (112) | 139 (111) |
+| `mono` | 40 | 5.2 | 33° | 0.11 | 201 (166) | 190 (145) | 185 (138) | 170 (130) |
 
-The legs of the zigzag are one step long, 2.8 to 4 units, a few
-just-noticeable differences. A reader who matches a colour to the bar
-within a tolerance of 5 gains nothing from them: the effective length of
-`heatA-n` is 109 (94), that of cividis 105 (96). What the zigzag does give
-is local contrast. A small change of the data moves the colour 1.4 times
-as far as in cividis, alternately toward teal and toward rose, and the
-faint bands seen in the colour bar are its legs. Whether this is what the
-observer of Section 1 preferred in `heatA-n` is not known; it is the first
-thing a blind comparison should settle (Section 11).
+The legs of the zigzag are one step long, 2.8 to 4 units, and the chord
+over two steps of `heatA-n` is 5.4. A reader who matches a colour to the
+bar within a tolerance of 5 or more gains nothing from the zigzag: the
+effective length of `heatA-n` is 107 (92) at 5 and 104 (90) at 10, and
+that of cividis 103 (95) and 102 (93). Below the chord the zigzag begins
+to count. At a tolerance of 3 the effective length is 122 in normal vision
+against 104, and at 1 it is 134 against 104. The worst observer gains
+nothing at any of these. The claim is therefore that `heatA-n` reads like
+cividis if the tolerance of a match is 5 or more, which is not known
+(the earlier note, Section 9), and that it gains about a sixth if the
+tolerance is 3.
+
+What `heatA-n` adds to cividis at every tolerance is colour difference
+between neighbouring values: a small change of the data moves the colour
+1.4 times as far, alternately toward teal and toward rose, and the faint
+bands seen in the colour bar are the legs of the zigzag. The smooth map
+`heatA-s` below adds as much, in one direction. The comparison of
+`heatA-n` with cividis that the observer of Section 1 made was thus a
+comparison of maps of unequal length and nearly equal effective length. A
+comparison of `heatA-n` with `heatA-s` holds the length fixed and varies
+the banding and the effective length (Section 11).
 
 With the turn limited to 30° the construction gives maps whose effective
-length equals their length in normal vision. From `heatA-n` with 60 points
-the result was 145 (121), `heatA-s`; with 40 points it was 127 (110). With
-limits of 45° and 60° the lengths were 141 to 147 and the effective
-lengths 126 to 144. From cividis with a limit of 30° the result was 106
-(93): the optimiser did not leave cividis, which shows how far the earlier
-gains from that start were zigzag. From plasma the result is nearly the
+length at a tolerance of 5 is within a twentieth of their length in normal
+vision. From `heatA-n` with 60 points the result was 145 (121), `heatA-s`;
+with 40 points it was 127 (110). With limits of 45° and 60° the lengths
+from `heatA-n` were 141 to 147 and the effective lengths 124 to 141. From
+cividis the result depended on the limit, 106 (93) at 30°, 127 (108) at
+45° and 121 (105) at 60°, with effective lengths of 102, 119 and 104: the gains from
+that start are smaller and less regular than those from `heatA-n`, and
+are one more sign of local optima. From plasma the result is nearly the
 same with any limit, 149 to 153 against 162, because that map was smooth
 already. `mono` loses a seventh of its length under a limit of 30° (173;
-150) and little of its effective length (176; 137).
+150) and little of its effective length (170; 134).
+
+`heatA-s` is not `heatA-n` straightened. Its points lie 2.9 from the curve
+of `heatA-n` in the mean and 5.5 at most, and 4.8 and 10.4 from cividis:
+it is a neighbour of `heatA-n` with broader regions of hue.
 
 The smooth maps are also less sensitive to the weight of lightness. With
 the standard weight of 1.0 the least locating tolerance is 12 for
@@ -469,8 +510,8 @@ at lengths of 173 to 181. The longest maps found were 201 at no change of H
 a change of 2.0, and 130 at 2.5. A larger w at the same change of H
 shortens the map (147 at w = 0.04 and 130 at w = 0.06, from `heatA-n`) and
 spreads the warmth more evenly along it. In effective length the smooth
-maps at a change of H near 2 reach 143 to 154, against 191 for `mono`:
-warmth for normal vision at the level of cividis costs about a quarter of
+maps at a change of H near 2 reach 139 to 150, against 185 for `mono`:
+warmth for normal vision at the level of cividis costs about a fifth of
 what lightness alone allows.
 
 ![Length and effective length against the change of the heat index in normal vision, for the trials in which the heat index rises for normal vision, and for maps](img/order_maps_rate.png)
@@ -504,13 +545,13 @@ The start. From plasma the result was 162 (137), with the same change of H
 as from cividis (`heatP-n`). From viridis it was 150 (119); from inferno
 152 (121) at a change of H of 1.1; from magma 158 (130) at 0.9; from hot
 136 (98) at 0.6; from turbo 117 (95) at a change of 2.8, between J' of 45
-and 86. Helices of half a turn gave 116 to 121 and helices of one and a
-half turns 158 to 178, with changes of H of 0.4 to 0.6.
+and 86. Three helices of half a turn gave 116, 121 and 160, and three of
+one and a half turns 158 to 178, with changes of H of 0.4 to 0.6.
 
 A finite tolerance. Asking for a map locatable up to 40, 20 or 10 in place
 of distance-monotone, with 60 points, gave 160 to 167, no gain over
-`heatA-n2`. The heat condition, not the locating condition, limits this
-family.
+`heatA-n2`. The family is limited by the heat condition and gains nothing
+from a relaxed locating condition.
 
 ### 5.3 Which observers have the heat condition
 
@@ -518,20 +559,22 @@ With w = 0.01 for normal vision and w = 0.0025 for the protan and deutan
 observers, from `heatA-n`, the result was 157 (132), and the heat index of
 those observers changes by 2.1 and 1.9 with 0.01 or less of its variation
 running back (`heatA-pd`). With the turn limited to 30° the result was 149
-(125) with an effective length of 150 (114), equal to the greatest of the
-family in normal vision (`heatA-pds`). With w = 0.005 for the two observers it was
+(125) with an effective length of 147 (112), the greatest of the family in
+normal vision with that of `heatP-n` (`heatA-pds`). With w = 0.005 for the two observers it was
 148 (124), and the settings of `heatA-pd` started from cividis gave 123
 (107). Adding the tritan observer at either value, or taking normal vision
 and the tritan observer alone, did not meet the conditions: the results
 were about 100 long with shortfalls of a quarter to two fifths of a step.
 For the tritan observer the simulation turns the blue end of this map teal
 and the yellow end pink, and no path near `heatA-n` was found that keeps H
-rising for that observer and for normal vision at once.
+rising for that observer and for normal vision at once. These trials
+stalled within seconds of their start (Section 3.2), and are evidence
+about the method from this start more than about the gamut.
 
 The earlier note reported, from other starts, that the protan and deutan
 observers set the limit of 75 to 106 on maps whose heat index rises for
 every observer. Near `heatA-n` they cost almost nothing (157 against 162)
-and the tritan observer cannot be met. The same question was put from
+and no map was found that meets the condition for the tritan observer. The same question was put from
 `heatA`, the map of low chroma whose heat index rises for all four, with
 w = 0.01 for normal vision and 0.0025 for the others. For all four
 observers the result was 113 (99); without the tritan observer 124 (100);
@@ -541,7 +584,9 @@ deutan pair somewhat more than the tritan. No one kind of observer sets
 the limit: it depends on the part of the gamut the map runs through, and
 the two regions tried are two local families. The map of 113 (99) is
 itself longer than `heatA` (94; 89) at nearly the same change of H, which
-the smaller w for the colour-deficient observers explains. Tritan defects
+the smaller w for the colour-deficient observers explains. It also shows
+that the range of 75 to 106 quoted from the earlier note was not a limit.
+Tritan defects
 are rare, and a map that gives warmth to normal, protan and deutan
 observers and lightness to all four is a reasonable compromise where it
 can be had.
@@ -575,14 +620,14 @@ second places more than 5 per cent of the range from the first.
 
 | Map | L | L_e(5) normal | L_e(5) protan, deutan, tritan | δ0 normal | δ0 least | δ0 apart, least | L* back, worst |
 |---|---|---|---|---|---|---|---|
-| `mono` | 201 (166) | 191 | 144, 145, 141 | none | none | none | 0.00 |
-| `mono-u` | 230 (179) | 210 | 145, 146, 156 | none | 0.5 | 9.8 | 0.00 |
-| `heatA-n` | 147 (114) | 109 | 98, 106, 94 | none | none | none | 0.00 |
-| `heatA-u` | 175 (141) | 134 | 108, 117, 103 | none | 1.0 | 12.7 | 0.04 |
-| `loc20` | 253 (201) | 251 | 210, 202, 163 | 19.6 | 18.9 | 19.1 | 0.00 |
-| `loc20-u` | 460 (367) | 444 | 155, 183, 248 | 14.9 | 0.1 | 0.6 | 0.09 |
-| path10 | 302 (273) | 283 | 254, 235, 71 | 9.7 | 2.3 | 3.1 | 0.49 |
-| grey | 107 (107) | 104 | 104, 104, 104 | none | none | none | 0.00 |
+| `mono` | 201 (166) | 185 | 140, 142, 138 | none | none | none | 0.00 |
+| `mono-u` | 230 (179) | 204 | 142, 142, 152 | none | 0.5 | 9.8 | 0.00 |
+| `heatA-n` | 147 (114) | 107 | 96, 104, 92 | none | none | none | 0.00 |
+| `heatA-u` | 175 (141) | 131 | 106, 115, 101 | none | 1.0 | 12.7 | 0.04 |
+| `loc20` | 253 (201) | 240 | 203, 196, 159 | 19.6 | 18.9 | 19.1 | 0.00 |
+| `loc20-u` | 460 (367) | 414 | 151, 178, 239 | 14.9 | 0.1 | 0.6 | 0.09 |
+| path10 | 302 (273) | 268 | 244, 225, 70 | 9.7 | 2.3 | 3.1 | 0.49 |
+| grey | 107 (107) | 102 | 102, 102, 102 | none | none | none | 0.00 |
 
 At an unlimited tolerance the gain is small: 230 against 201 for lightness
 alone, 175 against 162 for the heat family, and 170 (146) against 135 (127)
@@ -595,22 +640,24 @@ eye. `heatA-u` is a zigzag like `heatA-n`. The gain is hardly worth a
 separate map.
 
 At a tolerance of 20 the gain is large for normal vision. `loc20-u` is 460
-long, with an effective length of 444 at a tolerance of 5 and 386 at 10,
-against 251 and 230 for `loc20`, and its lightness rises throughout. It
+long, with an effective length of 414 at a tolerance of 5 and 375 at 10,
+against 240 and 226 for `loc20`, and its lightness rises throughout. It
 measures 14.9 for the locating tolerance, short of the 20 asked, between
 the points of the polyline, as the earlier maps did; counting distant
 second places only it is 19.9. With the turn limited to 45° the same trial
-gave 322 (274).
+gave 322 (274), with an effective length of 313.
 
 For the protan and deutan observers a colour of `loc20-u` has a second
 place at a tolerance of 0.1, and a distant one at 1.2 and 0.6. The least
 colour difference between parts of the map a tenth of the range apart is
 3.3 and 3.6, against 8.7 and 9.8 for path10. Their lightness runs back by
 0.09 and 0.02 of its variation, with an order scale of 0.11 for the protan
-observer. Their effective lengths are 155 and 183, between those of `mono`
+observer. Their effective lengths are 151 and 178, between those of `mono`
 and of `loc20`, and their greatest reading errors at a tolerance of 10 are
 18 and 15 per cent of the range, against 8 for `loc20` and 84 for the
 protan observer with path10. The confusions are local for the most part.
+The effective length is a mean and does not show the worst case, which
+the separation of 3.3 and the greatest error do.
 With r raised to 0.2 and 0.3 the map was 364 (294) and 298 (237), and the
 lightness of every observer was monotone to within 0.01.
 
@@ -663,12 +710,13 @@ scales of 0.17 to 0.26. One of the first is kept as `wave-u`.
 long as path20 (594). Its lightness is in order between any two values
 more than 0.09 of the range apart (0.17 for the protan observer), where
 that of path10 has no order at any separation. Its effective length in
-normal vision is 470 at a tolerance of 5 and 327 at 10, the second being
+normal vision is 437 at a tolerance of 5 and 319 at 10, the second being
 beyond the tolerance it was built for. Its light share is 0.47 against
 0.23 for `loc20-u`: about half of its local contrast is lightness. For the
 protan and deutan observers it has distant second places at a tolerance of
-0.2 to 0.3 and parts that coincide, effective lengths of 111 and 122, no
-better than grey, and greatest reading errors of 25 and 15 per cent of the
+0.2 to 0.3 and parts that coincide, effective lengths of 110 and 120,
+little better than grey, and greatest reading errors of 25 and 15 per cent
+of the
 range.
 
 The figure shows a ramp with a ripple of constant amplitude through some of
@@ -766,39 +814,40 @@ and its least value; the greatest share of L* running back and the
 greatest order scale of L* over the observers; the share of the heat index
 running back, for normal vision, for the worse of the protan and deutan
 observers, and for the tritan observer; the change of H in normal vision
-and its least value over the observers; the light share in normal vision;
+and its least value over the observers, which for every map of the heat
+family is that of the tritan observer; the light share in normal vision;
 and the worst ratio p95/p5 of speeds. A dash marks a heat index that does
 not vary, and a circle one whose net change is less than 0.25. The table is
 printed by `tools/order_maps.py table`.
 
 | Map | L normal | L least | Le normal | Le least | δ0 normal | δ0 least | L* back | L* scale | H back normal | H back p, d | H back tritan | ΔH normal | ΔH least | light share | p95/p5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| grey | 107 | 107 | 104 | 104 | none | none | 0.00 | 0.00 | – | – | – | +0.00 | +0.00 | 1.00 | 1.63 |
-| cividis | 106 | 98 | 105 | 96 | none | none | 0.00 | 0.00 | 0.07 | 0.08 | 0.20 | +1.97 | +0.76 | 0.81 | 1.38 |
-| plasma | 138 | 117 | 139 | 91 | none | none | 0.00 | 0.00 | 0.13 | 0.10 | 0.39 | +1.96 | +0.76 | 0.62 | 4.06 |
-| coolwarm | 145 | 135 | 137 | 124 | 51.3 | 42.6 | 0.50 | 0.95 | 0.03 | 0.13 | 0.06 | +2.51 | +1.24 | 0.75 | 2.28 |
-| bwr | 152 | 149 | 127 | 123 | 9.8 | 8.4 | 0.48 | 0.89 | 0.00 | 0.06 | 0.02 | +3.75 | +1.96 | 0.76 | 5.50 |
-| `mono` | 201 | 166 | 191 | 141 | none | none | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.00 | +0.00 | 0.53 | 1.88 |
-| `loc20` | 253 | 201 | 251 | 163 | 19.6 | 18.9 | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.03 | −0.08 | 0.41 | 1.87 |
-| `loc10` | 330 | 270 | 318 | 221 | 9.9 | 7.2 | 0.01 | 0.00 | ∘ | ∘ | ∘ | +0.13 | +0.00 | 0.32 | 1.89 |
-| `heatA` | 94 | 89 | 95 | 88 | none | none | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | +1.08 | +0.79 | 0.88 | 1.58 |
-| `heatA-n` | 147 | 114 | 109 | 94 | none | none | 0.00 | 0.00 | 0.00 | 0.13 | 0.28 | +1.96 | +0.79 | 0.58 | 1.85 |
-| `heatA-n2` | 165 | 133 | 125 | 106 | none | none | 0.01 | 0.02 | 0.00 | 0.19 | 0.34 | +1.94 | +0.59 | 0.58 | 1.79 |
-| `heatA-mid` | 152 | 116 | 114 | 94 | none | none | 0.02 | 0.03 | 0.00 | 0.11 | 0.26 | +2.14 | +0.90 | 0.53 | 1.88 |
-| `heatA-pd` | 157 | 132 | 131 | 115 | none | none | 0.03 | 0.07 | 0.00 | 0.01 | 0.36 | +1.93 | +0.59 | 0.61 | 1.81 |
-| `heatP-n` | 162 | 137 | 150 | 126 | none | none | 0.02 | 0.12 | 0.00 | 0.19 | 0.43 | +1.99 | +0.58 | 0.60 | 1.87 |
-| `heatA-s` | 145 | 121 | 143 | 107 | none | none | 0.01 | 0.00 | 0.00 | 0.07 | 0.31 | +2.03 | +0.73 | 0.60 | 1.85 |
-| `heatA-mids` | 141 | 118 | 142 | 104 | none | none | 0.03 | 0.08 | 0.00 | 0.07 | 0.31 | +1.87 | +0.67 | 0.57 | 1.80 |
-| `heatA-pds` | 149 | 125 | 150 | 114 | none | none | 0.02 | 0.06 | 0.00 | 0.00 | 0.35 | +1.93 | +0.62 | 0.62 | 1.86 |
-| `heatA-u` | 175 | 141 | 134 | 103 | none | 1.0 | 0.04 | 0.03 | 0.00 | 0.17 | 0.36 | +1.92 | +0.64 | 0.53 | 1.86 |
-| `mono-u` | 230 | 179 | 210 | 145 | none | 0.5 | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.01 | +0.01 | 0.46 | 1.88 |
-| `loc20-u` | 460 | 367 | 444 | 155 | 14.9 | 0.1 | 0.09 | 0.11 | ∘ | ∘ | ∘ | +0.05 | +0.04 | 0.23 | 1.91 |
-| `wave-u` | 520 | 424 | 470 | 111 | 8.8 | 0.1 | 0.30 | 0.17 | ∘ | ∘ | 0.49 | +0.09 | −0.17 | 0.47 | 1.80 |
-| `warm-n` | 135 | 127 | 128 | 118 | none | none | 0.49 | 0.98 | 0.00 | 0.07 | 0.02 | +3.67 | +2.03 | 0.65 | 1.85 |
-| `warm` | 131 | 121 | 128 | 116 | none | none | 0.49 | 0.85 | 0.00 | 0.01 | 0.00 | +3.58 | +2.19 | 0.67 | 1.79 |
-| `warm-band` | 116 | 95 | 94 | 74 | none | none | 0.48 | 0.97 | 0.00 | 0.02 | 0.00 | +3.46 | +1.88 | 0.53 | 1.85 |
-| `warm20-n` | 252 | 197 | 199 | 169 | 27.8 | 20.3 | 0.49 | 0.97 | 0.00 | 0.37 | 0.19 | +2.51 | +1.32 | 0.60 | 1.83 |
-| path10 | 302 | 273 | 283 | 71 | 9.7 | 2.3 | 0.49 | 0.98 | 0.34 | 0.40 | 0.38 | +1.81 | +1.23 | 0.66 | 1.25 |
+| grey | 107 | 107 | 102 | 102 | none | none | 0.00 | 0.00 | – | – | – | +0.00 | +0.00 | 1.00 | 1.63 |
+| cividis | 106 | 98 | 103 | 95 | none | none | 0.00 | 0.00 | 0.07 | 0.08 | 0.20 | +1.97 | +0.76 | 0.81 | 1.38 |
+| plasma | 138 | 117 | 136 | 90 | none | none | 0.00 | 0.00 | 0.13 | 0.10 | 0.39 | +1.96 | +0.76 | 0.62 | 4.06 |
+| coolwarm | 145 | 135 | 134 | 121 | 51.3 | 42.6 | 0.50 | 0.95 | 0.03 | 0.13 | 0.06 | +2.51 | +1.24 | 0.75 | 2.28 |
+| bwr | 152 | 149 | 125 | 121 | 9.8 | 8.4 | 0.48 | 0.89 | 0.00 | 0.06 | 0.02 | +3.75 | +1.96 | 0.76 | 5.50 |
+| `mono` | 201 | 166 | 185 | 138 | none | none | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.00 | +0.00 | 0.53 | 1.88 |
+| `loc20` | 253 | 201 | 240 | 159 | 19.6 | 18.9 | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.03 | −0.08 | 0.41 | 1.87 |
+| `loc10` | 330 | 270 | 310 | 214 | 9.9 | 7.2 | 0.01 | 0.00 | ∘ | ∘ | ∘ | +0.13 | +0.00 | 0.32 | 1.89 |
+| `heatA` | 94 | 89 | 93 | 87 | none | none | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | +1.08 | +0.79 | 0.88 | 1.58 |
+| `heatA-n` | 147 | 114 | 107 | 92 | none | none | 0.00 | 0.00 | 0.00 | 0.13 | 0.28 | +1.96 | +0.79 | 0.58 | 1.85 |
+| `heatA-n2` | 165 | 133 | 122 | 104 | none | none | 0.01 | 0.02 | 0.00 | 0.19 | 0.34 | +1.94 | +0.59 | 0.58 | 1.79 |
+| `heatA-mid` | 152 | 116 | 112 | 93 | none | none | 0.02 | 0.03 | 0.00 | 0.11 | 0.26 | +2.14 | +0.90 | 0.53 | 1.88 |
+| `heatA-pd` | 157 | 132 | 128 | 113 | none | none | 0.03 | 0.07 | 0.00 | 0.01 | 0.36 | +1.93 | +0.59 | 0.61 | 1.81 |
+| `heatP-n` | 162 | 137 | 146 | 123 | none | none | 0.02 | 0.12 | 0.00 | 0.19 | 0.43 | +1.99 | +0.58 | 0.60 | 1.87 |
+| `heatA-s` | 145 | 121 | 140 | 105 | none | none | 0.01 | 0.00 | 0.00 | 0.07 | 0.31 | +2.03 | +0.73 | 0.60 | 1.85 |
+| `heatA-mids` | 141 | 118 | 139 | 102 | none | none | 0.03 | 0.08 | 0.00 | 0.07 | 0.31 | +1.87 | +0.67 | 0.57 | 1.80 |
+| `heatA-pds` | 149 | 125 | 147 | 112 | none | none | 0.02 | 0.06 | 0.00 | 0.00 | 0.35 | +1.93 | +0.62 | 0.62 | 1.86 |
+| `heatA-u` | 175 | 141 | 131 | 101 | none | 1.0 | 0.04 | 0.03 | 0.00 | 0.17 | 0.36 | +1.92 | +0.64 | 0.53 | 1.86 |
+| `mono-u` | 230 | 179 | 204 | 142 | none | 0.5 | 0.00 | 0.00 | ∘ | ∘ | ∘ | +0.01 | +0.01 | 0.46 | 1.88 |
+| `loc20-u` | 460 | 367 | 414 | 151 | 14.9 | 0.1 | 0.09 | 0.11 | ∘ | ∘ | ∘ | +0.05 | +0.04 | 0.23 | 1.91 |
+| `wave-u` | 520 | 424 | 437 | 110 | 8.8 | 0.1 | 0.30 | 0.17 | ∘ | ∘ | 0.49 | +0.09 | −0.17 | 0.47 | 1.80 |
+| `warm-n` | 135 | 127 | 126 | 116 | none | none | 0.49 | 0.98 | 0.00 | 0.07 | 0.02 | +3.67 | +2.03 | 0.65 | 1.85 |
+| `warm` | 131 | 121 | 124 | 114 | none | none | 0.49 | 0.85 | 0.00 | 0.01 | 0.00 | +3.58 | +2.19 | 0.67 | 1.79 |
+| `warm-band` | 116 | 95 | 92 | 73 | none | none | 0.48 | 0.97 | 0.00 | 0.02 | 0.00 | +3.46 | +1.88 | 0.53 | 1.85 |
+| `warm20-n` | 252 | 197 | 193 | 164 | 27.8 | 20.3 | 0.49 | 0.97 | 0.00 | 0.37 | 0.19 | +2.51 | +1.32 | 0.60 | 1.83 |
+| path10 | 302 | 273 | 268 | 70 | 9.7 | 2.3 | 0.49 | 0.98 | 0.34 | 0.40 | 0.38 | +1.81 | +1.23 | 0.66 | 1.25 |
 
 The maps of the earlier note are unchanged. The new maps are stored with
 them in `docs/data/absolute_maps.json`, built by
@@ -806,12 +855,12 @@ them in `docs/data/absolute_maps.json`, built by
 parallel), and listed by `tools/compare_images.py` and
 `tools/blind_compare.py`.
 
-By effective length for the worst observer, the maps whose conditions
-hold for every observer rank as follows: `loc10` 221, `loc20` 163, `mono`
-141, `heatP-n` 126, `warm-n` 118, `warm` 116, `heatA-pds` 114, `heatA-s`
-107, cividis 96 and `heatA-n` 94. The maps ordered for normal vision alone
-are far longer in normal vision and fall to 103 to 155 for the worst
-observer.
+By effective length for the worst observer, some of the maps whose
+conditions hold for every observer rank as follows: `loc10` 214,
+`warm20-n` 164, `loc20` 159, `mono` 138, `heatP-n` 123, `warm-n` 116,
+`warm` 114, `heatA-pds` 112, `heatA-s` 105, cividis 95 and `heatA-n` 92.
+The maps ordered for normal vision alone are far longer in normal vision
+and fall to 101 to 151 for the worst observer.
 
 ## 9. A tool for blind comparison
 
@@ -828,26 +877,44 @@ chosen and the map rejected, the time taken, the scaling, and the region if
 one was cut out. The last choice can be taken back.
 
 ```
-python tools/blind_compare.py IMAGES --candidates cividis,heatA-n,heatA-s,heatA-pds,heatP-n --log blind.csv
-python tools/blind_compare.py --tally --log blind.csv
+python tools/blind_compare.py IMAGES --candidates heatA-n,heatA-s --crop 700 --log pair.csv
+python tools/blind_compare.py IMAGES --candidates cividis,heatA-n,heatA-s,heatA-pds,heatP-n --crop 700 --log five.csv
+python tools/blind_compare.py --tally --log five.csv
 ```
 
-The tally, shown on request and at the end, gives for each map its wins,
-losses and trials without preference, the share of wins among the decided
-trials with its Wilson interval at 95 per cent, and its strength in the
-model of Bradley and Terry (1952), in which map i is preferred to map j
-with probability $p_i / (p_i + p_j)$. The strengths are fitted by the
-iteration of Zermelo (1929), as given by Hunter (2004). A trial without
-preference counts as half a win for each map, and each map is given one
-imagined trial, half won, against a map of mean strength, so that a map
-that has won every trial has a finite strength. The tally also gives the
-count of each pair and the share of choices of the left image, which shows
-a bias of side.
+The tally is shown at the end of a session, and gives for each map its
+wins, losses and trials without preference, the share of wins among the
+decided trials with its Wilson interval at 95 per cent, and its strength
+in the model of Bradley and Terry (1952), in which map i is preferred to
+map j with probability $p_i / (p_i + p_j)$. The strengths are fitted by
+the iteration of Zermelo (1929), as given by Hunter (2004). A trial
+without preference counts as half a win for each map, and each map is
+given one imagined trial, half won, against a map of strength 1, so that a
+map that has won every trial has a finite strength. The tally also gives
+the count of each pair and the share of choices of the left image, which
+shows a bias of side.
 
-Two cautions apply. The intervals treat the trials as independent, which
-trials on the same few images are not. And a preference is not a measure of
-accuracy: a map may please and mislead. The tool records which map an
-observer would rather look at.
+Few trials say little, and the tally says how little. Beside the ratio of
+the greatest strength to the least it gives the median and the 90th
+percentile of that ratio over simulated sessions with the same pairs in
+which every choice is the toss of a coin. For sixty trials among five
+maps, six of each pair, those are 2.2 and 3.7; a session whose ratio lies
+below them shows no preference. Six trials of one pair are significant at
+5 per cent (two-sided) only if all six agree. A question between two maps
+is better put in a session with those two alone: of 40 decided trials 27
+for one map are significant, and of 60 trials 39, and a true preference
+of three to one is then detected nine times in ten.
+
+Four further cautions apply. The comparison is blind as to labels only:
+an observer who knows the maps may recognise them, and the tally is
+withheld during a session because it would name the pair just seen. An
+image fitted to the window is resampled after the map is applied, which
+averages neighbouring colours and removes the fine alternation of a zigzag
+map; a region shown pixel for pixel (`--crop`) avoids this. The intervals
+treat the trials as independent, which trials on the same few images are
+not, and are not corrected for the number of maps. And a preference is
+not a measure of accuracy: a map may please and mislead. The tool records
+which map an observer would rather look at.
 
 ## 10. Limitations
 
@@ -862,18 +929,44 @@ following are added or sharpened.
   small for `mono` and the `loc` maps (a twentieth at a tolerance of 5).
   The effective length removes it, at the price of a tolerance that must
   be chosen and of resting on the model of reading of the earlier note,
-  which is conjecture. A limit on the turn is the direct remedy, and 30°
-  was chosen without study.
+  which is conjecture. Below a tolerance of about 4 the zigzag of
+  `heatA-n` does count (Section 5.1). A limit on the turn is the direct
+  remedy, and 30° was chosen without study.
 - Warmth as a cue to magnitude has no experimental support (Section 2).
-  Every result on the heat index here is a result about equation (A8), not
-  about readers.
+  Every result on the heat index here is a result about the equation of Ou
+  et al., equation (8) of Section 8 of the earlier note, and says nothing
+  of readers.
+- A monotone heat index is specific to the hue of 50° in that equation,
+  which was fitted to twenty colours. With the axis at 30° in its place,
+  the heat index of `heatA-n`, `heatA-s`, `heatA-pds` and `heatP-n` in
+  normal vision runs back by 0.26 to 0.39 of its variation, where that of
+  cividis runs back by 0.07 at any axis from 30° to 70°; at 40° the
+  figures are 0.09 to 0.18. At 60° and 70° the built maps stay within
+  0.09. The construction fits the maps to the equation as given, and they
+  are less monotone than cividis under a modest change of it.
+- The heat index of a simulated observer is computed from the simulated
+  colour clipped to the sRGB gamut, while the colour differences are
+  computed without the clip. A quarter to two fifths of the points of
+  these maps have tritan colours outside the gamut. A check made in
+  review, and not repeated by the tools, found the tritan change of H of
+  `heatA-n` to be 0.79 with the clip and 1.24 without it, with 0.28 and
+  0.18 of it running back. The tritan figures of this note, and the least
+  change of H in Section 8, are in part products of the clip.
+- The simulation of tritan vision is the weakest of the three. The
+  documentation of a widely used implementation of Machado et al. (2009)
+  describes the tritan case as an approximation not meant to model
+  tritanopia; we have not checked this against the paper.
+- A trial that fails shows a failure of the method from one start. The
+  statements that the tritan observer could not be added near `heatA-n`
+  and that a map of two scales could not be built for every observer are
+  of this kind.
 - The heat index is used for simulated colour-deficient observers on the
   assumption that warmth depends on appearance alone, and that the
   simulation of Machado et al. (2009) at full severity gives the
   appearance. Sato and Inoue (2016) suggest that dichromats weigh lightness
-  in judging warmth. The finding that the tritan observer cannot be met
-  near `heatA-n` rests on the simulated tritan colours of a blue and a
-  yellow, and has no other support.
+  in judging warmth. The failure to add the tritan observer near
+  `heatA-n` rests on the simulated tritan colours of a blue and a yellow,
+  and has no other support.
 - The measures reward the wrong thing in a map of nearly constant
   lightness. Length and reading error count chromatic difference as much
   as lightness at every spatial scale, and so cannot show the loss of fine
@@ -902,7 +995,7 @@ following are added or sharpened.
   observer. A construction with a least separation for those observers
   would cost length that was not measured.
 - The preference that motivates Section 5 is that of one observer, on his
-  own images and display, between two maps. The proposals of Section 11
+  own images and display, between two maps that he knew. The proposals of Section 11
   are for that observer to test, and are not recommendations.
 - The new maps have been judged by eye only in the figures of this note,
   rendered from tables and not seen on a calibrated display or by a
@@ -912,37 +1005,43 @@ following are added or sharpened.
 
 1. Section 5.1 and its table. If the argument about turns is accepted, the
    lengths of the heat family in the earlier note overstate what those
-   maps do for reading, and the default turn of `readable.lengthen` should
-   be lowered before more maps are built.
-2. `heatA-n` beside `heatA-s` on real images. The two have the same hues
-   and the same length; one zigzags and the other does not. A preference
-   for the first says that the local contrast of the zigzag is what
-   pleases, and a preference for the second, or none, that the hues are.
-3. `heatA-pds`, which adds warmth for the protan and deutan observers to
-   `heatA-s` at no loss by the measures, and the trials on which observers
-   limit the heat family (Section 5.3).
+   maps do for reading at a tolerance of 5 or more, and the default turn
+   of `readable.lengthen` should be lowered before more maps are built.
+2. `heatA-n` beside `heatA-s` on real images, pixel for pixel. The two are
+   equally long and close in hue; one zigzags, with an effective length of
+   107, and the other is smooth, with 140. A preference for the first
+   would say that the fine banding itself pleases. A preference for the
+   second, or none, would say that the earlier preference over cividis
+   came from the greater colour difference between close values, which
+   both have, or from the hues.
+3. `heatA-pds`, which adds warmth for the protan and deutan observers to a
+   smooth map at no loss by the measures, and the trials on which
+   observers limit the heat family (Section 5.3).
 4. `loc20-u` on an image with fine structure, beside `loc20` and path10.
    It is the one map here that is much longer than its predecessor. The
    judgement to be made is whether second places for the protan and deutan
    observers are acceptable in exchange.
 5. Section 4.3 and `warm-n` on an image. The claim that a map of warmth
    alone reads wrongly across its middle is an expectation from the
-   literature, not a measurement.
+   literature and has not been measured.
 
-For a blind comparison we propose, with cividis and `heatA-n` as the
-references:
+For blind comparison we propose two sessions (Section 9). The first puts
+the question of item 2 with two maps alone, `heatA-n` and `heatA-s`, in
+40 to 60 trials on regions shown pixel for pixel. The second ranks five
+maps: cividis and `heatA-n` as references, with
 
-- `heatA-s`, the smooth map of the same hues: 145 (121), effective length
-  143 (107) against 109 (94);
+- `heatA-s`, smooth: 145 (121), effective length 140 (105) against 107
+  (92) for `heatA-n`;
 - `heatA-pds`, smooth, with warmth for the protan and deutan observers:
-  149 (125), effective length 150 (114);
+  149 (125), effective length 147 (112);
 - `heatP-n`, from plasma, smooth and vivid: 162 (137), effective length
-  150 (126).
+  146 (123).
 
-These five maps make ten pairs, and sixty trials show each pair six times.
-A second session might set `heatA-n2` and `heatA-mids` (more zigzag, and
-ends clear of black and white) and `mono`, `warm-n` and `loc20-u` against
-the winner.
+Five maps make ten pairs. Sixty trials show each pair six times, which
+ranks the maps coarsely and settles no single pair; a hundred and fifty
+would show each pair fifteen times. A later session might set `heatA-n2`
+and `heatA-mids` (more zigzag, and ends clear of black and white) and
+`mono`, `warm-n` and `loc20-u` against the winner.
 
 ## 12. Open questions
 
