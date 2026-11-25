@@ -10,9 +10,12 @@ Usage:
     python tools/absolute_maps.py bounds              # section 4 of the note
 
 build makes each candidate map from a helix of rising lightness
-(readable.helix) or another start, resampled to M points at equal steps, by rounds of
-readable.lengthen, and stores its points with the measures of
-readable.readability. The result is a local optimum and depends on the
+(readable.helix) or another start (start_of), resampled to M points at equal
+steps, by rounds of readable.lengthen, and stores its points with the
+measures of readable.readability. The maps named are built in parallel; a
+map that starts from another waits for it. The recipes after heatB-n are
+those of docs/order-maps.md, whose trials and figures are made by
+tools/order_maps.py. The result is a local optimum and depends on the
 platform and the version of scipy, as that of tools/make_hdrmaps.py does.
 The four maps take a few minutes together.
 
@@ -93,6 +96,39 @@ RECIPES = {
                   settings=dict(warmth=-0.02), reverse=True),
     "heatB-n": dict(tolerance=None, m=40, start=dict(turns=-0.5, chroma=0.6, hue=30),
                     settings=dict(warmth=-0.01, warm_kinds=("normal",)), reverse=True),
+    # The maps of docs/order-maps.md, chosen from the trials of
+    # tools/order_maps.py. heatA-n is kept as first built, since it has been
+    # judged by eye; its neighbours start from it. Warmth alone (warm-*): the
+    # lightness is free (rise None) or held in a band. Order for normal
+    # vision alone (-u): the locating, corner and lightness conditions are
+    # dropped for the other observers, whose steps stay in the band.
+    "heatA-n2": dict(tolerance=None, m=60, start="heatA-n",
+                     settings=dict(warmth=0.01, warm_kinds=("normal",))),
+    "heatA-mid": dict(tolerance=None, m=40, start="heatA-n",
+                      settings=dict(warmth=0.01, warm_kinds=("normal",), j_range=(30, 92))),
+    "heatA-pd": dict(tolerance=None, m=40, start="heatA-n",
+                     settings=dict(warmth=dict(normal=0.01, protan=0.0025, deutan=0.0025))),
+    "heatP-n": dict(tolerance=None, m=40, start="mpl:plasma",
+                    settings=dict(warmth=0.01, warm_kinds=("normal",))),
+    "heatA-u": dict(tolerance=None, m=40, start="heatA-n",
+                    settings=dict(warmth=0.01, warm_kinds=("normal",),
+                                  order_kinds=("normal",))),
+    "mono-u": dict(tolerance=None, m=40, start="mono", settings=dict(order_kinds=("normal",))),
+    "loc20-u": dict(tolerance=20.0, m=60, start=dict(turns=-3, chroma=0.6, hue=30),
+                    settings=dict(order_kinds=("normal",))),
+    # Two scales: the lightness rises over every four steps and may fall
+    # within them (the start is a helix with a wave of lightness).
+    "wave-u": dict(tolerance=10.0, m=80,
+                   start=dict(turns=2.5, waves=10, amplitude=5, chroma=0.7, hue=30),
+                   settings=dict(span=4, rise=0.1, order_kinds=("normal",))),
+    "warm-n": dict(tolerance=None, m=40, start="mpl:bwr",
+                   settings=dict(rise=None, warmth=0.005, warm_kinds=("normal",))),
+    "warm": dict(tolerance=None, m=40, start="mpl:bwr", settings=dict(rise=None, warmth=0.005)),
+    "warm-band": dict(tolerance=None, m=40, start="mpl:coolwarm",
+                      settings=dict(rise=None, warmth=0.01, warm_kinds=("normal",),
+                                    j_range=(55, 65))),
+    "warm20-n": dict(tolerance=20.0, m=60, start="mpl:RdYlBu_r",
+                     settings=dict(rise=None, warmth=0.01, warm_kinds=("normal",))),
 }
 
 OWN = tuple(RECIPES) + ("path10", "path20")
@@ -114,7 +150,8 @@ def start_of(spec, data=None):
         t = matplotlib.colormaps[name](np.linspace(0, 1, 256))[:, :3]
         return t[::-1] if spec.endswith("!") else t
     if isinstance(spec, str):
-        data = data or json.loads(DATA.read_text())
+        if not data or spec not in data["maps"]:
+            data = json.loads(DATA.read_text())
         return np.asarray(data["maps"][spec]["points"], float)
     if isinstance(spec, (list, tuple)):
         return np.asarray(spec, float)
@@ -169,27 +206,47 @@ def lengthened(start, stages, settings, rounds=40, seconds=None, report=None):
     return x, info, kw
 
 
+def _build_one(job):
+    name, start, rounds = job
+    r = RECIPES[name]
+    t0 = time.time()
+    stages = r["m"] if isinstance(r["m"], list) else [r["m"]]
+    x, info, kw = lengthened(
+        start, stages, dict(r.get("settings", {}), tolerance=r["tolerance"]), rounds,
+        report=lambda k, info: print(f"{name} round {k}: length {info['length']:.1f}",
+                                     flush=True))
+    short = {k: info[k] for k in ("step_dev", "locate", "light", "slow")}
+    if max(short.values()) > 0.02 * info["step"]:
+        return name, f"{name}: the conditions are not met: {short}"
+    return name, dict(
+        points=np.round(x, 6).tolist(), reverse=r.get("reverse", False),
+        recipe=dict(r, settings=kw), shortfalls=short,
+        measures=readable.readability(PathMap(x).lut, TOLERANCES),
+        seconds=round(time.time() - t0))
+
+
 def build(names, rounds=40, out=DATA):
+    """Build the named maps (all of RECIPES if none is named) and store
+    them. Maps whose starts are at hand are built in parallel; a map that
+    starts from another of those named waits for it."""
+    from multiprocessing import Pool
     data = json.loads(out.read_text()) if out.exists() else {"maps": {}}
-    for name in names or RECIPES:
-        r = RECIPES[name]
-        t0 = time.time()
-        stages = r["m"] if isinstance(r["m"], list) else [r["m"]]
-        x, info, kw = lengthened(
-            start_of(r["start"], data), stages,
-            dict(r.get("settings", {}), tolerance=r["tolerance"]), rounds,
-            report=lambda k, info: print(f"{name} round {k}: length {info['length']:.1f}",
-                                         flush=True))
-        short = {k: info[k] for k in ("step_dev", "locate", "light", "slow")}
-        if max(short.values()) > 0.02 * info["step"]:
-            raise SystemExit(f"{name}: the conditions are not met: {short}")
-        data["maps"][name] = dict(
-            points=np.round(x, 6).tolist(), reverse=r.get("reverse", False),
-            recipe=dict(r, settings=kw), shortfalls=short,
-            measures=readable.readability(PathMap(x).lut, TOLERANCES),
-            seconds=round(time.time() - t0))
-        out.write_text(json.dumps(_plain(data), indent=1) + "\n")
+    todo = list(names or RECIPES)
+    failed = []
+    while todo:
+        ready = [n for n in todo if RECIPES[n]["start"] not in todo]
+        jobs = [(n, start_of(RECIPES[n]["start"], data), rounds) for n in ready]
+        with Pool(min(len(jobs), 24)) as pool:
+            for name, entry in pool.imap_unordered(_build_one, jobs):
+                if isinstance(entry, str):
+                    failed.append(entry)
+                    continue
+                data["maps"][name] = entry
+                out.write_text(json.dumps(_plain(data), indent=1) + "\n")
+        todo = [n for n in todo if n not in ready]
     print("wrote", out)
+    if failed:
+        raise SystemExit("\n".join(failed))
 
 
 # label: start (a helix, or the name of a stored map), points, settings of

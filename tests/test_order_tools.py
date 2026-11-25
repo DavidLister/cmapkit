@@ -1,0 +1,44 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import absolute_maps as am  # noqa: E402
+import order_maps as om  # noqa: E402
+from cmapkit.hdrmaps import readable  # noqa: E402
+
+
+def test_wave_start_has_a_trend_of_lightness_with_waves_upon_it():
+    x = am.start_of(dict(turns=2, waves=6, amplitude=8))
+    assert x.min() >= 0.0 and x.max() <= 1.0
+    j = readable.coordinates(x, samples=400)[0][:, 0]
+    assert j[-1] - j[0] > 60.0
+    falls = np.diff(j) < 0
+    assert 5 <= np.sum(falls[1:] & ~falls[:-1]) <= 7        # six stretches of falling lightness
+    scale = readable.order_scale(readable.lab(x)[:, 0], 1.0)
+    assert 0.03 < scale < 0.3
+
+
+def test_starts_from_matplotlib_and_from_a_polyline():
+    cw = am.start_of("mpl:coolwarm")
+    assert cw.shape == (256, 3)
+    assert np.allclose(am.start_of("mpl:coolwarm!"), cw[::-1])
+    assert am.start_of([[0, 0, 0], [1, 1, 1]]).shape == (2, 3)
+    assert am.start_of("heatA-n").shape[1] == 3            # a stored map
+
+
+def test_recipes_start_from_known_maps_and_trials_are_labelled_once():
+    for name, r in am.RECIPES.items():
+        if isinstance(r["start"], str) and not r["start"].startswith("mpl:"):
+            assert r["start"] in am.RECIPES, name
+    labels = [j[0] for jobs in om.TRIALS.values() for j in jobs]
+    assert len(labels) == len(set(labels))
+
+
+def test_measures_of_grey():
+    m = om.measures(np.linspace(0, 1, 256)[:, None].repeat(3, 1))
+    assert m["tol"] == [None] * 4 and max(m["L_back"]) == 0.0
+    assert all(abs(length - 107) < 1 for length in m["L"])
+    assert max(m["H_range"]) < 0.01
