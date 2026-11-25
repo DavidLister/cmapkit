@@ -58,7 +58,8 @@ when the heat index was required to rise for normal vision (`warm-n`) and
 131 (121) when it was required for every observer (`warm`). They are
 shorter than `mono` and no longer than coolwarm (145; 135), which is
 nearly such a map already. Warmth alone does reach every observer at a
-length of 121, where warmth with rising lightness reached 75 to 106. Held
+length of 121, where warmth with rising lightness reached 75 to 106 in the
+earlier note and 99 here (Section 5.3). Held
 within a band of lightness the maps shorten and begin to zigzag: within
 ten units of J' the best was 116 (95) with an effective length of 92 (73),
 below grey. A map of warmth alone has no order of lightness, and by the
@@ -93,9 +94,9 @@ Other cues (Section 7). A map of two scales, in which the lightness rises
 over every tenth of the range and may fall within it, can be 520 long in
 normal vision with a locating tolerance of 9 (`wave-u`). It was found only
 with the locating condition dropped for the colour-deficient observers;
-asked of every observer, the trials did not meet the conditions. Contrast against the background,
-chroma and the sequence of a heated body were examined as cues by
-measurement only, and none gave a longer ordered map.
+asked of every observer, the trials did not meet the conditions. Contrast
+against the background, chroma and the sequence of a heated body were
+examined as cues by measurement only, and none gave a longer ordered map.
 
 The maps are compared in Section 8. They are local optima under one colour
 difference formula and one model of colour-deficient vision, and the

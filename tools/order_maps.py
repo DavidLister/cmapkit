@@ -423,7 +423,7 @@ def rate_figure(path):
         ax.set_title(text + ", normal vision", fontsize=10, color=am.INK)
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("length")
-    axes[0].legend(fontsize=8, frameon=False, loc="lower left")
+    axes[0].legend(fontsize=8, frameon=False, loc="upper center")
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
