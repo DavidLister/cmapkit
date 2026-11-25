@@ -13,7 +13,7 @@ vision and in simulated deutan, protan and tritan vision (Machado et al.
 2009, at full severity), on white. Under each disc is the least colour
 difference between two colours of the palette for that observer, in
 CAM16-UCS with lightness weight 0.77, the measure that MCCP's sRGB mode
-maximises. The comparison therefore favours MCCP by construction;
+maximises. The palettes of cmapkit are labelled in bold. The comparison therefore favours MCCP by construction;
 docs/results.md compares the palettes under other measures.
 """
 
@@ -83,7 +83,8 @@ def figure(path):
     for c, (name, hexes) in enumerate(pals):
         u = view.coords(hex_to_rgb(hexes))[0]
         grid = ring_layout(np.linalg.norm(u[:, None] - u[None], axis=-1))
-        axes[0, c].set_title(name, fontsize=10, pad=8)
+        axes[0, c].set_title(name, fontsize=10, pad=8,
+                             fontweight="bold" if name.startswith("MCCP") else "normal")
         for r, obs in enumerate(OBSERVERS):
             ax = axes[r, c]
             draw_rings(ax, hexes if obs.kind == "normal" else simulate(hexes, obs), grid,

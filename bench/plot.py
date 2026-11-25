@@ -69,7 +69,9 @@ def plot_metrics(rows, path):
         ax.grid(alpha=0.3)
         ax.set_xlabel("N")
         ax.set_ylabel("least pairwise distance")
-    axes[0, 0].legend(fontsize=7)
+    for t in axes[0, 0].legend(fontsize=7).get_texts():
+        if t.get_text().startswith("mccp"):
+            t.set_fontweight("bold")
     fig.suptitle("Least pairwise distance against N (fixed palettes in green, as first-N prefixes)")
     fig.tight_layout()
     fig.savefig(path, dpi=110)

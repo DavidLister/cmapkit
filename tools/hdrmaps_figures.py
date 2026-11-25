@@ -9,7 +9,8 @@ tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
 
 hdrmaps.png shows the shipped maps and three references as colour bars,
 each as a group of four: normal vision and simulated protan, deutan and
-tritan vision (Machado et al. 2009, at full severity).
+tritan vision (Machado et al. 2009, at full severity). In both figures the
+maps of cmapkit are labelled in bold.
 
 hdrmaps_ripple.png shows, for each map, a band in which the data rise
 steadily from left to right and carry a sine of constant amplitude, 0.01 of
@@ -44,6 +45,7 @@ from cmapkit.hdrmaps import path_map  # noqa: E402
 from cmapkit.space import Observer, linear_to_srgb, srgb_to_linear  # noqa: E402
 
 MAPS = ["path10", "path20", "grey", "cividis", "viridis", "turbo"]
+OWN = ("path10", "path20")       # the maps of cmapkit, labelled in bold
 OBSERVERS = ["normal", "protan", "deutan", "tritan"]
 
 WIDTH = 1024                     # pixels across a map: one per entry of hdrmaps.colormap
@@ -121,7 +123,7 @@ def ripple_figure(path, width=RIPPLE_WIDTH, band=200, gap=14, label=90):
         ax = _axes(fig, label, y, width, band, W, H)
         ax.imshow(table[idx], interpolation="nearest", aspect="auto")
         fig.text((label - 10) / W, 1 - (y + band / 2) / H, name, ha="right", va="center",
-                 fontsize=11)
+                 fontsize=11, fontweight="bold" if name in OWN else "normal")
     fig.savefig(path, dpi=100)
 
 
@@ -136,7 +138,8 @@ def bars_figure(path, width=WIDTH, height=24, gap=18, label=150):
     for r, name in enumerate(names):
         y0 = gap + r * (group + gap)
         table = lut(name, width)
-        fig.text(6 / W, 1 - (y0 + group / 2) / H, name, ha="left", va="center", fontsize=12)
+        fig.text(6 / W, 1 - (y0 + group / 2) / H, name, ha="left", va="center", fontsize=12,
+                 fontweight="bold" if name in OWN else "normal")
         for c, kind in enumerate(OBSERVERS):
             y = y0 + c * height
             ax = _axes(fig, label, y, width, height, W, H)
@@ -144,6 +147,7 @@ def bars_figure(path, width=WIDTH, height=24, gap=18, label=150):
             fig.text((label - 6) / W, 1 - (y + height / 2) / H, kind, ha="right",
                      va="center", fontsize=9, color="#555555")
     fig.savefig(path, dpi=100)
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
