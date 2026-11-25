@@ -284,7 +284,8 @@ hdr.info("path20")                 # what was recorded when it was made
 if asked (with `blur="matched"`, as equation (2) requires) and maps it to sRGB
 in [0, 1]. `tools/compare_images.py` shows an image through two maps side by
 side, with a loupe and histograms, and optionally with the blur of each map
-matched to the noise.
+matched to the noise; images are chosen in a browser of the file system, and
+Page Down and Page Up step through a directory.
 
 ## References
 
