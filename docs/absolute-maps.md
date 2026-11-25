@@ -52,6 +52,18 @@ monotonically and in agreement. For every observer, this held maps to a
 length of 75 to 106, falling as the required change of warmth grows: no
 longer than grey or cividis, and about half the length of `mono`.
 
+A later note, [order-maps.md](order-maps.md), continues Section 8. It finds
+that the maps built with the heat condition gain a part of their length by
+turns of 90° at alternate points, which raise local contrast and do not
+improve the reading of a value, so that `heatA-n` reads little better than
+cividis by the measure of Section 3 (the lengths of `mono` and of the `loc`
+maps are little affected); that a smooth map of the hues of `heatA-n` can
+be 145 long; that warmth alone, with the lightness left free, gives every
+observer a monotone warmth at a length of 121; that the limit of 75 to 106
+is not set by the protan and deutan observers in general, as Section 8.3
+says; and that asking for order in normal vision alone, with uniform steps
+for the other observers, allows 460 at a locating tolerance near 20.
+
 ## 2. Earlier work
 
 Ware (1988) separated two uses of a colour sequence: reading the quantity
@@ -579,7 +591,12 @@ protan and deutan observers added they were 105 to 115, and adding the
 tritan observer changed little further. The protan and deutan observers set
 the limit: for them equation (8) varies only along the axis from blue to
 yellow, which must then carry the order of warmth while lightness carries
-its own. The maps heatA-n and heatB-n hold (9) for normal vision alone.
+its own. (Later trials, from `heatA-n` as the start and with a smaller w
+for the protan and deutan observers, gave a map 157 long whose warmth is
+monotone for normal, protan and deutan vision, and none that met the
+condition with the tritan observer added: [order-maps.md](order-maps.md),
+Section 5. Which observer limits the map depends on the start, and the
+attribution to the protan and deutan observers does not hold in general.) The maps heatA-n and heatB-n hold (9) for normal vision alone.
 They are 147 and 158 long in normal vision, but their warmth runs back for
 the simulated observers by 0.28 and 0.49 of its variation.
 
@@ -629,8 +646,10 @@ lightness (path10, about 3 times).
    with heatA, heatB and cividis would answer this.
 9. Does equation (8), fitted to ratings of single patches by observers of
    normal vision, describe what colour-deficient observers see as warm?
-   The limit of Section 8.3 is set by the simulated protan and deutan
-   observers.
+   The limit of Section 8.3 is set by a simulated observer.
+
+Questions 3, 4, 8 and 9 are taken further, and not settled, in
+[order-maps.md](order-maps.md): Sections 5, 7.1, 2 and 2 of that note.
 
 ## 10. Use
 
@@ -655,7 +674,8 @@ Sections 6.1 and 8.2, repeats the trials of Section 8.3 (`sweep`) and draws
 the figures. `tools/compare_images.py` lists the candidate maps, heatB and
 heatB-n reversed, after the shipped maps. The rows and points for batlow and
 CET-L20 need their published tables (`--tables`), which are not distributed
-with cmapkit. The module is exploratory and its
+with cmapkit. `build` makes the maps named, or all of them, in parallel;
+the recipes after `heatB-n` belong to [order-maps.md](order-maps.md). The module is exploratory and its
 interface may change.
 
 ## References
