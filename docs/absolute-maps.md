@@ -36,8 +36,8 @@ The strictest condition therefore allows a map about 1.9 times as long as
 grey in normal vision and 1.6 times for the colour-deficient observers, and
 relaxing the tolerance to 4.4 raises these to 3.4 and 2.8. The gain in the
 precision of a reading is smaller than the gain in length, about a factor
-of two at best (Section 6). Normal vision alone would allow far more (758
-at δ0 near 19); the protan and deutan observers, whose colours lie nearly
+of two at best (Section 6). Normal vision alone would allow far more (739
+at δ0 near 17); the protan and deutan observers, whose colours lie nearly
 on a surface, set the limit. The results are local optima under one colour
 difference formula, and the property of being locatable at any tolerance
 does not survive a moderate change of the weight given to lightness
@@ -334,15 +334,15 @@ alike, and the path maps read worst at every tolerance above 5.
 
 The colour-deficient observers. With the conditions applied in normal
 vision alone, the longest distance-monotone map found was 243 long (against
-200), and the longest locatable up to 20 was 758 (against 268; M = 120,
-locating tolerance 18.5 as measured). Neither can be read by the protan
-observer, for whom their locating tolerances are 1.0 and 0.2 and the
-lightness of the second falls by 32. The factor of nearly three at δ0 = 20
+200), and the longest locatable up to 20 was 739 (against 268; M = 120,
+locating tolerance 17.1 as measured). Neither can be read by the protan
+observer, for whom their locating tolerances are 1.0 and 0.1 and the
+lightness of the second falls by 33. The factor of nearly three at δ0 = 20
 is the difference between filling a volume and filling a surface
 (Section 4).
 
 The lightness share. With δ0 unlimited, raising r of equation (9) from 0.05
-to 0.5 shortens the map from 200 to 185, and to 0.7, to 149. The
+to 0.5 shortens the map from 200 to 185, and to 0.7, to 148. The
 distance-monotone condition already keeps the share above 0.24, so that (9)
 costs little. At δ0 = 10 the least share lies at its limit of 0.05, and
 raising r to 0.15 and 0.3 gave lengths of 265 and 237 in place of 327 to
@@ -350,11 +350,12 @@ raising r to 0.15 and 0.3 gave lengths of 265 and 237 in place of 327 to
 stretches of nearly constant lightness.
 
 Uniformity. Narrowing the band from b = 0.3 to 0.2 at an unlimited
-tolerance shortened the map from 200 to 190.
+tolerance shortened the map from 200 to 189.
 
 A margin. Equation (7) holds with equality at many pairs of points. Asking
 instead that the distance grow by at least 0.05, 0.1 or 0.2 of a step at
-each step outward gave lengths of 194, 187 and 175.
+each step outward gave lengths of 194, 187 and 174. These trials are
+repeated by `tools/absolute_maps.py variants`.
 
 Starts. Twenty-four helices of one to three turns, of both senses and three
 starting hues, were optimised at an unlimited tolerance. Twenty-three ended

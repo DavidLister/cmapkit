@@ -5,6 +5,7 @@ Usage:
     python tools/absolute_maps.py build [NAME ...]    # docs/data/absolute_maps.json
     python tools/absolute_maps.py table [--tables DIR]
     python tools/absolute_maps.py figures [--out DIR]
+    python tools/absolute_maps.py variants            # section 6.4 of the note
 
 build makes each candidate map from a helix of rising lightness
 (readable.helix), resampled to M points at equal steps, by rounds of
@@ -12,6 +13,10 @@ readable.lengthen, and stores its points with the measures of
 readable.readability. The result is a local optimum and depends on the
 platform and the version of scipy, as that of tools/make_hdrmaps.py does.
 Each map takes a few minutes.
+
+variants repeats the trials of section 6.4 (normal vision alone, a larger
+lightness share, a narrower band, a margin) in parallel and prints their
+lengths; it takes some minutes and stores nothing.
 
 table prints the table of section 6 of the note. batlow (Crameri) and
 CET-L20 (Kovesi) are included if a directory holding their published tables
@@ -97,6 +102,60 @@ def build(names, rounds=40, out=DATA):
             seconds=round(time.time() - t0))
         out.write_text(json.dumps(_plain(data), indent=1) + "\n")
     print("wrote", out)
+
+
+# label: start (a helix, or the name of a stored map), points, settings of
+# readable.lengthen over COMMON; "normal" drops the other observers and
+# their conditions. A list of point counts refines the curve in stages.
+HELIX = dict(turns=-1, chroma=0.6, hue=30)
+VARIANTS = {
+    "normal vision alone, unlimited": (dict(turns=1, chroma=0.6, hue=270), [40],
+                                       dict(normal=True)),
+    "normal vision alone, delta0 20": (dict(turns=3, chroma=0.6, hue=270), [60, 120],
+                                       dict(normal=True, tolerance=20.0)),
+    "rise 0.5": (HELIX, [40], dict(rise=0.5)),
+    "rise 0.7": (HELIX, [40], dict(rise=0.7)),
+    "band 0.2": ("mono", [40], dict(band=0.2)),
+    "margin 0.05": ("mono", [40], dict(growth=0.05)),
+    "margin 0.1": ("mono", [40], dict(growth=0.1)),
+    "margin 0.2": ("mono", [40], dict(growth=0.2)),
+}
+
+
+def _variant(label, rounds=40):
+    from dataclasses import replace
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    start, stages, settings = VARIANTS[label]
+    kw = dict(COMMON, **settings)
+    if kw.pop("normal", False):
+        kw = dict(rise=kw["rise"], penalty=kw["penalty"], observers=(),
+                  tolerance=kw.get("tolerance", np.inf))
+    x = (np.asarray(json.loads(DATA.read_text())["maps"][start]["points"], float)
+         if isinstance(start, str) else readable.helix(m=200, **start))
+    for m in stages:
+        x, last = resample_equal(x, m), 0.0
+        for k in range(rounds):
+            x, info = readable.lengthen(x, iters=60, **kw)
+            if k > 3 and abs(info["length"] - last) < 0.001 * last:
+                break
+            last = info["length"]
+    lut = PathMap(x).lut
+    r = readable.readability(lut, (10.0,))
+    standard = readable.readability(lut, (10.0,), view=replace(PATH_VIEW, lightness_weight=1.0))
+    return (f"{label}: L normal {r['normal']['length']:.0f}, least "
+            f"{min(v['length'] for v in r.values()):.0f}; locating tolerance normal "
+            f"{_tol(r['normal']['locating_tolerance'])}, least "
+            f"{_tol(min(v['locating_tolerance'] for v in r.values()))}, least under a "
+            f"lightness weight of 1.0 "
+            f"{_tol(min(v['locating_tolerance'] for v in standard.values()))}; greatest "
+            f"fall of J' {max(v['lightness']['fall'] for v in r.values()):.1f}")
+
+
+def variants():
+    from multiprocessing import Pool
+    with Pool(len(VARIANTS)) as pool:
+        for line in pool.imap(_variant, VARIANTS):
+            print(line, flush=True)
 
 
 def _plain(v):
@@ -317,7 +376,7 @@ def tradeoff_figure(path, tables=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["build", "table", "figures"])
+    ap.add_argument("command", choices=["build", "table", "figures", "variants"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--tables", default=None)
     ap.add_argument("--out", default=str(ROOT / "docs/img"))
@@ -326,6 +385,8 @@ def main():
         build(args.names)
     elif args.command == "table":
         table(args.tables)
+    elif args.command == "variants":
+        variants()
     else:
         import matplotlib
         matplotlib.use("Agg")
