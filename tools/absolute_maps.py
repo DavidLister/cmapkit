@@ -6,17 +6,23 @@ Usage:
     python tools/absolute_maps.py table [--tables DIR]
     python tools/absolute_maps.py figures [--out DIR]
     python tools/absolute_maps.py variants            # section 6.4 of the note
+    python tools/absolute_maps.py bounds              # section 4 of the note
 
 build makes each candidate map from a helix of rising lightness
 (readable.helix), resampled to M points at equal steps, by rounds of
 readable.lengthen, and stores its points with the measures of
 readable.readability. The result is a local optimum and depends on the
 platform and the version of scipy, as that of tools/make_hdrmaps.py does.
-Each map takes a few minutes.
+The four maps take a few minutes together.
 
 variants repeats the trials of section 6.4 (normal vision alone, a larger
 lightness share, a narrower band, a margin) in parallel and prints their
 lengths; it takes some minutes and stores nothing.
+
+bounds prints, for each observer, the spread of the sRGB gamut about its
+best plane, its diameter, and the bound (5) of the note on the length of a
+curve of thickness delta0, from the volume of the points within delta0 / 2
+of the gamut, counted on a grid.
 
 table prints the table of section 6 of the note. batlow (Crameri) and
 CET-L20 (Kovesi) are included if a directory holding their published tables
@@ -158,6 +164,31 @@ def variants():
             print(line, flush=True)
 
 
+def bounds(n=128, tolerances=(5.0, 10.0, 20.0, 40.0)):
+    from scipy import ndimage
+    from scipy.spatial import ConvexHull
+    from scipy.spatial.distance import pdist
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import Space
+    g = np.linspace(0, 1, n)
+    rgb = np.stack(np.meshgrid(g, g, g, indexing="ij"), -1).reshape(-1, 3)
+    for name, u in zip(OBSERVERS, Space(PATH_VIEW, tuple(OBSERVERS.values())).coords(rgb)):
+        c = u - u.mean(0)
+        sd = np.sqrt(np.linalg.eigvalsh(c.T @ c / len(c))[0])
+        coarse = u.reshape(n, n, n, 3)[::6, ::6, ::6].reshape(-1, 3)
+        diam = pdist(coarse[ConvexHull(coarse).vertices]).max()
+        out = []
+        for delta in tolerances:
+            h, r = delta / 8, delta / 2
+            idx = np.floor((u - (u.min(0) - r - h)) / h).astype(int)
+            occ = np.zeros(idx.max(0) + int(r / h) + 3, bool)
+            occ[tuple(idx.T)] = True
+            vol = (ndimage.distance_transform_edt(~occ) * h <= r).sum() * h ** 3
+            out.append(f"delta0 {delta:g}: L <= {vol / (np.pi * r * r):.0f}")
+        print(f"{name}: spread about the best plane {sd:.1f}, diameter {diam:.0f}; "
+              + "; ".join(out), flush=True)
+
+
 def _plain(v):
     """v with infinities (a locating tolerance without limit) as None, so
     that the file is valid JSON."""
@@ -205,9 +236,9 @@ def _tol(v):
 
 
 def table(tables=None):
-    print("| Map | L normal | L least | δ0 normal | δ0 least | Ē(5) | Ē(10) | Ē(20) "
-          "| speed p95/p5 | J' fall | least share |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Map | L normal | L least | δ0 normal | δ0 least | δ0 apart | Ē(5) | Ē(10) | Ē(20) "
+          "| p95/p5 | J' fall | least share |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for name in _names(tables):
         lut = table_of(name, None, tables)
         r = readable.readability(lut, TOLERANCES)
@@ -216,10 +247,11 @@ def table(tables=None):
         print(f"| {name} | {a['normal']['length']:.0f} "
               f"| {min(v['length'] for v in a.values()):.0f} "
               f"| {_tol(r['normal']['locating_tolerance'])} "
-              f"| {_tol(min(v['locating_tolerance'] for v in r.values()))} | "
+              f"| {_tol(min(v['locating_tolerance'] for v in r.values()))} "
+              f"| {_tol(min(v['locating_tolerance_apart'] for v in r.values()))} | "
               + " | ".join(f"{100 * e:.1f}" for e in err)
               + f" | {max(v['speed_p95_p5'] for v in a.values()):.2f}"
-              + f" | {max(v['lightness']['fall'] for v in r.values()):.1f}"
+              + f" | {max(0.0, max(v['lightness']['fall'] for v in r.values())):.1f}"
               + f" | {min(v['lightness']['least_share'] for v in r.values()):.2f} |")
 
 
@@ -376,7 +408,7 @@ def tradeoff_figure(path, tables=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["build", "table", "figures", "variants"])
+    ap.add_argument("command", choices=["build", "table", "figures", "variants", "bounds"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--tables", default=None)
     ap.add_argument("--out", default=str(ROOT / "docs/img"))
@@ -387,6 +419,8 @@ def main():
         table(args.tables)
     elif args.command == "variants":
         variants()
+    elif args.command == "bounds":
+        bounds()
     else:
         import matplotlib
         matplotlib.use("Agg")

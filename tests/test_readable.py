@@ -75,3 +75,29 @@ def test_lengthen_makes_a_curve_longer_and_keeps_it_locatable():
     r = readable.readability(PathMap(x).lut, samples=300)
     assert all(v["lightness"]["fall"] < 0.1 for v in r.values())
     assert all(v["locating_tolerance"] > 20.0 for v in r.values())
+
+
+def test_locating_tolerance_apart_passes_over_a_near_second_place():
+    # A kink: the curve doubles back by 2 over a short stretch, then goes on.
+    a = np.linspace(0, 50, 201)
+    x = np.where(a < 25, a, np.where(a < 27, 50 - a, a - 4))
+    u = np.stack([x, 0 * a, 0 * a], -1)
+    d = readable.distance_matrix(u)
+    assert readable.locating_tolerance(d) < 2.5
+    assert readable.locating_tolerance(d, apart=0.2) == np.inf
+
+
+def test_lengthen_with_a_finite_tolerance_and_a_band():
+    from cmapkit.hdrmaps.curve import resample_equal
+    from cmapkit.hdrmaps.paths import PathMap
+    x0 = resample_equal(readable.helix(1.0, 0.5, hue=30, m=100), 20)
+    x, info = readable.lengthen(x0, tolerance=15.0, band=0.3, least_step=0.7, rise=0.05,
+                                iters=30, penalty=50.0)
+    assert max(info["locate"], info["light"], info["slow"]) < 0.05 * info["step"]
+    u = readable.coordinates(x, samples=20)
+    for o in u:
+        st = np.linalg.norm(np.diff(o, axis=0), axis=1)
+        assert st.max() / st.min() < 1.3 / 0.7 + 0.05
+        assert np.all(np.diff(o[:, 0]) > 0)
+    r = readable.readability(PathMap(x).lut, samples=300)
+    assert all(v["locating_tolerance"] > 10.0 for v in r.values())

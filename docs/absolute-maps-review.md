@@ -10,9 +10,10 @@ was done unattended in one session and has not been seen by its owner.
    maps are judged here only by numbers. Whether `mono` reads as an ordered
    map, and whether the pale hue changes of `loc10` and `loc5` in their
    light halves can be told apart at all, are questions for the eye.
-2. Section 7 of the note, second item. The property that gives `mono` its
-   name holds under the lightness weight of 0.77 and fails under the
-   standard weight of 1.0. If that is judged fatal, the useful results are
+2. Section 7 of the note, the items on the weight of lightness and on the
+   allowance for falls. The property that gives `mono` its name holds under
+   the lightness weight of 0.77 and fails under the standard weight of 1.0,
+   and holds only to within falls of a quarter of a unit. If that is judged fatal, the useful results are
    the measures and the comparison of existing maps, and the constructions
    should be rebuilt with a margin (Section 6.4 of the note) or under
    several weights at once.
@@ -26,8 +27,8 @@ was done unattended in one session and has not been seen by its owner.
 
 ## 2. What was checked
 
-- The existing tests and seven new ones (`tests/test_readable.py`) pass:
-  103 in all. The new tests check the measures on curves with known answers
+- The existing tests and nine new ones (`tests/test_readable.py`) pass:
+  105 in all. The new tests check the measures on curves with known answers
   (a line, a hairpin, circular arcs) and that `lengthen` lengthens a short
   curve while keeping it locatable.
 - The shipped maps, their data and the existing modules are unchanged. The
@@ -37,6 +38,17 @@ was done unattended in one session and has not been seen by its owner.
 - The locating tolerances of the candidate maps were measured on the
   polyline at 600 and 1200 samples and with allowances of 0.25, 0.5 and 1.0
   for falls (Section 7 of the note).
+- An adversarial review of the first draft was made by a separate reader,
+  who checked the signs of the linear programme, the measures and the
+  table against the code and found them correct. The review led to these
+  changes: the corner condition (8) is now a condition on the scalar
+  product for every observer, without a cap at the tolerance, and the maps
+  were rebuilt; the locating tolerance apart was added, since the plain
+  locating tolerance counts second places next to the first; the tables of
+  sensitivity to the lightness weight and to the allowance for falls were
+  extended to every candidate; the scaling claimed for bound (5) was
+  corrected and its hypothesis stated; and the `bounds` and `variants`
+  commands were added so that Sections 4 and 6.4 can be repeated.
 - The references were looked up by a separate search. Ware (1988), Kovesi
   (2015), Moreland (2009, the author's expanded version), Liu and Heer
   (2018), Reda and Szafir (2021), Reda et al. (2018), Crameri et al. (2020),
@@ -53,10 +65,11 @@ was done unattended in one session and has not been seen by its owner.
 - The title of Dumitrescu and Lángi (2025) was not recorded.
 - The error sizes of Ware (1988) and of Reda et al. (2018) exist only in
   their figures and were not read off.
-- The first attempt at the gamut volumes of Section 4 (a nearest-neighbour
-  search) did not finish and was replaced by a count on a grid of cells of
-  δ0/8, from 128³ samples of the sRGB cube. The values were not converged
-  against a finer grid, and the smallest (δ0 = 5) may be low.
+- The gamut volumes of Section 4 are counted on a grid of cells of δ0/8,
+  from 128³ samples of the sRGB cube. The values were not converged against
+  a finer grid, and the smallest (δ0 = 5) may be low.
+- The survey of starts was made before the corner condition was changed
+  and was not repeated; the note says so where it is used.
 - The survey of starts in Section 6.4 (twenty-four helices at an unlimited
   tolerance, forty-two at δ0 = 10) and the trials at a lightness share of
   0.15 and 0.3 at δ0 = 10 were run from scratch scripts that are not in the

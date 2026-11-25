@@ -23,6 +23,9 @@ section 3).
   place on the bar; at it some colour has a second place, apart from the
   first. A map for which d(s, t) never falls as s moves away from t has no
   such limit (infinity), and is called distance-monotone here.
+  A second place close to the first does little harm, so the tolerance is
+  also found counting only second places more than 5 % of the range beyond
+  the end of the first interval (locating_tolerance_apart).
 - Lightness: the rise of J' from one end to the other, its total fall (zero
   for a map of monotone lightness), and the share of the map's speed that is
   lightness, least over windows of the range and overall.
@@ -63,7 +66,7 @@ def _away(d):
     return out
 
 
-def locating_tolerance(d, dip=0.5):
+def locating_tolerance(d, dip=0.5, apart=0.0):
     """Largest delta0 below which every set A(t, delta) is one interval.
 
     Moving away from t, the distance d(t, s) should rise. Where it has fallen
@@ -71,10 +74,21 @@ def locating_tolerance(d, dip=0.5):
     nearer to that at t than some colour between them is, and a tolerance of
     d(t, s) or more admits s as a second place. The result is the least such
     d(t, s), or infinity if there is none. `dip` keeps the rounding of a
-    table from counting as a fall."""
+    table from counting as a fall. With `apart` (a fraction of the range)
+    a second place is counted only if it lies more than that far beyond the
+    place where the distance first exceeded d(t, s), that is, only if the
+    two intervals of A are more than `apart` apart; a second place close to
+    the first misleads the reader little."""
     away = _away(d)
     peak = np.fmax.accumulate(np.nan_to_num(away, nan=-np.inf), axis=2)
     fallen = away < peak - dip
+    if apart > 0:
+        k = np.arange(len(d))
+        for side in range(2):
+            for t in np.flatnonzero(fallen[side].any(axis=1)):
+                first = np.searchsorted(peak[side, t], np.nan_to_num(away[side, t], nan=np.inf),
+                                        side="right")
+                fallen[side, t] &= k - first > apart * (len(d) - 1)
     return float(away[fallen].min()) if fallen.any() else np.inf
 
 
@@ -106,11 +120,14 @@ def lightness(u, k_l=PATH_VIEW.lightness_weight, window=1 / 64):
                 share=float((j[-1] - j[0]) / step.sum()), least_share=float(share.min()))
 
 
-def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, dip=0.5):
+def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, dip=0.5,
+                apart=0.05):
     """The measures of this module for the map rgb (n, 3), for each observer.
 
-    Returns a dict observer -> dict(length, locating_tolerance, error (a
-    dict tolerance -> (worst, mean)), lightness (see `lightness`))."""
+    Returns a dict observer -> dict(length, locating_tolerance,
+    locating_tolerance_apart (second places within `apart` of the first
+    interval left out), error (a dict tolerance -> (worst, mean)), lightness (see
+    `lightness`))."""
     k_l = CAM16UCS(view).K_L
     out = {}
     for name, u in zip(OBSERVERS, coordinates(rgb, view, samples)):
@@ -118,6 +135,7 @@ def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, 
         out[name] = dict(
             length=float(np.linalg.norm(np.diff(u, axis=0), axis=1).sum()),
             locating_tolerance=locating_tolerance(d, dip),
+            locating_tolerance_apart=locating_tolerance(d, dip, apart),
             error={float(t): reading_error(d, t) for t in tolerances},
             lightness=lightness(u, k_l))
     return out
@@ -175,6 +193,12 @@ def _needs(d, i, j, tol, grow):
     return np.minimum(d[i, j - 1] + grow, tol), np.minimum(d[i + 1, j] + grow, tol)
 
 
+def _corner(a, b, cos_turn):
+    """The chord over two steps of lengths a and b that meet at a turn whose
+    cosine is cos_turn."""
+    return np.sqrt(a * a + b * b + 2.0 * a * b * cos_turn)
+
+
 def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
     """Step, and the shortfalls of the conditions of `lengthen`: (least
     step, deviation of the steps, locating shortfall, lightness shortfall,
@@ -189,8 +213,7 @@ def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
         for need in _needs(d, i, j, prio[o] * tolerance, growth * ell):
             loc = max(loc, float((need - d[i, j]).max()))
         so = np.diagonal(d, 1)
-        corner = np.minimum(0.5 * chord * (so[:-1] + so[1:]), prio[o] * tolerance)
-        loc = max(loc, float((corner - np.diagonal(d, 2)).max()))
+        loc = max(loc, float((_corner(so[:-1], so[1:], chord) - np.diagonal(d, 2)).max()))
         light = max(light, float((rise * ell - np.diff(u[o][:, 0])).max()))
         if o and (q[o] > 0 or band is not None):
             upper = so.min() / (1.0 if band is None else 1.0 - band)
@@ -211,8 +234,8 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
         |u_{i+1} - u_i| = l,
         |u_i^o - u_j^o| >= min(|u_i^o - u_{j-1}^o| + g l, p_o delta0),
         |u_i^o - u_j^o| >= min(|u_{i+1}^o - u_j^o| + g l, p_o delta0)   (j >= i + 2),
-        |u_i^o - u_{i+2}^o| >= min(c (|u_i^o - u_{i+1}^o| + |u_{i+1}^o - u_{i+2}^o|) / 2,
-                                   p_o delta0),
+        (u_{i+1}^o - u_i^o) . (u_{i+2}^o - u_{i+1}^o)
+            >= c |u_{i+1}^o - u_i^o| |u_{i+2}^o - u_{i+1}^o|,
         J_{i+1}^o - J_i^o >= r l,
 
     for every observer, normal vision included, with delta0 = `tolerance`,
@@ -221,8 +244,8 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     g l per step outward along the curve until it has reached delta0, so
     that the map is locatable up to delta0 (the module docstring); with an
     infinite tolerance the map is distance-monotone. The fourth, with
-    c = 2 cos(turn / 2), keeps the corner at each point to a turn of at most
-    `turn` degrees (for equal steps); the map is the polyline through the
+    c = cos(turn), keeps the corner at each point to a turn of at most
+    `turn` degrees for every observer; the map is the polyline through the
     points, and at a sharper corner than 90 degrees the distance from a
     place just before the corner falls just after it. The fifth makes the
     lightness rise by at least the share r of each step. least_step and band
@@ -243,7 +266,7 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     nv = 3 * m + 5 + (k - 1)
     idx = np.arange(m - 1)
     mid = np.arange(m - 2)
-    chord = 2.0 * np.cos(np.radians(turn) / 2.0)
+    chord = float(np.cos(np.radians(turn)))
     i_all, j_all = np.triu_indices(m, 2)
 
     def merit(s):
@@ -313,14 +336,15 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
                 row[rel] += gn[rel]
                 row[rel, Z] = growth
                 add(row, np.where(rel, dij - dn_, dij - tol), EL)
-            # Corners: the chord over two steps against their mean.
+            # Corners: the chord over two steps is at least that of the
+            # sharpest turn allowed, which says the same as the condition on
+            # the scalar product.
             d2, g2 = _distance_rows(u[o], jac[o], mid, mid + 2, nv)
             da, ga = _distance_rows(u[o], jac[o], mid, mid + 1, nv)
             db, gb = _distance_rows(u[o], jac[o], mid + 1, mid + 2, nv)
-            rel = 0.5 * chord * (da + db) < tol
-            row = -g2
-            row[rel] += 0.5 * chord * (ga + gb)[rel]
-            add(row, np.where(rel, d2 - 0.5 * chord * (da + db), d2 - tol), EL)
+            f = np.maximum(_corner(da, db, chord), 1e-12)
+            row = -g2 + ((da + chord * db) / f)[:, None] * ga + ((db + chord * da) / f)[:, None] * gb
+            add(row, d2 - f, EL)
         lo = list(np.maximum(-radius, -x.ravel())) + [0.0] * (nv - 3 * m)
         hi = list(np.minimum(radius, 1 - x.ravel())) + [None] * (nv - 3 * m)
         cvec = np.zeros(nv)
