@@ -3,7 +3,7 @@
 Status: exploratory. This note records one night's study of a question left
 open by [hdrmaps.md](hdrmaps.md). The measures and maps described here are
 not part of the public interface of cmapkit, no perceptual experiment
-supports them, and Section 8 lists what is unresolved. The companion file
+supports them, and Section 9 lists what is unresolved. The companion file
 [absolute-maps-review.md](absolute-maps-review.md) says what to examine
 first.
 
@@ -44,6 +44,13 @@ a surface, set the limit. The results are local optima under one colour
 difference formula. The property of being locatable at any tolerance does
 not survive a moderate change of the weight given to lightness, and rests
 on an allowance for small falls of distance (Section 7).
+
+A stronger requirement is that the colours show which of two values is the
+greater without reference to the bar. Section 8 takes lightness and the
+warmth of a colour as the cues to order, and asks that both change
+monotonically and in agreement. For every observer, this held maps to a
+length of 75 to 106, falling as the required change of warmth grows: no
+longer than grey or cividis, and about half the length of `mono`.
 
 ## 2. Earlier work
 
@@ -468,7 +475,130 @@ converge. None of eight starts at δ0 = 5, of six and nine turns, converged;
   short run of the optimiser. The capped branch of (7), the band and the
   least step are tested only through the builds.
 
-## 8. Open questions
+## 8. Colours that show order
+
+### 8.1 Two cues
+
+The maps of Sections 5 and 6 can be read with the bar. A reader without the
+bar, or one comparing two regions of an image, needs the colours themselves
+to show which value is the greater. Two properties of colour are reported
+to be read as magnitude. The first is lightness. Schloss et al. (2019) found
+that observers infer darker colours to stand for larger quantities when
+other cues are absent, the dark-is-more bias, and that on dark backgrounds a
+bias toward the more opaque-looking colour can cancel or reverse it. The
+direction in which lightness is read is therefore not fixed. The second is
+warmth, the impression that a colour is warm or cool, as in a scale from
+blue to red. Ou et al. (2004a) fitted ratings of warm against cool for
+single colours with the heat index
+
+$$H = -0.5 + 0.02\,(C^*)^{1.07} \cos(h - 50^\circ) \tag{8}$$
+
+where $C^*$ and $h$ are the CIELAB chroma and hue angle (D65 white, as for
+sRGB; the equation is restated in Ou et al. 2004b). $H$ is greatest for
+colourful colours of hue near 50° (orange-red) and least for colourful
+blues and cyans. Every neutral colour, black and white among them, has
+$H = -0.5$. A map that begins and ends on neutral colours has therefore no
+net change of warmth, whatever lies between.
+
+A map is said here to show order if, for each observer, its lightness L*
+and its heat index both change monotonically from one end to the other, and
+in agreement. Two designs agree. In design A lightness and warmth rise
+together, from dark and cool to light and warm, as in cividis. In design B
+warmth rises as lightness falls, from light and cool to dark and warm, which
+agrees with the dark-is-more bias. Neither design has been tested for the
+order that readers infer, and the use of equation (8) for colour-deficient
+observers, through the colours of the simulation, assumes that the warmth
+of a colour depends on its appearance alone.
+
+### 8.2 Measures
+
+For each observer, `readable.order_cues` gives the change of L* and of H
+from the first to the last colour of a map, and the share of the variation
+of each that runs against that change (0 for a monotone cue, 0.5 for one
+that goes back as far as it goes forward). The table gives, with the length
+and locating tolerance of Section 3, the greatest share back over the
+observers and the change of H for normal vision and its least value over
+the observers. heatB and heatB-n are given as used, from light to dark.
+
+| Map | L normal | L least | δ0 least | L* back | H back | ΔH normal | ΔH least |
+|---|---|---|---|---|---|---|---|
+| heatA | 94 | 89 | none | 0.00 | 0.01 | +1.08 | +0.79 |
+| heatA-n | 147 | 114 | none | 0.00 | 0.28 | +1.96 | +0.79 |
+| heatB | 83 | 80 | none | 0.00 | 0.02 | +1.13 | +0.78 |
+| heatB-n | 158 | 131 | none | 0.00 | 0.49 | +0.62 | +0.03 |
+| mono | 201 | 166 | none | 0.00 | 0.50 | 0.00 | 0.00 |
+| grey | 107 | 107 | none | 0.00 | (neutral) | 0.00 | 0.00 |
+| cividis | 106 | 98 | none | 0.00 | 0.20 | +1.97 | +0.76 |
+| plasma | 138 | 117 | none | 0.00 | 0.39 | +1.96 | +0.76 |
+| viridis | 132 | 108 | none | 0.00 | 0.47 | +1.57 | +0.14 |
+| OrRd | 97 | 84 | none | 0.00 | 0.34 | +1.47 | +0.36 |
+| path10 | 302 | 273 | 2.3 | 0.49 | 0.40 | −1.81 | −1.23 |
+
+No reference map has both cues monotone for every observer. cividis comes
+nearest: its heat index goes back by 0.20 of its variation, for the tritan
+observer only. That of plasma goes back for the protan, deutan and tritan
+observers near its yellow end, that of viridis in its green middle, and that
+of OrRd at its light end. `mono` and the longer maps of Section 6 have no
+net change of warmth, since they run from near black to near white.
+
+![The maps of this section and references, each as four colour bars beside its path in the plane of L* (across) and the heat index (up), in its own colours for normal vision and in grey for the simulated observers](img/absolute_maps_order.png)
+
+### 8.3 Construction and the cost of order
+
+The condition
+
+$$s\,(H^o_{i+1} - H^o_i) \ge w \tag{9}$$
+
+is added to those of `readable.lengthen`, for each observer o of a chosen
+set. Here $H^o_i$ is the heat index of point i as seen by observer o, s is
++1 for design A and −1 for design B, and w is the least rise of H per step.
+The map is built with rising lightness, as before, and a map of design B is
+used reversed. Condition (9) is linearised with the gradient of H taken by
+central differences, and enters the linear programme scaled by 50 so that
+its shortfalls weigh like those of the other conditions. The other settings
+are those of `mono`: unlimited tolerance, lightness share 0.05, band 0.3,
+least step 0.7, 40 points.
+
+For each design and each value of w, four starts were lengthened: three
+helices of half a turn or more through the hues of the design, and a
+published map (cividis or plasma for A, YlOrRd reversed for B). The best
+result whose conditions were met is plotted below against the least change
+of H over the observers. With every observer held to (9), the least length
+over the observers fell from 106 at a change of H of 0.29 to 75 at 1.24 in
+design A, and from 97 to 71 in design B. Neither design met the conditions
+at w = 0.04 (a change of 1.56). At the change of H of cividis, 0.76, the
+construction gave 89 (heatA) and 80 (heatB), against 98 for cividis, which
+does not meet (9) for the tritan observer.
+
+![Least length over the observers against the least change of the heat index, for the maps built under condition (9) and for references](img/absolute_maps_order_sweep.png)
+
+Which observers set this limit was found in trials from the same starts at
+w of 0.005 and 0.01, not repeated by the tool. With (9) for normal vision
+alone, the longest maps were 160 to 170 long in normal vision. With the
+protan and deutan observers added they were 105 to 115, and adding the
+tritan observer changed little further. The protan and deutan observers set
+the limit: for them equation (8) varies only along the axis from blue to
+yellow, which must then carry the order of warmth while lightness carries
+its own. The maps heatA-n and heatB-n hold (9) for normal vision alone.
+They are 147 and 158 long in normal vision, but their warmth runs back for
+the simulated observers by 0.28 and 0.49 of its variation.
+
+The maps built for every observer are of low chroma. heatA runs from navy
+through grey to tan, heatB from light blue through olive to dark brown. A
+larger w makes them more colourful and shorter.
+
+### 8.4 Order and the number of levels
+
+The maps that show order for every observer are 75 to 106 long. At a
+tolerance of 10, such a map holds about eight to ten levels that a reader
+could tell apart, close to the nine classes at which the sequential schemes
+of ColorBrewer stop (Harrower and Brewer 2003). A map can be longer than
+this only by giving up one of the cues for some observer: the warmth for
+the colour-deficient observers (heatA-n, heatB-n, about 1.5 times as long),
+the warmth altogether (`mono`, about 1.6 to 1.9 times), or the order of
+lightness (path10, about 3 times).
+
+## 9. Open questions
 
 1. What is the tolerance of a match between an image and a colour bar, in
    CAM16-UCS, and is it larger along lightness than along hue? The whole
@@ -493,8 +623,16 @@ converge. None of eight starts at δ0 = 5, of six and nine turns, converged;
    better for those observers?
 7. Does a finer polyline remove the shortfall of `loc10` and `loc5` from
    their tolerances between the points?
+8. Do readers infer order from warmth as from lightness, and which of the
+   designs A and B do they read in the intended direction on light and on
+   dark backgrounds? An experiment of the kind of Schloss et al. (2019)
+   with heatA, heatB and cividis would answer this.
+9. Does equation (8), fitted to ratings of single patches by observers of
+   normal vision, describe what colour-deficient observers see as warm?
+   The limit of Section 8.3 is set by the simulated protan and deutan
+   observers.
 
-## 9. Use
+## 10. Use
 
 ```python
 import numpy as np
@@ -507,10 +645,15 @@ r["deutan"]["lightness"]                  # low, high, rise, fall, share, least_
 
 x0 = readable.helix(turns=2, chroma=0.6, hue=30)
 x, info = readable.lengthen(x0, tolerance=20.0, band=0.3, least_step=0.7, rise=0.05)
+
+readable.order_cues(lut)["protan"]        # dL, L_back, dH, H_back
+x, info = readable.lengthen(x0, rise=0.05, warmth=0.02)   # condition (9), design A
 ```
 
-`tools/absolute_maps.py` builds the candidate maps, prints the table of
-Section 6.1 and draws the figures. The rows and points for batlow and
+`tools/absolute_maps.py` builds the candidate maps, prints the tables of
+Sections 6.1 and 8.2, repeats the trials of Section 8.3 (`sweep`) and draws
+the figures. `tools/compare_images.py` lists the candidate maps, heatB and
+heatB-n reversed, after the shipped maps. The rows and points for batlow and
 CET-L20 need their published tables (`--tables`), which are not distributed
 with cmapkit. The module is exploratory and its
 interface may change.
@@ -532,6 +675,9 @@ interface may change.
 - Green, D. A. (2011). A colour scheme for the display of astronomical
   intensity images. Bulletin of the Astronomical Society of India 39,
   289–295.
+- Harrower, M., and Brewer, C. A. (2003). ColorBrewer.org: an online tool
+  for selecting colour schemes for maps. The Cartographic Journal 40(1),
+  27–37.
 - Kovesi, P. (2015). Good colour maps: how to design them. arXiv:1509.03700.
 - Liu, Y., and Heer, J. (2018). Somewhere over the rainbow: an empirical
   assessment of quantitative colormaps. Proceedings of CHI 2018, 1–12.
@@ -546,6 +692,12 @@ interface may change.
 - Nuñez, J. R., Anderton, C. R., and Renslow, R. S. (2018). Optimizing
   colormaps with consideration for color vision deficiency to enable
   accurate interpretation of scientific data. PLOS ONE 13(7), e0199239.
+- Ou, L.-C., Luo, M. R., Woodcock, A., and Wright, A. (2004a). A study of
+  colour emotion and colour preference. Part I: colour emotions for single
+  colours. Color Research and Application 29, 232–240.
+- Ou, L.-C., Luo, M. R., Woodcock, A., and Wright, A. (2004b). A study of
+  colour emotion and colour preference. Part III: colour preference
+  modeling. Color Research and Application 29(5), 381–389.
 - Reda, K., Nalawade, P., and Ansah-Koi, K. (2018). Graphical perception of
   continuous quantitative maps: the effects of spatial frequency and
   colormap design. Proceedings of CHI 2018.
@@ -554,5 +706,9 @@ interface may change.
   Visualization and Computer Graphics 27(2), 1032–1042.
 - Rote, G. (1994). Curves with increasing chords. Mathematical Proceedings
   of the Cambridge Philosophical Society 115(1), 1–12.
+- Schloss, K. B., Gramazio, C. C., Silverman, A. T., Parker, M. L., and
+  Wang, A. S. (2019). Mapping color to meaning in colormap data
+  visualizations. IEEE Transactions on Visualization and Computer Graphics
+  25(1), 810–819. (Abstract seen; volume and pages not checked.)
 - Ware, C. (1988). Color sequences for univariate maps: theory, experiments
   and principles. IEEE Computer Graphics and Applications 8(5), 41–49.

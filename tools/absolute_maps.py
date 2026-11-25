@@ -4,12 +4,13 @@ Usage:
 
     python tools/absolute_maps.py build [NAME ...]    # docs/data/absolute_maps.json
     python tools/absolute_maps.py table [--tables DIR]
+    python tools/absolute_maps.py order               # section 8 of the note
     python tools/absolute_maps.py figures [--out DIR]
     python tools/absolute_maps.py variants            # section 6.4 of the note
     python tools/absolute_maps.py bounds              # section 4 of the note
 
 build makes each candidate map from a helix of rising lightness
-(readable.helix), resampled to M points at equal steps, by rounds of
+(readable.helix) or another start, resampled to M points at equal steps, by rounds of
 readable.lengthen, and stores its points with the measures of
 readable.readability. The result is a local optimum and depends on the
 platform and the version of scipy, as that of tools/make_hdrmaps.py does.
@@ -35,7 +36,14 @@ figures draws, in docs/img:
 - absolute_maps_lookup.png: for each map and observer, the places s on the
   bar whose colour is within a tolerance of 5, 10 and 20 of the colour at t;
 - absolute_maps_tradeoff.png: the length of each map against its locating
-  tolerance, and its mean reading error against the tolerance.
+  tolerance, and its mean reading error against the tolerance;
+- absolute_maps_order.png: the maps of section 8 and some references as
+  colour bars, each beside its path in the plane of L* and the heat index.
+
+order prints the table of section 8: the length, the locating tolerance and
+the order cues of each map. sweep repeats the trials of section 8.3 (some
+minutes, in parallel) and stores them in docs/data/order_sweep.json, from
+which figures draws absolute_maps_order_sweep.png.
 
 The maps of cmapkit are labelled in bold.
 """
@@ -71,11 +79,25 @@ RECIPES = {
     "loc20": dict(tolerance=20.0, m=60, start=dict(turns=-2, chroma=0.9, hue=150)),
     "loc10": dict(tolerance=10.0, m=60, start=dict(turns=3, chroma=0.6, hue=150)),
     "loc5": dict(tolerance=5.0, m=100, start="loc10"),
+    # Maps whose colours show order (section 8 of the note): the heat index
+    # of Ou et al. (2004) rises with lightness (heatA: dark and cool to
+    # light and warm) or falls as lightness rises (heatB, which is used
+    # reversed, light and cool to dark and warm), for every observer, or for
+    # normal vision alone (-n). The starts are the best of several tried
+    # (section 8.3).
+    "heatA": dict(tolerance=None, m=40, start=dict(turns=-0.5, chroma=0.6, hue=250),
+                  settings=dict(warmth=0.02)),
+    "heatA-n": dict(tolerance=None, m=40, start="mpl:cividis",
+                    settings=dict(warmth=0.01, warm_kinds=("normal",))),
+    "heatB": dict(tolerance=None, m=40, start=dict(turns=0.7, chroma=0.6, hue=10),
+                  settings=dict(warmth=-0.02), reverse=True),
+    "heatB-n": dict(tolerance=None, m=40, start=dict(turns=-0.5, chroma=0.6, hue=30),
+                    settings=dict(warmth=-0.01, warm_kinds=("normal",)), reverse=True),
 }
 
 OWN = tuple(RECIPES) + ("path10", "path20")
 MATPLOTLIB = {"grey": "gray", "cividis": "cividis", "viridis": "viridis",
-              "cubehelix": "cubehelix", "turbo": "turbo"}
+              "cubehelix": "cubehelix", "turbo": "turbo", "plasma": "plasma", "OrRd": "OrRd"}
 PUBLISHED = {"batlow": "crameri_batlow", "CET-L20": "cet_L20_gouldian"}
 TOLERANCES = (5.0, 10.0, 20.0)
 
@@ -85,7 +107,10 @@ def build(names, rounds=40, out=DATA):
     for name in names or RECIPES:
         r = RECIPES[name]
         t0 = time.time()
-        if isinstance(r["start"], str):
+        if isinstance(r["start"], str) and r["start"].startswith("mpl:"):
+            import matplotlib
+            start = matplotlib.colormaps[r["start"][4:]](np.linspace(0, 1, 256))[:, :3]
+        elif isinstance(r["start"], str):
             start = np.asarray(data["maps"][r["start"]]["points"], float)
         else:
             start = readable.helix(m=200, **r["start"])
@@ -103,7 +128,8 @@ def build(names, rounds=40, out=DATA):
         if max(short.values()) > 0.02 * info["step"]:
             raise SystemExit(f"{name}: the conditions are not met: {short}")
         data["maps"][name] = dict(
-            points=np.round(x, 6).tolist(), recipe=dict(r, settings=kw), shortfalls=short,
+            points=np.round(x, 6).tolist(), reverse=r.get("reverse", False),
+            recipe=dict(r, settings=kw), shortfalls=short,
             measures=readable.readability(PathMap(x).lut, TOLERANCES),
             seconds=round(time.time() - t0))
         out.write_text(json.dumps(_plain(data), indent=1) + "\n")
@@ -202,9 +228,10 @@ def _plain(v):
 def candidate(name, n=None):
     """The table of a candidate map, at equal steps of colour difference in
     normal vision; n entries, or the 4096 of PathMap."""
-    pts = np.asarray(json.loads(DATA.read_text())["maps"][name]["points"], float)
-    m = PathMap(pts)
-    return m.lut if n is None else m(np.linspace(0, 1, n))
+    entry = json.loads(DATA.read_text())["maps"][name]
+    m = PathMap(np.asarray(entry["points"], float))
+    lut = m.lut if n is None else m(np.linspace(0, 1, n))
+    return lut[::-1] if entry.get("reverse") else lut
 
 
 def table_of(name, n=1024, tables=None):
@@ -224,11 +251,16 @@ def table_of(name, n=1024, tables=None):
     return np.stack([np.interp(s, np.arange(cmap.N), t[:, k]) for k in range(3)], -1)
 
 
+READABLE = ["mono", "loc20", "loc10", "loc5"]           # the maps of sections 5 and 6
+ORDERED = ["heatA", "heatA-n", "heatB", "heatB-n"]       # the maps of section 8
+ORDER_MAPS = ORDERED + ["mono", "grey", "cividis", "plasma", "viridis", "OrRd", "path10"]
+
+
 def _names(tables=None):
-    names = list(MATPLOTLIB)
+    names = [n for n in MATPLOTLIB if n not in ("plasma", "OrRd")]
     if tables:
         names[3:3] = [n for n, f in PUBLISHED.items() if (Path(tables) / f"{f}.npy").exists()]
-    return names + ["path10", "path20"] + list(RECIPES)
+    return names + ["path10", "path20"] + READABLE
 
 
 def _tol(v):
@@ -255,7 +287,7 @@ def table(tables=None):
               + f" | {min(v['lightness']['least_share'] for v in r.values()):.2f} |")
 
 
-FIGURE_MAPS = list(RECIPES) + ["grey", "cividis", "viridis", "cubehelix", "turbo", "path10",
+FIGURE_MAPS = READABLE + ["grey", "cividis", "viridis", "cubehelix", "turbo", "path10",
                                "path20"]
 INK, MUTED = "#222222", "#666666"
 SHADES = ("#c9d7e6", "#7fa3c7", "#1f4e79")      # tolerance 20, 10 and 5: one hue
@@ -364,7 +396,7 @@ def tradeoff_figure(path, tables=None):
         own = name in OWN
         b.plot(deltas, err, color="#1f4e79" if own else "#999999", lw=2 if own else 1.2,
                ls="-" if own else "--", zorder=3 if own else 2)
-    fam = [pts[n] for n in RECIPES]
+    fam = [pts[n] for n in READABLE]
     a.plot(*zip(*sorted(fam)), color="#1f4e79", lw=1, zorder=2)
     # Labels: those of the maps without a limit share a column, spread apart.
     free = [n for n in names if pts[n][0] == cap]
@@ -406,9 +438,167 @@ def tradeoff_figure(path, tables=None):
     fig.savefig(path, dpi=100)
 
 
+SWEEP = ROOT / "docs/data/order_sweep.json"
+SWEEP_STARTS = {
+    "A": [dict(turns=-0.5, chroma=0.6, hue=250), dict(turns=-0.7, chroma=0.6, hue=270),
+          "mpl:cividis", "mpl:plasma"],
+    "B": [dict(turns=-0.5, chroma=0.6, hue=30), dict(turns=0.5, chroma=0.6, hue=30),
+          dict(turns=0.7, chroma=0.6, hue=10), "mpl:YlOrRd_r"],
+}
+SWEEP_WARMTH = (0.0025, 0.005, 0.01, 0.02, 0.03, 0.04)
+
+
+def _start(spec):
+    if isinstance(spec, str):
+        import matplotlib
+        return matplotlib.colormaps[spec[4:]](np.linspace(0, 1, 256))[:, :3]
+    return readable.helix(m=200, **spec)
+
+
+def _sweep_one(job, rounds=60):
+    design, k, w = job
+    x = resample_equal(_start(SWEEP_STARTS[design][k]), 40)
+    sign = 1 if design == "A" else -1
+    last = 0.0
+    for r in range(rounds):
+        x, info = readable.lengthen(x, tolerance=np.inf, warmth=sign * w, iters=60, **COMMON)
+        if r > 5 and info["length"] < 1.001 * last:
+            break
+        last = info["length"]
+    lut = PathMap(x).lut
+    a, c = assess(lut), readable.order_cues(lut)
+    short = max(info[q] for q in ("step_dev", "locate", "light", "slow"))
+    return dict(design=design, start=k, warmth=w, met=bool(short < 0.02 * info["step"]),
+                length=a["normal"]["length"], least=min(v["length"] for v in a.values()),
+                heat_rise=min(sign * v["dH"] for v in c.values()))
+
+
+def sweep():
+    """Section 8.3: for each design, required heat rise per step and start,
+    the longest map met; stored in docs/data/order_sweep.json."""
+    from multiprocessing import Pool
+    jobs = [(d, k, w) for d in SWEEP_STARTS for k in range(len(SWEEP_STARTS[d]))
+            for w in SWEEP_WARMTH]
+    with Pool(min(len(jobs), 24)) as pool:
+        rows = pool.map(_sweep_one, jobs)
+    SWEEP.write_text(json.dumps(rows, indent=1) + "\n")
+    for d in SWEEP_STARTS:
+        for w in SWEEP_WARMTH:
+            ok = [r for r in rows if r["design"] == d and r["warmth"] == w and r["met"]]
+            best = max(ok, key=lambda r: r["least"]) if ok else None
+            print(d, w, "none met" if best is None else
+                  f"length {best['length']:.0f}, least {best['least']:.0f}, "
+                  f"heat rise least {best['heat_rise']:.2f}")
+
+
+def sweep_figure(path):
+    """Least length over the observers against the least rise of the heat
+    index, for the maps of the sweep whose conditions are met (the best of
+    the starts at each setting), and for references."""
+    import matplotlib.pyplot as plt
+    rows = json.loads(SWEEP.read_text())
+    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    for d, mark, text in (("A", "o-", "lightness and heat rise together (A)"),
+                          ("B", "s-", "heat rises as lightness falls (B)")):
+        pts = []
+        for w in SWEEP_WARMTH:
+            ok = [r for r in rows if r["design"] == d and r["warmth"] == w and r["met"]]
+            if ok:
+                b = max(ok, key=lambda r: r["least"])
+                pts.append((b["heat_rise"], b["least"]))
+        ax.plot(*np.array(pts).T, mark, color=INK if d == "A" else MUTED, ms=5, lw=1.2,
+                label=text)
+    for name in ("grey", "cividis", "plasma", "viridis", "OrRd", "mono", "heatA-n", "heatB-n"):
+        lut = table_of(name, None)
+        a, c = assess(lut), readable.order_cues(lut)
+        sign = np.sign(c["normal"]["dH"]) or 1.0
+        x = min(sign * v["dH"] for v in c.values())
+        mono = max(v["H_back"] for v in c.values()) < 0.1
+        ax.plot(x, min(v["length"] for v in a.values()), "D" if mono else "x",
+                color="#1f4e79", ms=5)
+        ax.annotate(name, (x, min(v["length"] for v in a.values())), xytext=(4, 3),
+                    textcoords="offset points", fontsize=8, color=INK,
+                    fontweight=_weight(name))
+    ax.set_xlabel("least rise of the heat index over the observers")
+    ax.set_ylabel("least length over the observers")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8, loc="upper right", frameon=False)
+    ax.set_title("Maps of monotone lightness, distance-monotone; references: diamond if the\n"
+                 "heat index is monotone for every observer (less than 10 % back), cross if not",
+                 fontsize=9, color=INK)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+def order_table():
+    """The table of section 8: length, locating tolerance, and the order
+    cues (readable.order_cues) of each map, worst over the observers."""
+    print("| Map | L normal | L least | δ0 least | L* back | heat back | heat change "
+          "normal | heat change least |")
+    print("|---|---|---|---|---|---|---|---|")
+    for name in ORDER_MAPS:
+        lut = table_of(name, None)
+        a = assess(lut)
+        r = readable.readability(lut, (10.0,))
+        c = readable.order_cues(lut)
+        sign = np.sign(c["normal"]["dH"])
+        print(f"| {name} | {a['normal']['length']:.0f} "
+              f"| {min(v['length'] for v in a.values()):.0f} "
+              f"| {_tol(min(v['locating_tolerance'] for v in r.values()))} "
+              f"| {max(v['L_back'] for v in c.values()):.2f} "
+              f"| {max(v['H_back'] for v in c.values()):.2f} "
+              f"| {c['normal']['dH']:+.2f} "
+              f"| {min(sign * v['dH'] for v in c.values()) * sign:+.2f} |")
+
+
+def order_figure(path, width=1024, height=22, gap=16, label=150, cue=230):
+    """For each map of ORDER_MAPS, four colour bars (normal and simulated
+    protan, deutan and tritan vision) and, at the right, the path of the
+    map in the plane of L* (across) and the heat index (up), drawn in the
+    map's own colours for normal vision and in grey for the others."""
+    from matplotlib.collections import LineCollection
+    from hdrmaps_figures import _axes, _pixel_figure, simulate
+    W = label + width + 20 + cue + 10
+    group = len(OBSERVERS) * height
+    H = gap + len(ORDER_MAPS) * (group + gap) + 30
+    fig = _pixel_figure(W, H)
+    for r, name in enumerate(ORDER_MAPS):
+        y0 = gap + r * (group + gap)
+        lut = table_of(name, width)
+        fig.text(6 / W, 1 - (y0 + group / 2) / H, name, ha="left", va="center", fontsize=12,
+                 fontweight=_weight(name), color=INK)
+        for c, kind in enumerate(OBSERVERS):
+            y = y0 + c * height
+            ax = _axes(fig, label, y, width, height, W, H)
+            ax.imshow(simulate(lut, kind)[None], interpolation="nearest", aspect="auto")
+            fig.text((label - 6) / W, 1 - (y + height / 2) / H, kind, ha="right",
+                     va="center", fontsize=9, color=MUTED)
+        ax = fig.add_axes([(label + width + 20) / W, 1 - (y0 + group) / H, cue / W, group / H])
+        for kind in list(OBSERVERS)[::-1]:
+            seen = simulate(lut, kind)
+            pts = np.stack([readable.lab(seen)[:, 0], readable.heat(seen)], -1)
+            if kind == "normal":
+                seg = np.stack([pts[:-1], pts[1:]], 1)
+                ax.add_collection(LineCollection(seg, colors=lut[:-1], linewidths=2.5))
+                ax.plot(*pts[-1], "o", ms=4, color=INK)
+            else:
+                ax.plot(*pts.T, color="#9a9a9a", lw=0.8)
+        ax.set_xlim(0, 100)
+        ax.set_ylim(-1.8, 2.6)
+        ax.tick_params(labelsize=7, colors=MUTED, length=2)
+        if r < len(ORDER_MAPS) - 1:
+            ax.set_xticklabels([])
+        else:
+            ax.set_xlabel("L*", fontsize=9, color=MUTED)
+        ax.set_ylabel("heat", fontsize=8, color=MUTED, labelpad=1)
+    fig.savefig(path, dpi=100)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["build", "table", "figures", "variants", "bounds"])
+    ap.add_argument("command", choices=["build", "table", "order", "sweep", "figures",
+                                        "variants", "bounds"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--tables", default=None)
     ap.add_argument("--out", default=str(ROOT / "docs/img"))
@@ -417,6 +607,10 @@ def main():
         build(args.names)
     elif args.command == "table":
         table(args.tables)
+    elif args.command == "order":
+        order_table()
+    elif args.command == "sweep":
+        sweep()
     elif args.command == "variants":
         variants()
     elif args.command == "bounds":
@@ -428,6 +622,9 @@ def main():
         bars_figure(out / "absolute_maps.png")
         lookup_figure(out / "absolute_maps_lookup.png")
         tradeoff_figure(out / "absolute_maps_tradeoff.png", args.tables)
+        order_figure(out / "absolute_maps_order.png")
+        if SWEEP.exists():
+            sweep_figure(out / "absolute_maps_order_sweep.png")
         print("wrote the figures in", out)
 
 

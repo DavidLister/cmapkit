@@ -30,6 +30,13 @@ section 3).
   for a map of monotone lightness), and the share of the map's speed that is
   lightness, least over windows of the range and overall.
 
+- Order cues (order_cues): the lightness L* and the heat index of Ou et al.
+  (2004), a measure of how warm a colour looks, along the map for each
+  observer; for each, its change from one end to the other and the share of
+  its variation that runs against that change. A map whose colours show which
+  of two values is the greater, without the colour bar, has both cues
+  monotone and in agreement (docs/absolute-maps.md, section 8).
+
 The module also gives two constructions: helix, a spiral of rising lightness
 about the grey axis, and lengthen, which makes a curve as long as it can be
 while it stays locatable up to a given tolerance for every observer.
@@ -40,6 +47,75 @@ import numpy as np
 from ..space import CAM16UCS, Observer, Space, linear_to_srgb
 from .measure import OBSERVERS, _resample
 from .paths import PATH_VIEW
+
+
+# CIELAB (D65 white) and the heat index of Ou et al. (2004).
+
+_XYZ = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+
+
+def lab(rgb):
+    """CIELAB (n, 3) of sRGB colours (n, 3), with the D65 white of sRGB."""
+    from ..space import srgb_to_linear
+    xyz = srgb_to_linear(np.clip(np.asarray(rgb, float), 0, 1)) @ _XYZ.T / _XYZ.sum(1)
+    e = 6 / 29
+    f = np.where(xyz > e ** 3, np.cbrt(xyz), xyz / (3 * e * e) + 4 / 29)
+    return np.stack([116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]),
+                     200 * (f[:, 1] - f[:, 2])], -1)
+
+
+def heat(rgb):
+    """The warm-cool index of Ou et al. (2004), -0.5 + 0.02 C*^1.07 cos(h - 50 deg),
+    of sRGB colours (n, 3); larger is warmer. Neutral colours, black and white
+    among them, have -0.5."""
+    L = lab(rgb)
+    c = np.hypot(L[:, 1], L[:, 2])
+    h = np.arctan2(L[:, 2], L[:, 1])
+    return -0.5 + 0.02 * c ** 1.07 * np.cos(h - np.radians(50.0))
+
+
+def _cue(v):
+    """Change of v from first to last, and the share of its variation that
+    runs against that change."""
+    d = np.diff(v)
+    total = float(np.abs(d).sum())
+    back = float(np.abs(d[np.sign(d) == -np.sign(v[-1] - v[0])]).sum())
+    return float(v[-1] - v[0]), back / total if total > 0 else 0.0
+
+
+def order_cues(rgb, samples=600):
+    """For each observer of measure.OBSERVERS, the change of L* and of the
+    heat index from one end of the map rgb (n, 3) to the other, and the share
+    of each that runs back: dict observer -> dict(dL, L_back, dH, H_back)."""
+    x = _resample(np.asarray(rgb, float), samples)
+    out = {}
+    for name, obs in OBSERVERS.items():
+        y = _seen(x, obs)
+        dl, lb = _cue(lab(y)[:, 0])
+        dh, hb = _cue(heat(y))
+        out[name] = dict(dL=dl, L_back=lb, dH=dh, H_back=hb)
+    return out
+
+
+def _seen(x, obs):
+    """sRGB colours x (n, 3) as seen by an observer (Machado et al. 2009),
+    clipped to the gamut."""
+    if obs.kind == "normal":
+        return np.clip(x, 0, 1)
+    from ..space import srgb_to_linear
+    return linear_to_srgb(np.clip(srgb_to_linear(np.clip(x, 0, 1)) @ obs.matrix().T, 0, 1))
+
+
+def heat_gradient(x, obs, eps=1e-4):
+    """The heat index of the points x (n, 3) of sRGB as seen by `obs`, and its
+    gradient (n, 3) with respect to x, by central differences."""
+    h = heat(_seen(x, obs))
+    g = np.empty_like(x)
+    for c in range(3):
+        e = np.zeros(3)
+        e[c] = eps
+        g[:, c] = (heat(_seen(x + e, obs)) - heat(_seen(x - e, obs))) / (2 * eps)
+    return h, g
 
 
 def coordinates(rgb, view=PATH_VIEW, samples=600):
@@ -169,6 +245,7 @@ def helix(turns, chroma=1.0, hue=0.0, low=0.03, high=0.97, m=40, view=PATH_VIEW)
 
 
 CVD = (Observer("protan"), Observer("deutan"), Observer("tritan"))
+HEAT_SCALE = 50.0      # units of CAM16-UCS per unit of the heat index, in `lengthen`
 
 
 def _distance_rows(u, jac, a, b, nv):
@@ -199,7 +276,7 @@ def _corner(a, b, cos_turn):
     return np.sqrt(a * a + b * b + 2.0 * a * b * cos_turn)
 
 
-def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
+def _state(space, x, prio, tolerance, growth, rise, q, band, chord, warmth=0.0, warm=()):
     """Step, and the shortfalls of the conditions of `lengthen`: (least
     step, deviation of the steps, locating shortfall, lightness shortfall,
     shortfall of the other observers' steps, steps)."""
@@ -215,6 +292,9 @@ def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
         so = np.diagonal(d, 1)
         loc = max(loc, float((_corner(so[:-1], so[1:], chord) - np.diagonal(d, 2)).max()))
         light = max(light, float((rise * ell - np.diff(u[o][:, 0])).max()))
+        if warmth and space.observers[o].kind in warm:
+            w = np.sign(warmth) * heat(_seen(x, space.observers[o]))
+            light = max(light, HEAT_SCALE * float((abs(warmth) - np.diff(w)).max()))
         if o and (q[o] > 0 or band is not None):
             upper = so.min() / (1.0 if band is None else 1.0 - band)
             lower = q[o] * ell if band is None else max(q[o] * ell, so.max() / (1.0 + band))
@@ -224,7 +304,7 @@ def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
 
 def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_step=0.0,
              band=None, turn=90.0, view=PATH_VIEW, iters=200, radius=0.01, margin=4.0, penalty=20.0,
-             verbose=False):
+             warmth=0.0, warm_kinds=("normal", "protan", "deutan", "tritan"), verbose=False):
     """Lengthen a curve x (M, 3) in sRGB while it stays readable.
 
     The points u_i (normal vision) and u_i^o (observer o of `observers`, of
@@ -248,7 +328,11 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     `turn` degrees for every observer; the map is the polyline through the
     points, and at a sharper corner than 90 degrees the distance from a
     place just before the corner falls just after it. The fifth makes the
-    lightness rise by at least the share r of each step. least_step and band
+    lightness rise by at least the share r of each step. With `warmth` w not
+    zero, the heat index of Ou et al. (2004) is made to rise (w > 0) or fall
+    (w < 0) by at least |w| at each step, for the observers whose kinds are
+    in `warm_kinds`.
+    least_step and band
     are q_o and b of condition (2) of curve.py, on the steps of the other
     observers. The method is that of curve.optimise: sequential linear
     programming in a trust region, with each condition elastic at the cost
@@ -276,7 +360,7 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
         return dict(it=it, step=s[0], dev=s[1], locate=s[2], light=s[3], slow=s[4],
                     radius=radius)
 
-    cur = _state(space, x, prio, tolerance, growth, rise, q, band, chord)
+    cur = _state(space, x, prio, tolerance, growth, rise, q, band, chord, warmth, warm_kinds)
     history = [record(0, cur)]
     for it in range(1, iters + 1):
         u, jac = space.jacobian(x)
@@ -304,6 +388,15 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
                 row[idx, 3 * (idx + 1) + c] = -jac[o, 1:, 0, c]
             row[:, Z] = rise
             add(row, np.diff(u[o][:, 0]), EJ)
+            if warmth and obs[o].kind in warm_kinds:
+                # Heat: sgn(w) (H_{i+1} - H_i) >= |w| - e_j.
+                hv, gw = heat_gradient(x, obs[o])
+                sw = np.sign(warmth)
+                row = np.zeros((m - 1, nv))
+                for c in range(3):
+                    row[idx, 3 * idx + c] = HEAT_SCALE * sw * gw[:-1, c]
+                    row[idx, 3 * (idx + 1) + c] = -HEAT_SCALE * sw * gw[1:, c]
+                add(row, HEAT_SCALE * (sw * np.diff(hv) - abs(warmth)), EJ)
             # Steps of the other observers, condition (2) of curve.py.
             if o and (q[o] > 0 or band is not None):
                 do, go = _distance_rows(u[o], jac[o], idx + 1, idx, nv)
@@ -354,7 +447,8 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
                       bounds=list(zip(lo, hi)), method="highs")
         if res.status == 0:
             x_new = np.clip(x + res.x[:3 * m].reshape(m, 3), 0, 1)
-            new = _state(space, x_new, prio, tolerance, growth, rise, q, band, chord)
+            new = _state(space, x_new, prio, tolerance, growth, rise, q, band, chord, warmth,
+                         warm_kinds)
         if res.status == 0 and merit(new) > merit(cur) + 1e-9:
             x, cur = x_new, new
             history.append(record(it, cur))

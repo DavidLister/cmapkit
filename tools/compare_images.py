@@ -87,8 +87,8 @@ def load_maps(dirs):
         import json
         from cmapkit.hdrmaps.paths import PathMap
         for name, entry in json.loads(EXPERIMENTAL.read_text())["maps"].items():
-            own[f"{name} (exp.)"] = PathMap(np.asarray(entry["points"], float)).lut.astype(
-                np.float32)
+            lut = PathMap(np.asarray(entry["points"], float)).lut.astype(np.float32)
+            own[f"{name} (exp.)"] = lut[::-1] if entry.get("reverse") else lut
     for name in BUILTIN:
         cm = plt.get_cmap(name)
         n = cm.N if hasattr(cm, "colors") else 1024

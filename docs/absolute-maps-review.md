@@ -86,3 +86,16 @@ tables of batlow and CET-L20 in `figures/hdrmaps/maps/` were read for the
 table of the note and for two points of the trade-off figure; no copy of
 them is committed. matplotlib's cubehelix stands in for a map of the batlow
 kind in the two figures that show colours.
+
+## Addendum: Section 8, colours that show order
+
+Section 8 was added in a later session. It takes lightness and the heat
+index of Ou et al. (2004a) as cues to order, adds condition (9) to
+`readable.lengthen`, and finds that maps whose cues are monotone and in
+agreement for every observer are 75 to 106 long. The points to examine are
+`img/absolute_maps_order.png` by eye (heatA and heatB are of low chroma),
+the assumption that equation (8) applies to the simulated colours of the
+colour-deficient observers, and the fact that the direction in which
+readers take either cue has not been tested. The tradeoff figure was not
+redrawn, since it needs the published tables of batlow and CET-L20; `python
+tools/absolute_maps.py figures --tables DIR` redraws it with them.

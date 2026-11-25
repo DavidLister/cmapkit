@@ -1,0 +1,434 @@
+[
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.0025,
+  "met": true,
+  "length": 111.59491228138769,
+  "least": 105.95344233693636,
+  "heat_rise": 0.2867898851574572
+ },
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.005,
+  "met": true,
+  "length": 103.19380148192272,
+  "least": 98.98181355795242,
+  "heat_rise": 0.3481612425183552
+ },
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.01,
+  "met": true,
+  "length": 100.22268868210047,
+  "least": 96.89175390033502,
+  "heat_rise": 0.3900000000017574
+ },
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.02,
+  "met": true,
+  "length": 94.49982687168063,
+  "least": 89.04286425767452,
+  "heat_rise": 0.7916349799159103
+ },
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.03,
+  "met": true,
+  "length": 79.85048863863122,
+  "least": 75.04637422662525,
+  "heat_rise": 1.2369994834925906
+ },
+ {
+  "design": "A",
+  "start": 0,
+  "warmth": 0.04,
+  "met": false,
+  "length": 75.20424151417487,
+  "least": 70.73068000469215,
+  "heat_rise": 1.5454714397184763
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.0025,
+  "met": false,
+  "length": 124.40494663988477,
+  "least": 114.23805881384891,
+  "heat_rise": 0.10728134855701366
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.005,
+  "met": false,
+  "length": 124.78306370796366,
+  "least": 115.35956448331973,
+  "heat_rise": 0.09795096927429048
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.01,
+  "met": false,
+  "length": 124.6172977552686,
+  "least": 115.77091600651636,
+  "heat_rise": 0.08746931485666776
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.02,
+  "met": false,
+  "length": 124.61729281573658,
+  "least": 115.77086265492528,
+  "heat_rise": 0.08746934428047587
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.03,
+  "met": false,
+  "length": 126.1286908441497,
+  "least": 114.90001349871625,
+  "heat_rise": 0.11698222036812361
+ },
+ {
+  "design": "A",
+  "start": 1,
+  "warmth": 0.04,
+  "met": false,
+  "length": 123.59348230302368,
+  "least": 113.76252812156213,
+  "heat_rise": 0.10517760158991074
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.0025,
+  "met": false,
+  "length": 94.85271085311169,
+  "least": 87.20432992637771,
+  "heat_rise": 1.0153455740259139
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.005,
+  "met": false,
+  "length": 94.8527108404811,
+  "least": 87.20432961064284,
+  "heat_rise": 1.0153455740269304
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.01,
+  "met": false,
+  "length": 94.85271083618609,
+  "least": 87.20432954812217,
+  "heat_rise": 1.0153455740290558
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.02,
+  "met": false,
+  "length": 94.85271080621744,
+  "least": 87.20432881913334,
+  "heat_rise": 1.0153455740409751
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.03,
+  "met": false,
+  "length": 94.85271083439875,
+  "least": 87.20432948296263,
+  "heat_rise": 1.0153455740300092
+ },
+ {
+  "design": "A",
+  "start": 2,
+  "warmth": 0.04,
+  "met": false,
+  "length": 94.85271081952261,
+  "least": 87.20432902906965,
+  "heat_rise": 1.015345574008415
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.0025,
+  "met": false,
+  "length": 133.37544971498676,
+  "least": 115.30157027804292,
+  "heat_rise": 0.8461101251054312
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.005,
+  "met": false,
+  "length": 133.3754497158084,
+  "least": 115.30157025108682,
+  "heat_rise": 0.8461101250896974
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.01,
+  "met": false,
+  "length": 133.37544969817765,
+  "least": 115.3015703701034,
+  "heat_rise": 0.8461101251667751
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.02,
+  "met": false,
+  "length": 133.37544974900416,
+  "least": 115.30157039454505,
+  "heat_rise": 0.846110125066085
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.03,
+  "met": false,
+  "length": 133.37544973040525,
+  "least": 115.30157033299679,
+  "heat_rise": 0.8461101250334997
+ },
+ {
+  "design": "A",
+  "start": 3,
+  "warmth": 0.04,
+  "met": false,
+  "length": 133.37544973068697,
+  "least": 115.30157028757114,
+  "heat_rise": 0.8461101251200105
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.0025,
+  "met": true,
+  "length": 97.45857450358649,
+  "least": 90.83975317684502,
+  "heat_rise": 0.2929486572883546
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.005,
+  "met": true,
+  "length": 95.97142573827901,
+  "least": 89.33686185778257,
+  "heat_rise": 0.31115216513289135
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.01,
+  "met": true,
+  "length": 91.97576300486736,
+  "least": 85.85375784853878,
+  "heat_rise": 0.3903942582647854
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.02,
+  "met": true,
+  "length": 83.03291049093087,
+  "least": 79.79171127678416,
+  "heat_rise": 0.7832009988502474
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.03,
+  "met": true,
+  "length": 72.24061709316885,
+  "least": 70.146870133969,
+  "heat_rise": 1.1780860659467602
+ },
+ {
+  "design": "B",
+  "start": 0,
+  "warmth": 0.04,
+  "met": false,
+  "length": 69.12094818367913,
+  "least": 67.3435170687602,
+  "heat_rise": 1.5603258109430662
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.0025,
+  "met": false,
+  "length": 113.40749757106519,
+  "least": 104.76016351147852,
+  "heat_rise": 0.0994098620581807
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.005,
+  "met": true,
+  "length": 103.90565370707803,
+  "least": 94.30831282977803,
+  "heat_rise": 0.24905732041338552
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.01,
+  "met": false,
+  "length": 113.40749785846856,
+  "least": 104.7601637863432,
+  "heat_rise": 0.09940986141671004
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.02,
+  "met": false,
+  "length": 113.40749739593272,
+  "least": 104.7601634121807,
+  "heat_rise": 0.09940986202171442
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.03,
+  "met": true,
+  "length": 73.88273435798588,
+  "least": 69.3035441362384,
+  "heat_rise": 1.1876826792384234
+ },
+ {
+  "design": "B",
+  "start": 1,
+  "warmth": 0.04,
+  "met": false,
+  "length": 74.80107930363731,
+  "least": 67.79949345471441,
+  "heat_rise": 1.2909929615493447
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.0025,
+  "met": true,
+  "length": 104.75922909175401,
+  "least": 97.13001467810797,
+  "heat_rise": 0.22584072989501436
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.005,
+  "met": true,
+  "length": 102.5603899626436,
+  "least": 95.15941045042203,
+  "heat_rise": 0.2504983986446202
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.01,
+  "met": true,
+  "length": 97.57185219628275,
+  "least": 91.50212026966821,
+  "heat_rise": 0.39081986086127507
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.02,
+  "met": true,
+  "length": 83.37304824651578,
+  "least": 80.02870871977606,
+  "heat_rise": 0.7822961242731952
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.03,
+  "met": true,
+  "length": 76.76858670922807,
+  "least": 71.0447201289982,
+  "heat_rise": 1.1796779073006207
+ },
+ {
+  "design": "B",
+  "start": 2,
+  "warmth": 0.04,
+  "met": false,
+  "length": 75.45994667778152,
+  "least": 70.47772531652078,
+  "heat_rise": 1.2316954892088787
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.0025,
+  "met": true,
+  "length": 68.05731723532189,
+  "least": 56.12652184027421,
+  "heat_rise": 0.22811801985564922
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.005,
+  "met": true,
+  "length": 70.92938915539162,
+  "least": 56.81774455378607,
+  "heat_rise": 0.28427499269801737
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.01,
+  "met": true,
+  "length": 65.53647092215064,
+  "least": 53.72098565978995,
+  "heat_rise": 0.4508743599322399
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.02,
+  "met": true,
+  "length": 65.10343177060376,
+  "least": 57.37823353950982,
+  "heat_rise": 0.8670881879384862
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.03,
+  "met": false,
+  "length": 42.515533605696675,
+  "least": 40.329734938165345,
+  "heat_rise": 0.9322338571052986
+ },
+ {
+  "design": "B",
+  "start": 3,
+  "warmth": 0.04,
+  "met": false,
+  "length": 37.588965790867675,
+  "least": 32.74676964024883,
+  "heat_rise": 1.107217606657363
+ }
+]

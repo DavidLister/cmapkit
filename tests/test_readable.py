@@ -101,3 +101,43 @@ def test_lengthen_with_a_finite_tolerance_and_a_band():
         assert np.all(np.diff(o[:, 0]) > 0)
     r = readable.readability(PathMap(x).lut, samples=300)
     assert all(v["locating_tolerance"] > 10.0 for v in r.values())
+
+
+def test_heat_index_orders_warm_above_cool_and_greys_equal():
+    rgb = np.array([[1, 0, 0], [1, 0.5, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [0, 1, 1],
+                    [0, 0, 0], [1, 1, 1], [0.5, 0.5, 0.5]], float)
+    h = readable.heat(rgb)
+    red, orange, yellow, green, blue, cyan = h[:6]
+    assert red > orange > yellow > green > blue
+    assert cyan < 0 < yellow
+    assert h[6:] == pytest.approx(-0.5, abs=1e-3)
+
+
+def test_heat_gradient_matches_differences():
+    from cmapkit.space import Observer
+    x = np.array([[0.2, 0.4, 0.6], [0.7, 0.3, 0.1]])
+    for obs in (Observer(), Observer("deutan")):
+        h, g = readable.heat_gradient(x, obs)
+        step = np.array([1e-3, -2e-3, 1.5e-3])
+        h2, _ = readable.heat_gradient(x + step, obs)
+        assert h2 - h == pytest.approx(g @ step, rel=0.05, abs=1e-5)
+
+
+def test_order_cues_of_cividis_and_grey():
+    import matplotlib
+    c = readable.order_cues(matplotlib.colormaps["cividis"](np.linspace(0, 1, 256))[:, :3])
+    assert all(v["L_back"] < 0.01 and v["dL"] > 50 for v in c.values())
+    assert c["normal"]["dH"] > 1 and c["normal"]["H_back"] < 0.15
+    g = readable.order_cues(np.linspace(0, 1, 50)[:, None].repeat(3, 1))
+    assert abs(g["normal"]["dH"]) < 1e-6
+
+
+def test_lengthen_makes_heat_rise():
+    from cmapkit.hdrmaps.curve import resample_equal
+    x0 = resample_equal(np.linspace([0.0, 0.0, 0.25], [1.0, 0.95, 0.55], 100), 16)
+    x, info = readable.lengthen(x0, rise=0.05, warmth=0.02, iters=30, penalty=50.0)
+    assert info["light"] < 0.05 * info["step"]
+    from cmapkit.space import Observer
+    for kind in ("normal", "protan", "deutan", "tritan"):
+        h, _ = readable.heat_gradient(x, Observer(kind))
+        assert np.all(np.diff(h) > 0.02 - 0.05 * info["step"] / readable.HEAT_SCALE)
