@@ -1,0 +1,346 @@
+"""Measures of how well a value can be read from a colour map (exploratory).
+
+A reader finds the value of a colour seen in an image by finding the place
+on the colour bar that looks the same. Let u(t) be the colour of the map at
+the value t in [0, 1], in CAM16-UCS under PATH_VIEW, for one observer, and
+
+    d(s, t) = |u(s) - u(t)|.
+
+The match of two colours seen apart, on different surrounds, is uncertain by
+some colour difference, the tolerance, written delta. The places that the
+reader may take for t are then those of the set
+
+    A(t, delta) = {s : d(s, t) <= delta}.
+
+The measures of this module follow from that set (docs/absolute-maps.md,
+section 3).
+
+- Reading error E(delta): the greatest |s - t| over s in A(t, delta), as a
+  fraction of the range; its greatest and mean value over t are given. For a
+  straight map of length L traversed at uniform speed it is delta / L.
+- Locating tolerance: the largest delta0 such that A(t, delta) is a single
+  interval for every t and every delta < delta0. Below it a colour has one
+  place on the bar; at it some colour has a second place, apart from the
+  first. A map for which d(s, t) never falls as s moves away from t has no
+  such limit (infinity), and is called distance-monotone here.
+- Lightness: the rise of J' from one end to the other, its total fall (zero
+  for a map of monotone lightness), and the share of the map's speed that is
+  lightness, least over windows of the range and overall.
+
+The module also gives two constructions: helix, a spiral of rising lightness
+about the grey axis, and lengthen, which makes a curve as long as it can be
+while it stays locatable up to a given tolerance for every observer.
+"""
+
+import numpy as np
+
+from ..space import CAM16UCS, Observer, Space, linear_to_srgb
+from .measure import OBSERVERS, _resample
+from .paths import PATH_VIEW
+
+
+def coordinates(rgb, view=PATH_VIEW, samples=600):
+    """CAM16-UCS coordinates (4, samples, 3) of the map rgb (n, 3), sampled at
+    equal steps of the data, for the observers of measure.OBSERVERS."""
+    return Space(view, tuple(OBSERVERS.values())).coords(_resample(rgb, samples))
+
+
+def distance_matrix(u):
+    """d(s, t) for the samples of one observer's coordinates u (m, 3)."""
+    return np.linalg.norm(u[:, None] - u[None], axis=-1)
+
+
+def _away(d):
+    """Rows of d(t, s) arranged outward from t: (2, m, m), in which entry
+    [0, t, k] is d(t, t + k) and [1, t, k] is d(t, t - k), nan beyond the ends."""
+    m = len(d)
+    k = np.arange(m)
+    out = np.full((2, m, m), np.nan)
+    for side, sign in enumerate((1, -1)):
+        s = k[:, None] + sign * k[None]
+        ok = (s >= 0) & (s < m)
+        out[side][ok] = d[np.broadcast_to(k[:, None], s.shape)[ok], s[ok]]
+    return out
+
+
+def locating_tolerance(d, dip=0.5):
+    """Largest delta0 below which every set A(t, delta) is one interval.
+
+    Moving away from t, the distance d(t, s) should rise. Where it has fallen
+    by more than `dip` below its greatest value so far, the colour at s is
+    nearer to that at t than some colour between them is, and a tolerance of
+    d(t, s) or more admits s as a second place. The result is the least such
+    d(t, s), or infinity if there is none. `dip` keeps the rounding of a
+    table from counting as a fall."""
+    away = _away(d)
+    peak = np.fmax.accumulate(np.nan_to_num(away, nan=-np.inf), axis=2)
+    fallen = away < peak - dip
+    return float(away[fallen].min()) if fallen.any() else np.inf
+
+
+def reading_error(d, tolerance):
+    """(worst, mean) over t of the reading error at the given tolerance: the
+    greatest |s - t| with d(s, t) <= tolerance, as a fraction of the range."""
+    m = len(d)
+    k = np.arange(m)
+    gap = np.abs(k[:, None] - k[None]) / (m - 1)
+    e = np.where(d <= tolerance, gap, 0.0).max(axis=1)
+    return float(e.max()), float(e.mean())
+
+
+def lightness(u, k_l=PATH_VIEW.lightness_weight, window=1 / 64):
+    """Lightness along one observer's coordinates u (m, 3), whose first
+    coordinate is J' / k_l. Returns dict(low, high, rise, fall, share,
+    least_share): the least and greatest J', the rise of J' from the first
+    sample to the last, the total of its falls on the way, the rise in the
+    weighted coordinate divided by the length, and the least of that ratio
+    over windows of the range."""
+    j = u[:, 0]
+    dj = np.diff(j)
+    step = np.linalg.norm(np.diff(u, axis=0), axis=1)
+    w = max(1, int(round(window * (len(u) - 1))))
+    box = np.ones(w)
+    share = np.convolve(dj, box, mode="valid") / np.convolve(step, box, mode="valid")
+    return dict(low=float(k_l * j.min()), high=float(k_l * j.max()),
+                rise=float(k_l * (j[-1] - j[0])), fall=float(-k_l * dj[dj < 0].sum()),
+                share=float((j[-1] - j[0]) / step.sum()), least_share=float(share.min()))
+
+
+def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, dip=0.5):
+    """The measures of this module for the map rgb (n, 3), for each observer.
+
+    Returns a dict observer -> dict(length, locating_tolerance, error (a
+    dict tolerance -> (worst, mean)), lightness (see `lightness`))."""
+    k_l = CAM16UCS(view).K_L
+    out = {}
+    for name, u in zip(OBSERVERS, coordinates(rgb, view, samples)):
+        d = distance_matrix(u)
+        out[name] = dict(
+            length=float(np.linalg.norm(np.diff(u, axis=0), axis=1).sum()),
+            locating_tolerance=locating_tolerance(d, dip),
+            error={float(t): reading_error(d, t) for t in tolerances},
+            lightness=lightness(u, k_l))
+    return out
+
+
+def _in_gamut(ucs, u):
+    lin = ucs.to_linear(u)
+    return np.all(np.isfinite(lin) & (lin >= 0.0) & (lin <= 1.0), axis=-1)
+
+
+def helix(turns, chroma=1.0, hue=0.0, low=0.03, high=0.97, m=40, view=PATH_VIEW):
+    """A spiral of rising lightness about the grey axis, as sRGB (m, 3).
+
+    The lightness runs in equal steps between those of the greys `low` and
+    `high` (sRGB values), and the hue angle from `hue` (degrees) through
+    `turns` turns, negative for the other sense. At each point the chroma is
+    `chroma` times the greatest that the sRGB gamut holds at that lightness
+    and hue, so that the spiral follows the shape of the gamut. The steps of
+    the result are not equal; curve.resample_equal makes them so."""
+    ucs = CAM16UCS(view)
+    j = np.linspace(*ucs(np.array([[low] * 3, [high] * 3]))[:, 0], m)
+    ang = np.radians(hue) + 2 * np.pi * turns * np.linspace(0, 1, m)
+    ray = np.stack([np.zeros(m), np.cos(ang), np.sin(ang)], -1)
+    base = np.stack([j, np.zeros(m), np.zeros(m)], -1)
+    lo, hi = np.zeros(m), np.full(m, 80.0)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        ok = _in_gamut(ucs, base + mid[:, None] * ray)
+        lo, hi = np.where(ok, mid, lo), np.where(ok, hi, mid)
+    return linear_to_srgb(ucs.to_linear(base + (chroma * lo)[:, None] * ray))
+
+
+CVD = (Observer("protan"), Observer("deutan"), Observer("tritan"))
+
+
+def _distance_rows(u, jac, a, b, nv):
+    """Distances |u_a - u_b| of one observer and the rows of their
+    derivatives with respect to the moves of the points."""
+    diff = u[a] - u[b]
+    d = np.linalg.norm(diff, axis=1)
+    n = diff / np.maximum(d, 1e-12)[:, None]
+    rows = np.zeros((len(a), nv))
+    ga = np.einsum("nc,ncd->nd", n, jac[a])
+    gb = np.einsum("nc,ncd->nd", n, jac[b])
+    r = np.arange(len(a))
+    for c in range(3):
+        rows[r, 3 * a + c] += ga[:, c]
+        rows[r, 3 * b + c] -= gb[:, c]
+    return d, rows
+
+
+def _needs(d, i, j, tol, grow):
+    """Right sides of the locating condition for the pairs (i, j), j >= i + 2,
+    of a distance matrix d: looking out from i and out from j."""
+    return np.minimum(d[i, j - 1] + grow, tol), np.minimum(d[i + 1, j] + grow, tol)
+
+
+def _state(space, x, prio, tolerance, growth, rise, q, band, chord):
+    """Step, and the shortfalls of the conditions of `lengthen`: (least
+    step, deviation of the steps, locating shortfall, lightness shortfall,
+    shortfall of the other observers' steps, steps)."""
+    u = space.coords(x)
+    st = np.linalg.norm(np.diff(u[0], axis=0), axis=1)
+    ell = float(st.mean())
+    i, j = np.triu_indices(len(x), 2)
+    loc = light = slow = 0.0
+    for o in range(len(u)):
+        d = distance_matrix(u[o])
+        for need in _needs(d, i, j, prio[o] * tolerance, growth * ell):
+            loc = max(loc, float((need - d[i, j]).max()))
+        so = np.diagonal(d, 1)
+        corner = np.minimum(0.5 * chord * (so[:-1] + so[1:]), prio[o] * tolerance)
+        loc = max(loc, float((corner - np.diagonal(d, 2)).max()))
+        light = max(light, float((rise * ell - np.diff(u[o][:, 0])).max()))
+        if o and (q[o] > 0 or band is not None):
+            upper = so.min() / (1.0 if band is None else 1.0 - band)
+            lower = q[o] * ell if band is None else max(q[o] * ell, so.max() / (1.0 + band))
+            slow = max(slow, lower - upper)
+    return float(st.min()), float(np.ptp(st)), max(loc, 0.0), max(light, 0.0), max(slow, 0.0), st
+
+
+def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_step=0.0,
+             band=None, turn=90.0, view=PATH_VIEW, iters=200, radius=0.01, margin=4.0, penalty=20.0,
+             verbose=False):
+    """Lengthen a curve x (M, 3) in sRGB while it stays readable.
+
+    The points u_i (normal vision) and u_i^o (observer o of `observers`, of
+    priority p_o) are moved to make the step l as large as it can be, and so
+    the length (M - 1) l, under the conditions
+
+        |u_{i+1} - u_i| = l,
+        |u_i^o - u_j^o| >= min(|u_i^o - u_{j-1}^o| + g l, p_o delta0),
+        |u_i^o - u_j^o| >= min(|u_{i+1}^o - u_j^o| + g l, p_o delta0)   (j >= i + 2),
+        |u_i^o - u_{i+2}^o| >= min(c (|u_i^o - u_{i+1}^o| + |u_{i+1}^o - u_{i+2}^o|) / 2,
+                                   p_o delta0),
+        J_{i+1}^o - J_i^o >= r l,
+
+    for every observer, normal vision included, with delta0 = `tolerance`,
+    g = `growth` and r = `rise`; J is the first coordinate, J' / K_L. The
+    second and third say that the distance from any point grows by at least
+    g l per step outward along the curve until it has reached delta0, so
+    that the map is locatable up to delta0 (the module docstring); with an
+    infinite tolerance the map is distance-monotone. The fourth, with
+    c = 2 cos(turn / 2), keeps the corner at each point to a turn of at most
+    `turn` degrees (for equal steps); the map is the polyline through the
+    points, and at a sharper corner than 90 degrees the distance from a
+    place just before the corner falls just after it. The fifth makes the
+    lightness rise by at least the share r of each step. least_step and band
+    are q_o and b of condition (2) of curve.py, on the steps of the other
+    observers. The method is that of curve.optimise: sequential linear
+    programming in a trust region, with each condition elastic at the cost
+    `penalty`. Returns (x, info)."""
+    from scipy.optimize import linprog
+
+    x = np.clip(np.asarray(x, float), 0, 1)
+    m = len(x)
+    obs = (Observer(),) + tuple(observers)
+    space = Space(view, obs)
+    prio = np.array([o.priority for o in obs])
+    k = len(obs)
+    q = np.concatenate([[0.0], np.broadcast_to(np.asarray(least_step, float), (k - 1,))])
+    Z, ES, EL, EJ, EO, LO = (3 * m + n for n in range(6))
+    nv = 3 * m + 5 + (k - 1)
+    idx = np.arange(m - 1)
+    mid = np.arange(m - 2)
+    chord = 2.0 * np.cos(np.radians(turn) / 2.0)
+    i_all, j_all = np.triu_indices(m, 2)
+
+    def merit(s):
+        return s[0] - penalty * (s[1] + s[2] + s[3] + s[4])
+
+    def record(it, s):
+        return dict(it=it, step=s[0], dev=s[1], locate=s[2], light=s[3], slow=s[4],
+                    radius=radius)
+
+    cur = _state(space, x, prio, tolerance, growth, rise, q, band, chord)
+    history = [record(0, cur)]
+    for it in range(1, iters + 1):
+        u, jac = space.jacobian(x)
+        rows, rhs = [], []
+
+        def add(row, right, slack):
+            row[:, slack] = -1.0
+            rows.append(row)
+            rhs.append(right)
+
+        # Equal steps in normal vision: |d + grad.dx - Z| <= e_s.
+        d, g = _distance_rows(u[0], jac[0], idx + 1, idx, nv)
+        ell = float(d.mean())
+        up = g.copy()
+        up[:, Z] = -1.0
+        add(up, -d, ES)
+        dn = -g
+        dn[:, Z] = 1.0
+        add(dn, d, ES)
+        for o in range(k):
+            # Lightness: J_{i+1} - J_i >= r Z - e_j.
+            row = np.zeros((m - 1, nv))
+            for c in range(3):
+                row[idx, 3 * idx + c] = jac[o, :-1, 0, c]
+                row[idx, 3 * (idx + 1) + c] = -jac[o, 1:, 0, c]
+            row[:, Z] = rise
+            add(row, np.diff(u[o][:, 0]), EJ)
+            # Steps of the other observers, condition (2) of curve.py.
+            if o and (q[o] > 0 or band is not None):
+                do, go = _distance_rows(u[o], jac[o], idx + 1, idx, nv)
+                row = -go
+                row[:, LO + o - 1] = 1.0 if band is None else 1.0 - band
+                add(row, do, EO)
+                if band is not None:
+                    row = go.copy()
+                    row[:, LO + o - 1] = -(1.0 + band)
+                    add(row, -do, EO)
+                row = np.zeros((1, nv))
+                row[0, LO + o - 1] = -1.0
+                row[0, Z] = q[o]
+                rows.append(row)
+                rhs.append(np.zeros(1))
+            # Locating condition, for the pairs near their limit only.
+            dm = distance_matrix(u[o])
+            tol = prio[o] * tolerance
+            for a, b in ((i_all, j_all - 1), (i_all + 1, j_all)):
+                near = dm[a, b]                     # the distance one step nearer
+                capped = near + growth * ell >= tol
+                need = np.where(capped, tol, near + growth * ell)
+                act = np.flatnonzero(dm[i_all, j_all] < need + margin)
+                if not len(act):
+                    continue
+                dij, gij = _distance_rows(u[o], jac[o], i_all[act], j_all[act], nv)
+                dn_, gn = _distance_rows(u[o], jac[o], a[act], b[act], nv)
+                rel = ~capped[act]
+                row = -gij
+                row[rel] += gn[rel]
+                row[rel, Z] = growth
+                add(row, np.where(rel, dij - dn_, dij - tol), EL)
+            # Corners: the chord over two steps against their mean.
+            d2, g2 = _distance_rows(u[o], jac[o], mid, mid + 2, nv)
+            da, ga = _distance_rows(u[o], jac[o], mid, mid + 1, nv)
+            db, gb = _distance_rows(u[o], jac[o], mid + 1, mid + 2, nv)
+            rel = 0.5 * chord * (da + db) < tol
+            row = -g2
+            row[rel] += 0.5 * chord * (ga + gb)[rel]
+            add(row, np.where(rel, d2 - 0.5 * chord * (da + db), d2 - tol), EL)
+        lo = list(np.maximum(-radius, -x.ravel())) + [0.0] * (nv - 3 * m)
+        hi = list(np.minimum(radius, 1 - x.ravel())) + [None] * (nv - 3 * m)
+        cvec = np.zeros(nv)
+        cvec[Z] = -1.0
+        cvec[[ES, EL, EJ, EO]] = penalty
+        res = linprog(cvec, A_ub=np.vstack(rows), b_ub=np.concatenate(rhs),
+                      bounds=list(zip(lo, hi)), method="highs")
+        if res.status == 0:
+            x_new = np.clip(x + res.x[:3 * m].reshape(m, 3), 0, 1)
+            new = _state(space, x_new, prio, tolerance, growth, rise, q, band, chord)
+        if res.status == 0 and merit(new) > merit(cur) + 1e-9:
+            x, cur = x_new, new
+            history.append(record(it, cur))
+            if verbose and len(history) % 10 == 0:
+                print(history[-1], flush=True)
+            radius = min(radius * 1.5, 0.05)
+        else:
+            radius *= 0.5
+            if radius < 1e-6:
+                break
+    info = dict(history=history, step=float(cur[5].mean()), length=float(cur[5].sum()),
+                step_dev=cur[1], locate=cur[2], light=cur[3], slow=cur[4])
+    return x, info
