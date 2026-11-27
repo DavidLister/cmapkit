@@ -42,3 +42,23 @@ def test_measures_of_grey():
     assert m["tol"] == [None] * 4 and max(m["L_back"]) == 0.0
     assert all(abs(length - 107) < 1 for length in m["L"])
     assert max(m["H_range"]) < 0.01
+
+
+def test_neo_recipes_pass_the_turn_of_each_stage(monkeypatch):
+    seen = []
+
+    def fake(x, stages, settings, rounds=40, seconds=None, report=None):
+        seen.append((stages, settings.get("turn")))
+        info = dict(step_dev=0.0, locate=0.0, light=0.0, slow=0.0, step=1.0, length=1.0)
+        return np.asarray(x)[:: max(1, len(x) // stages[0])][: stages[0]], info, dict(settings)
+
+    monkeypatch.setattr(am, "lengthened", fake)
+    monkeypatch.setattr(readable, "readability", lambda lut, tol: {})
+    for name in am.NEO:
+        r = am.RECIPES[name]
+        stages = r["m"] if isinstance(r["m"], list) else [r["m"]]
+        assert len(r.get("turns", stages)) == len(stages), name
+    seen.clear()
+    name, entry = am._build_one(("neo-viridis", am.start_of("mpl:viridis"), 1))
+    assert seen == [([40], 90.0), ([60], 30.0)]
+    assert entry["recipe"]["settings"]["turn"] == 30.0

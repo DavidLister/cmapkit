@@ -288,7 +288,8 @@ FAMILY = ["heatA-n", "heatA-n2", "heatA-mid", "heatA-pd", "heatA-s", "heatA-mids
           "heatP-n", "heatA", "cividis", "plasma"]
 OTHER = ["mono", "mono-u", "heatA-u", "loc20", "loc20-u", "wave-u", "path10"]
 TABLE = (["grey", "cividis", "plasma", "coolwarm", "bwr", "mono", "loc20", "loc10", "heatA",
-          "heatA-n"] + [n for n in am.RECIPES if n not in am.READABLE + am.ORDERED] + ["path10"])
+          "heatA-n"] + [n for n in am.RECIPES if n not in am.READABLE + am.ORDERED + am.NEO]
+         + ["path10"])
 
 
 def _have(name):
