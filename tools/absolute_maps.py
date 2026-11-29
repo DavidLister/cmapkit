@@ -145,13 +145,14 @@ RECIPES = {
     # (distance-monotone and rising in lightness for every observer). "turns"
     # gives the greatest turn at each stage of "m": the curve is first
     # lengthened with free turns at 40 points and then smoothed and
-    # lengthened with turns of at most 30 degrees at 60. turbo, whose
-    # lightness rises and falls, keeps its form with the lightness free and
+    # lengthened with turns of at most 30 degrees at 60. turbo and jet, whose
+    # lightness rises and falls, keep their form with the lightness free and
     # a locating tolerance of 20.
     **{f"neo-{n}": dict(tolerance=None, m=[40, 60], turns=[90.0, 30.0], start=f"mpl:{n}")
        for n in ("viridis", "cividis", "plasma", "magma", "inferno")},
     "neo-turbo": dict(tolerance=20.0, m=60, start="mpl:turbo",
                       settings=dict(rise=None, turn=30.0)),
+    "neo-jet": dict(tolerance=20.0, m=60, start="mpl:jet", settings=dict(rise=None, turn=30.0)),
 }
 NEO = [n for n in RECIPES if n.startswith("neo-")]
 

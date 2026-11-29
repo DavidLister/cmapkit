@@ -13,8 +13,8 @@ supports them.
 The earlier notes built long maps from helices and found that one of them,
 `heatA-n`, which started from cividis, was preferred to cividis by one
 observer in informal blind trials. This note applies the same construction
-to six maps in common use (viridis, cividis, plasma, magma and inferno of
-matplotlib, and turbo) to obtain for each a map of the same appearance and
+to seven maps in common use (viridis, cividis, plasma, magma, inferno
+and jet of matplotlib, and turbo) to obtain for each a map of the same appearance and
 greater length. The new maps are named by the prefix `neo-`.
 
 Length is measured as in the earlier notes: the length of the path of the
@@ -47,11 +47,12 @@ rise for normal vision, as in `heatA-n`, the maps were shorter in every case
 (by 1 to 24 per cent) and magma and inferno lost the fall of the heat index
 from red to pale yellow that gives them their appearance.
 
-turbo rises and then falls in lightness and is not distance-monotone. Its
-neo version keeps that form: the lightness is left free and the map is made
-locatable to a tolerance of 20 (absolute-maps.md, Section 3), as turbo is
-in normal vision (32) but not for the colour-deficient observers (4.9).
-The distance-monotone version did not meet the conditions.
+turbo and jet rise and then fall in lightness and are not
+distance-monotone. Their neo versions keep that form: the lightness is left
+free and the map is made locatable to a tolerance of 20 (absolute-maps.md,
+Section 3), as turbo and jet are in normal vision (32 and 51) but not for
+the colour-deficient observers (4.9 and 0.5). The distance-monotone version
+of turbo did not meet the conditions.
 
 ## 3. Results
 
@@ -63,7 +64,7 @@ unit of data, the worst over the observers), the range of J' in normal
 vision, and the least locating tolerance δ0 ("none" for a distance-monotone
 map).
 
-Table 1. The six maps and their neo versions.
+Table 1. The seven maps and their neo versions.
 
 | Map | L normal | L least | Le normal | Le least | Gain in Le least | p95/p5 | J' range | δ0 least |
 |---|---|---|---|---|---|---|---|---|
@@ -79,14 +80,16 @@ Table 1. The six maps and their neo versions.
 | neo-inferno | 175 | 150 | 173 | 136 | +5% | 1.86 | 18 to 99 | none |
 | turbo | 252 | 202 | 212 | 101 |  | 11.83 | 27 to 92 | 4.9 |
 | neo-turbo | 279 | 233 | 275 | 210 | +109% | 1.84 | 19 to 95 | 19.9 |
+| jet | 262 | 223 | 197 | 132 |  | 6.47 | 28 to 96 | 0.5 |
+| neo-jet | 304 | 260 | 300 | 238 | +80% | 1.86 | 21 to 97 | 20.0 |
 
 Every neo map is longer than its original in normal vision and for every
-observer, by 8 to 41 per cent in L_e for normal vision and by 5 to 109 per
+observer, by 8 to 52 per cent in L_e for normal vision and by 5 to 109 per
 cent for the observer who sees it least. neo-cividis (145; 116) is close to
 `heatA-s` (140; 105), its counterpart with the warmth condition, and longer
 for every observer. The steps of the neo maps are also more even for the
 colour-deficient observers: the spread is near the bound of 1.86 that the
-band of ±30 per cent allows, where plasma reaches 4.06 and turbo 11.83.
+band of ±30 per cent allows, where plasma reaches 4.06, jet 6.47 and turbo 11.83.
 cividis is the exception: it was designed to appear nearly the same to
 normal and deutan observers (Nuñez et al. 2018), and its spread rises from
 1.38 to 1.81.
@@ -115,6 +118,19 @@ colour-deficient observers see much the same sequence in the two maps, but
 in turbo two distant parts of the map come within 4.9 of each other for
 them, and in neo-turbo no closer than 19.9.
 
+turbo was designed as a smoother jet with the same sequence of hues
+(Mikhailov 2019), but the two neo versions do not coincide, because the
+construction moves each map only to the nearest longer curve that meets the
+conditions. The mean colour difference between corresponding places of
+neo-jet and neo-turbo is 12.9 (the greatest 16.5), against 14.5 between jet
+and turbo. neo-jet is the longer, 300 (238) in effective length against
+275 (210). It differs from neo-turbo in a violet at the blue end, a
+greyer teal and a paler middle in place of the saturated green, and an end
+of dark crimson near black where neo-turbo ends in a lighter red. jet
+itself, with steps that vary sixfold for the colour-deficient observers
+and two places that they see as the same colour (δ0 of 0.5), gains the
+most of the seven.
+
 ## 5. Limitations
 
 The construction finds local optima, and other starts or settings may give
@@ -132,7 +148,7 @@ The maps are built and stored in docs/data/absolute_maps.json, and appear
 in the viewer `tools/compare_images.py` and in `tools/blind_compare.py`
 under their names:
 
-    python tools/absolute_maps.py build neo-viridis neo-cividis neo-plasma neo-magma neo-inferno neo-turbo
+    python tools/absolute_maps.py build neo-viridis neo-cividis neo-plasma neo-magma neo-inferno neo-turbo neo-jet
     python tools/neo_maps.py table
     python tools/neo_maps.py figures
     python tools/blind_compare.py IMAGE_OR_DIR --candidates cividis,neo-cividis --crop 700 --log neo.csv
