@@ -29,7 +29,7 @@ CAM16-UCS of that note, and are written below as the length in normal
 vision followed, in parentheses, by the least length over the four
 observers.
 
-Since then one observer of normal colour vision, the owner of this project,
+Since then one observer, the owner of this project,
 has compared the maps on images from the owner's own work, and reports that
 `mono` works well, and that in several blind trials, in which the maps were
 assigned at random and the observer chose the preferred image, `heatA-n` was

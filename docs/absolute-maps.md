@@ -10,9 +10,7 @@ are shipped as hdr-10 and hdr-20. The measures of cmapkit.hdrmaps.readable may s
 change. The author has compared the maps
 with common maps on images from the author's own work and judged them
 improvements; no study of readers supports them, and Section 9 lists what
-is unresolved. The companion file
-[absolute-maps-review.md](absolute-maps-review.md) says what to examine
-first.
+is unresolved.
 
 ![The candidate maps, five references and the shipped maps, in normal vision and in simulated protan, deutan and tritan vision](img/absolute_maps.png)
 
