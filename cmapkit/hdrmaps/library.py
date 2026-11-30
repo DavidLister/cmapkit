@@ -9,14 +9,16 @@ points, sampled at equal steps of colour difference in normal vision
   sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
   the diverging maps coolwarm, bwr, RdBu, RdYlBu and PuOr, and the
   light-to-dark maps YlOrRd, OrRd, PuRd and RdPu (docs/neo-maps.md);
-- absolute: long maps from which a value can be read, abs, abs-20 and
-  abs-10 (mono, loc20 and loc10 of docs/absolute-maps.md);
-- hdr: hdr-10 and hdr-20, paths through a large MCCP palette
-  (docs/hdrmaps.md), named path10 and path20 in version 0.1.0; the old
-  names are still accepted.
+- hdr: long maps for images of high dynamic range, in order of length:
+  hdr-u, whose colours are unique, so that a value can be read from its
+  colour; hdr-u20 and hdr-u10, whose colours are unique down to a colour
+  difference of 20 or 10 (mono, loc20 and loc10 of docs/absolute-maps.md);
+  and hdr-10 and hdr-20, paths through a large MCCP palette whose colours
+  recur (docs/hdrmaps.md), named path10 and path20 in version 0.1.0, names
+  that are still accepted.
 
-The first two are in data/readable.json (made by tools/absolute_maps.py
-ship), the last in data/maps.json (made by tools/make_hdrmaps.py).
+The neo maps and hdr-u, hdr-u20 and hdr-u10 are in data/readable.json (made by tools/absolute_maps.py
+ship), hdr-10 and hdr-20 in data/maps.json (made by tools/make_hdrmaps.py).
 """
 
 import copy
@@ -30,7 +32,7 @@ from .noise import blur_for_length, noise_sd, scale
 from .paths import PathMap
 
 
-FAMILIES = ("neo", "absolute", "hdr")
+FAMILIES = ("neo", "hdr")
 ALIASES = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of version 0.1.0
 
 

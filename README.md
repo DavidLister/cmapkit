@@ -19,16 +19,17 @@ long map holds a large colour difference from one end to the other, so
 that small differences in the data show at every level. Every map is built
 by an optimiser that lengthens a curve in CAM16-UCS while keeping it
 uniform, and readable in a stated sense, for normal vision and for
-simulated protan, deutan and tritan vision. The maps fall in three families:
+simulated protan, deutan and tritan vision. The maps fall in two families:
 
 - neo: common maps lengthened while keeping their appearance: the
   sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
   the diverging maps coolwarm, bwr, RdBu, RdYlBu and PuOr, and the
   light-to-dark maps YlOrRd, OrRd, PuRd and RdPu;
-- absolute: maps from which a value can be read from the colour alone;
-- hdr: two very long maps, hdr-10 and hdr-20, for the finest contrast.
+- hdr: longer maps, from hdr-u, whose colours are unique so that a value
+  can be read from the colour alone, to hdr-20, whose colours recur but
+  which is the longest, for the finest contrast.
 
-![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=29feab74)
+![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=17f0da07)
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
@@ -42,8 +43,8 @@ pip install cmapkit
 
 cmapkit requires numpy and scipy. The matplotlib helpers also require
 matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. The
-version under development, which alone holds the maps of the neo and
-absolute families, is installed with
+version under development, which alone holds the neo maps and hdr-u,
+hdr-u20 and hdr-u10, is installed with
 `pip install git+https://github.com/DavidLister/cmapkit`.
 
 ## 2. Use
@@ -98,9 +99,9 @@ hdr.names("neo")                          # ['neo-viridis', 'neo-cividis', ...]
 cmap = hdr.colormap("neo-cividis")        # a matplotlib colormap
 plt.imshow(hdr.scale(image, "sqrt"), cmap=cmap)
 
-rgb, details = hdr.render(image, "abs")   # sRGB in [0, 1], without blur
+rgb, details = hdr.render(image, "hdr-u") # sRGB in [0, 1], without blur
 plt.imshow(rgb)
-hdr.info("abs")                           # family, measures and construction
+hdr.info("hdr-u")                         # family, measures and construction
 ```
 
 A colour map from `colormap` is applied to the image after `scale`, which
@@ -132,7 +133,7 @@ from any colour of the map in both directions along it. A colour of such a
 map occurs in one place only, and its value can be read from the colour. A
 map locatable to a tolerance δ0 meets this up to a colour difference of
 δ0: no two places of the map further apart than δ0 have colours closer
-than δ0. Every map of the neo and absolute families is
+than δ0. Every neo map, and hdr-u, hdr-u20 and hdr-u10, is
 distance-monotone or locatable to a stated tolerance for each of the four
 observers, and has steps equal in normal vision and within 30 per cent of
 one another for the colour-deficient observers.
@@ -155,25 +156,31 @@ the colour-deficient observer who sees each least
 ([docs/neo-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/neo-maps.md)).
 They are the first choice where a common map is already in use.
 
-The absolute maps rise in lightness and are made as long as the
-readability allows: abs is distance-monotone, and abs-20 and abs-10 are
-locatable to tolerances of about 20 and 10, which buys length at the cost
-of colours that may recur beyond that distance
-([docs/absolute-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/absolute-maps.md)).
-abs is the longest map found that is distance-monotone for every observer.
-In the note the three are named mono, loc20 and loc10.
+The hdr maps are made as long as possible for a stated uniqueness of their
+colours, and are ordered by it:
+
+| Map | Length | Colours | Built from |
+|---|---|---|---|
+| hdr-u | 201 | unique: a value can be read from its colour | a helix rising in lightness |
+| hdr-u20 | 254 | unique down to a colour difference of 20 | a helix rising in lightness |
+| hdr-u10 | 331 | unique down to a colour difference of 10 | a helix rising in lightness |
+| hdr-10 | 303 | recur at a colour difference of about 2 | a path through a 10-colour MCCP palette |
+| hdr-20 | 594 | recur at a colour difference of about 0.6 | a path through a 20-colour MCCP palette |
+
+hdr-u, hdr-u20 and hdr-u10 rise in lightness. hdr-u is the longest map
+found whose colours are unique for every observer
+([docs/absolute-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/absolute-maps.md),
+in which the three are named mono, loc20 and loc10). hdr-10 and hdr-20 are
+the longest, and serve where fine contrast matters more than reading a
+value; their distant parts are kept at least 3 apart for every observer,
+so that the map does not cross itself
+([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
 
 Maps that used warmth, by the heat index of Ou et al. (2004), as a second
 cue to which value is the higher were also built
 ([docs/order-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/order-maps.md)).
 They are not shipped: each is matched or exceeded in effective length by a
 neo map of similar appearance (Section 5.4 of docs/neo-maps.md).
-
-The hdr maps, hdr-10 and hdr-20, are paths through the colours of large
-MCCP palettes. They are the longest maps but are not locatable: their
-colours recur, and they serve where fine contrast matters more than
-reading a value
-([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
 
 Table 1 gives the measures of the shipped maps, with eight references (Tables 1 and 2 of docs/neo-maps.md give every original). L
 is the length and L_e the effective length, each in normal vision and for
@@ -191,9 +198,9 @@ Table 1. Length, effective length and locating tolerance.
 | neo-inferno | neo | 175 | 150 | 173 | 136 | none |
 | neo-turbo | neo | 279 | 233 | 275 | 210 | 19.9 |
 | neo-jet | neo | 304 | 260 | 300 | 238 | 20.0 |
-| abs | absolute | 201 | 166 | 185 | 138 | none |
-| abs-20 | absolute | 253 | 201 | 240 | 159 | 18.9 |
-| abs-10 | absolute | 330 | 270 | 310 | 214 | 7.2 |
+| hdr-u | hdr | 201 | 166 | 185 | 138 | none |
+| hdr-u20 | hdr | 253 | 201 | 240 | 159 | 18.9 |
+| hdr-u10 | hdr | 330 | 270 | 310 | 214 | 7.2 |
 | neo-coolwarm | neo | 221 | 168 | 218 | 147 | 19.0 |
 | neo-bwr | neo | 225 | 189 | 221 | 168 | 19.9 |
 | neo-RdBu | neo | 274 | 231 | 270 | 208 | 20.0 |
@@ -391,11 +398,6 @@ The figure should be viewed at full size.
 
 ![Small differences shown by each common map and its neo version: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_ripple.png?v=c2e828d1)
 
-The absolute maps beside grey, cividis and viridis, in normal vision and in
-simulated protan, deutan and tritan vision:
-
-![The absolute maps beside grey, cividis and viridis, in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_abs.png?v=31d6bc16)
-
 The diverging and the light-to-dark maps, each above its neo version, as
 four colour bars beside its path in the plane of L* and the heat index:
 
@@ -403,16 +405,17 @@ four colour bars beside its path in the plane of L* and the heat index:
 
 ![Each light-to-dark map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_light.png?v=9dea1a88)
 
-The hdr maps beside three established maps, and the ripple through them.
+The five hdr maps beside three established maps, and the ripple through
+them.
 Turbo shows the sine most plainly at its blue end, where its speed is about
 400, and least in its green middle, where it is about 150 (in normal
 vision); grey and cividis are nearly uniform, but at about 110 they show it
 faintly throughout. `tools/hdrmaps_figures.py` and `tools/neo_maps.py` draw
 the figures of this section.
 
-![The hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=603eb61d)
+![The five hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=a7fe1bf8)
 
-![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=3206f208)
+![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=769432e1)
 
 ## 8. Limitations
 

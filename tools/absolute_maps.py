@@ -50,7 +50,7 @@ minutes, in parallel) and stores them in docs/data/order_sweep.json, from
 which figures draws absolute_maps_order_sweep.png.
 
 ship copies the built maps into the package, as the families "neo",
-"absolute" and "order" of cmapkit.hdrmaps (FAMILIES), with each map that is
+"neo" and "hdr" of cmapkit.hdrmaps (FAMILIES), with each map that is
 stored reversed turned end for end.
 
 The maps of cmapkit are labelled in bold.
@@ -177,7 +177,7 @@ RECIPES = {
 }
 NEO = [n for n in RECIPES if n.startswith("neo-")]
 
-OWN = tuple(RECIPES) + ("path10", "path20", "hdr-10", "hdr-20", "abs", "abs-20", "abs-10")
+OWN = tuple(RECIPES) + ("path10", "path20", "hdr-10", "hdr-20", "hdr-u", "hdr-u20", "hdr-u10")
 MATPLOTLIB = {"grey": "gray", "cividis": "cividis", "viridis": "viridis",
               "cubehelix": "cubehelix", "turbo": "turbo", "plasma": "plasma", "OrRd": "OrRd"}
 PUBLISHED = {"batlow": "crameri_batlow", "CET-L20": "cet_L20_gouldian"}
@@ -404,7 +404,10 @@ NEO_GROUPS = {
 }
 FAMILIES = {
     "neo": ({n: n for g in NEO_GROUPS.values() for n in g}, "docs/neo-maps.md"),
-    "absolute": ({"abs": "mono", "abs-20": "loc20", "abs-10": "loc10"}, "docs/absolute-maps.md"),
+    # The hdr maps with unique colours: hdr-u, in which no colour recurs, and
+    # hdr-u20 and hdr-u10, in which none recurs within a colour difference of
+    # 20 or 10. They join hdr-10 and hdr-20 (data/maps.json) in the family.
+    "hdr": ({"hdr-u": "mono", "hdr-u20": "loc20", "hdr-u10": "loc10"}, "docs/absolute-maps.md"),
 }
 SHIPPED = ROOT / "cmapkit/hdrmaps/data/readable.json"
 PATHS = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of the shipped hdr maps
@@ -444,7 +447,7 @@ def table_of(name, n=1024, tables=None):
     entries of the maps of cmapkit."""
     if name in RECIPES:
         return candidate(name, n)
-    if name in ("path10", "path20", "hdr-10", "hdr-20", "abs", "abs-20", "abs-10"):
+    if name in ("path10", "path20", "hdr-10", "hdr-20", "hdr-u", "hdr-u20", "hdr-u10"):
         return path_map(name).lut if n is None else path_map(name)(np.linspace(0, 1, n))
     n = n or 1024
     if name in PUBLISHED:

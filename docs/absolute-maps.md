@@ -2,8 +2,8 @@
 
 Status: exploratory. This note records one night's study of a question left
 open by [hdrmaps.md](hdrmaps.md). Three of the maps described here are shipped in
-cmapkit.hdrmaps as the family "absolute": mono, loc20 and loc10, under the
-names abs, abs-20 and abs-10. loc5, which differs little from loc10, from
+cmapkit.hdrmaps, in the family "hdr": mono, loc20 and loc10, under the
+names hdr-u, hdr-u20 and hdr-u10 (hdr maps with unique colours). loc5, which differs little from loc10, from
 which it was refined, is not shipped, and neither are the maps of
 Section 8 (Section 5.4 of [neo-maps.md](neo-maps.md)). path10 and path20
 are shipped as hdr-10 and hdr-20. The measures of cmapkit.hdrmaps.readable may still

@@ -8,7 +8,7 @@ length by a neo map of similar appearance, built without the warmth
 condition: neo-cividis, neo-plasma, neo-bwr, neo-coolwarm, neo-RdYlBu,
 neo-RdPu and neo-OrRd (Section 5.4 of [neo-maps.md](neo-maps.md)); and
 `mono-u`, `loc20-u` and `wave-u` are nearly `mono` or garish. mono, loc20
-and loc10 are shipped as abs, abs-20 and abs-10, and path10 as hdr-10. The
+and loc10 are shipped as hdr-u, hdr-u20 and hdr-u10, and path10 as hdr-10. The
 measures may still change. No
 perceptual experiment supports them beyond the informal preference of one
 observer, reported in Section 1. Section 10 lists the limits of the work and Section 11 says what

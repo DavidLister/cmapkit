@@ -6,13 +6,12 @@ Usage:
 
 hdrmaps_gallery.png shows every shipped map as a colour bar in normal
 vision, grouped by family (cmapkit.hdrmaps.names), with its length L in
-normal vision. hdrmaps_abs.png shows the absolute maps beside references,
-as hdrmaps.png shows the hdr maps.
+normal vision.
 
 hdrmaps.png draws each map 1024 pixels long, one pixel per entry of the
 tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
 
-hdrmaps.png shows the shipped maps and three references as colour bars,
+hdrmaps.png shows the five hdr maps and three references as colour bars,
 each as a group of four: normal vision and simulated protan, deutan and
 tritan vision (Machado et al. 2009, at full severity). In both figures the
 maps of cmapkit are labelled in bold.
@@ -49,8 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cmapkit.hdrmaps import names, path_map  # noqa: E402
 from cmapkit.space import Observer, linear_to_srgb, srgb_to_linear  # noqa: E402
 
-MAPS = ["hdr-10", "hdr-20", "grey", "cividis", "viridis", "turbo"]
-ABS_MAPS = ["abs", "abs-20", "abs-10", "grey", "cividis", "viridis"]
+MAPS = ["hdr-u", "hdr-u20", "hdr-u10", "hdr-10", "hdr-20", "grey", "cividis", "viridis", "turbo"]
 OWN = tuple(names())             # the maps of cmapkit, labelled in bold
 OBSERVERS = ["normal", "protan", "deutan", "tritan"]
 
@@ -161,8 +159,7 @@ def _gallery():
     return [[("Neo: sequential maps lengthened", g["sequential"]),
              ("Neo: light-to-dark maps lengthened", g["light to dark"])],
             [("Neo: diverging maps lengthened", g["diverging"]),
-             ("Absolute: values readable from the colour", names("absolute")),
-             ("HDR: paths through a large MCCP palette", names("hdr"))]]
+             ("HDR: long maps, from unique to recurring colours", names("hdr"))]]
 
 
 def gallery_figure(path, width=560, height=22, gap=7, label=170, head=34, column_gap=40):
@@ -200,7 +197,6 @@ def main():
     out = Path(args.out)
     gallery_figure(out / "hdrmaps_gallery.png")
     bars_figure(out / "hdrmaps.png")
-    bars_figure(out / "hdrmaps_abs.png", ABS_MAPS)
     ripple_figure(out / "hdrmaps_ripple.png")
     print("wrote the figures of hdrmaps in", out)
 

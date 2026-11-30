@@ -236,12 +236,11 @@ def test_shipped_families_partition_the_maps():
     every = names()
     assert len(every) == len(set(every))
     assert sorted(every) == sorted(n for f in FAMILIES for n in names(f))
-    assert names("hdr") == ["hdr-10", "hdr-20"]
+    assert names("hdr") == ["hdr-u", "hdr-u20", "hdr-u10", "hdr-10", "hdr-20"]
     assert names("neo") == ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
                             "neo-inferno", "neo-turbo", "neo-jet", "neo-coolwarm", "neo-bwr",
                             "neo-RdBu", "neo-RdYlBu", "neo-PuOr", "neo-YlOrRd", "neo-OrRd",
                             "neo-PuRd", "neo-RdPu"]
-    assert names("absolute") == ["abs", "abs-20", "abs-10"]
     assert all(info(n)["family"] == f for f in FAMILIES for n in names(f))
     with pytest.raises(ValueError):
         names("rainbow")
@@ -249,8 +248,8 @@ def test_shipped_families_partition_the_maps():
         info("no-such-map")
 
 
-@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "neo-RdBu", "neo-OrRd", "abs",
-                                  "abs-20"])
+@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "neo-RdBu", "neo-OrRd", "hdr-u",
+                                  "hdr-u20"])
 def test_shipped_readable_maps_are_as_recorded(name):
     from cmapkit.hdrmaps import info, path_map
     from cmapkit.hdrmaps import readable

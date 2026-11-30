@@ -4,11 +4,11 @@ This note describes the subpackage `cmapkit.hdrmaps`: what its colour maps
 are for, and how the hdr maps hdr-10 and hdr-20 (named path10 and path20
 in version 0.1.0, names that are still accepted) are made, how they compare
 with established maps, and their limits. Section 8 shows how to use the
-maps. The other families of shipped maps are described in
-[neo-maps.md](neo-maps.md) (neo: common maps lengthened),
-[absolute-maps.md](absolute-maps.md) (absolute: maps from which a value can
-be read) and [order-maps.md](order-maps.md) (order: maps whose colours also
-show which value is higher).
+maps. The other shipped maps are described in [neo-maps.md](neo-maps.md)
+(neo: common maps lengthened) and [absolute-maps.md](absolute-maps.md)
+(hdr-u, hdr-u20 and hdr-u10: hdr maps whose colours are unique, so that a
+value can be read); [order-maps.md](order-maps.md) describes maps ordered
+by warmth, which are not shipped.
 
 ![The shipped maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](img/hdrmaps.png)
 
