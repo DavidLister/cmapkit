@@ -15,9 +15,12 @@ supports them.
 The earlier notes built long maps from helices and found that one of them,
 `heatA-n`, which started from cividis, was preferred to cividis by one
 observer in informal blind trials. This note applies the same construction
-to seven maps in common use (viridis, cividis, plasma, magma, inferno
-and jet of matplotlib, and turbo) to obtain for each a map of the same appearance and
-greater length. The new maps are named by the prefix `neo-`.
+to sixteen maps in common use to obtain for each a map of the same
+appearance and greater length: seven sequential maps (viridis, cividis,
+plasma, magma, inferno and jet of matplotlib, and turbo; Sections 2 to 4),
+five diverging maps (coolwarm, bwr, RdBu, RdYlBu and PuOr) and four
+light-to-dark maps (YlOrRd, OrRd, PuRd and RdPu; Section 5). The new maps
+are named by the prefix `neo-`.
 
 Length is measured as in the earlier notes: the length of the path of the
 map in lightness-weighted CAM16-UCS, which is the number of just-noticeable
@@ -66,7 +69,7 @@ unit of data, the worst over the observers), the range of J' in normal
 vision, and the least locating tolerance δ0 ("none" for a distance-monotone
 map).
 
-Table 1. The seven maps and their neo versions.
+Table 1. The seven sequential maps and their neo versions.
 
 | Map | L normal | L least | Le normal | Le least | Gain in Le least | p95/p5 | J' range | δ0 least |
 |---|---|---|---|---|---|---|---|---|
@@ -133,18 +136,124 @@ itself, with steps that vary sixfold for the colour-deficient observers
 and two places that they see as the same colour (δ0 of 0.5), gains the
 most of the seven.
 
-## 5. Limitations
+## 5. Diverging and light-to-dark maps
+
+### 5.1 Construction
+
+A diverging map rises in lightness from one end to a light middle and falls
+to the other end, with a cool hue on one side and a warm one on the other.
+Its two ends have similar lightness, and no such map is distance-monotone
+for every observer. Built under that condition, the neo versions were
+shorter than their originals (101 to 138 against 145 to 196 in normal
+vision). They are therefore made locatable to a tolerance of 20, as
+neo-turbo is, a tolerance that bwr (8.4) and RdBu (20.3) barely meet or miss
+for the worst observer and coolwarm (42.6), RdYlBu (33.4) and PuOr (23.8)
+exceed. The lightness is made to rise up to the place of its peak in the
+original, measured at equal steps of colour difference in normal vision,
+and to fall after it (the setting `peak` of `lengthen`), and it is held
+within the range of J' of the original (`j_range`). Without that range the
+maps were a further 9 to 44 per cent longer in effective length, but their ends became nearly
+black and their middles gained yellow and cyan, so that neo-coolwarm, for
+example, looked more like a rainbow than like coolwarm.
+
+The light-to-dark maps are the sequential maps of Brewer's ColorBrewer
+(Harrower and Brewer 2003) whose light end is pale and whose dark end is a
+deep red or purple, so that on a white background the darker and the
+warmer colour both stand for the higher value. Each is built rising in
+lightness from the reversed original, under the conditions of Section 2
+with the range of J' of the original held, and stored reversed. Without
+the range held they were a further 2 to 24 per cent longer, with dark ends
+near black.
+
+### 5.2 Results
+
+Table 2. The diverging and light-to-dark maps and their neo versions, with
+the measures of Table 1.
+
+| Map | L normal | L least | Le normal | Le least | Gain in Le least | p95/p5 | J' range | δ0 least |
+|---|---|---|---|---|---|---|---|---|
+| coolwarm | 145 | 135 | 134 | 121 |  | 2.28 | 49 to 91 | 42.6 |
+| neo-coolwarm | 221 | 168 | 218 | 147 | +21% | 1.86 | 49 to 91 | 19.0 |
+| bwr | 152 | 149 | 125 | 121 |  | 5.50 | 45 to 100 | 8.4 |
+| neo-bwr | 225 | 189 | 221 | 168 | +38% | 1.84 | 45 to 99 | 19.9 |
+| RdBu | 196 | 184 | 172 | 156 |  | 3.26 | 32 to 98 | 20.3 |
+| neo-RdBu | 274 | 231 | 270 | 208 | +33% | 1.85 | 32 to 98 | 20.0 |
+| RdYlBu | 186 | 169 | 162 | 143 |  | 2.84 | 40 to 99 | 33.4 |
+| neo-RdYlBu | 260 | 213 | 256 | 189 | +32% | 1.85 | 40 to 99 | 25.1 |
+| PuOr | 188 | 183 | 171 | 162 |  | 3.00 | 25 to 98 | 23.8 |
+| neo-PuOr | 296 | 243 | 292 | 215 | +33% | 1.85 | 25 to 98 | 20.0 |
+| YlOrRd | 104 | 85 | 89 | 73 |  | 2.85 | 39 to 99 | none |
+| neo-YlOrRd | 134 | 106 | 130 | 90 | +23% | 1.86 | 39 to 99 | none |
+| OrRd | 97 | 84 | 85 | 73 |  | 2.60 | 38 to 98 | none |
+| neo-OrRd | 128 | 108 | 123 | 93 | +28% | 1.86 | 38 to 98 | none |
+| PuRd | 109 | 97 | 97 | 82 |  | 3.26 | 34 to 98 | none |
+| neo-PuRd | 141 | 112 | 137 | 97 | +18% | 1.86 | 34 to 97 | none |
+| RdPu | 111 | 96 | 100 | 80 |  | 2.99 | 32 to 98 | none |
+| neo-RdPu | 146 | 127 | 142 | 111 | +39% | 1.85 | 32 to 98 | none |
+
+The neo diverging maps are 1.6 to 1.8 times as long as their originals in
+effective length in normal vision, and 21 to 38 per cent longer for the
+observer who sees each least. The light-to-dark maps gain 41 to 46 per cent
+in normal vision and 18 to 39 per cent for the least observer. As for the
+sequential maps, the steps become nearly even for every observer. The
+price, for coolwarm, RdYlBu and PuOr, is a smaller locating tolerance than
+the original's.
+
+### 5.3 Appearance
+
+The neo diverging maps keep the hues of the ends and the light middle of
+their originals (docs/img/neo_maps_diverging.png). The added length is
+taken mostly near the middle, where the light neutral of the original is
+replaced by pale tints: neo-coolwarm and neo-bwr pass through a pale cyan
+and a pale yellow, neo-RdBu through a pale orange and a teal, neo-PuOr
+through a pale yellow and a lavender. For the protan and deutan observers
+the two halves are olive and blue in both the originals and the neo maps.
+
+The neo light-to-dark maps keep the hues of their originals
+(docs/img/neo_maps_light.png), with a deeper red in neo-YlOrRd and
+neo-OrRd and a brighter magenta in neo-PuRd and neo-RdPu. The light end
+of neo-PuRd is tinted mint and that of neo-RdPu lime. neo-YlOrRd and
+neo-OrRd differ by a mean colour difference of 6.0 between corresponding
+places, about as much as their originals (6.7).
+
+### 5.4 The maps of order-maps.md
+
+The maps that order-maps.md built to show order by warmth are each matched
+or exceeded in effective length by a neo map of similar appearance, and are
+no longer shipped. Table 3 pairs them.
+
+Table 3. The maps of order-maps.md and the neo maps that replace them, with
+the effective length in normal vision and for the least observer.
+
+| Map of order-maps.md | Le normal | Le least | Neo map | Le normal | Le least |
+|---|---|---|---|---|---|
+| heatA-s, heatA-pds | 140, 147 | 105, 112 | neo-cividis | 145 | 116 |
+| heatP-n | 146 | 123 | neo-plasma | 153 | 122 |
+| warm | 124 | 114 | neo-bwr | 221 | 168 |
+| warm-band | 92 | 73 | neo-coolwarm | 218 | 147 |
+| warm20-n | 193 | 164 | neo-RdYlBu | 256 | 189 |
+| heatB-n | 125 | 106 | neo-RdPu | 142 | 111 |
+| heatB | 82 | 78 | neo-OrRd | 123 | 93 |
+
+Two properties are lost. warm and warm-band were distance-monotone, where
+neo-bwr and neo-coolwarm are locatable to 20; and heatB and heatA-pds held
+the heat index rising for the colour-deficient observers, which no neo map
+is required to do. Whether readers take the warmer colour as the higher
+value has not been tested (order-maps.md, Section 12).
+
+## 6. Limitations
 
 The construction finds local optima, and other starts or settings may give
 longer maps (the spread between starts in the earlier note was up to a
-quarter). The measures are those of the simulated observers of Machado et
+quarter). The peaks and ranges of lightness of Section 5 are taken from the
+originals and were not varied. The measures are those of the simulated observers of Machado et
 al. (2009), whose tritan model is the weakest. The effective length assumes
 a matching tolerance of 5, whose realism is the first unresolved question
 of order-maps.md. The neo maps have not been compared with their originals
 in the blind trials of `tools/blind_compare.py`, which is the test that
 would show whether they are preferred.
 
-## 6. Use
+## 7. Use
 
 The maps are built and stored in docs/data/absolute_maps.json, shipped in
 cmapkit.hdrmaps by `tools/absolute_maps.py ship`, and appear in the viewer
@@ -157,14 +266,17 @@ names. In a program they are used as the other shipped maps are:
 
 They are rebuilt by:
 
-    python tools/absolute_maps.py build neo-viridis neo-cividis neo-plasma neo-magma neo-inferno neo-turbo neo-jet
+    python tools/absolute_maps.py build neo-viridis neo-cividis ...   # or every neo- recipe
     python tools/neo_maps.py table
     python tools/neo_maps.py figures
     python tools/blind_compare.py IMAGE_OR_DIR --candidates cividis,neo-cividis --crop 700 --log neo.csv
 
-The build takes about five minutes on 24 cores.
+The build takes about ten minutes on 24 cores for the sixteen maps.
 
 ## References
+
+Harrower, M. and Brewer, C. A. (2003). ColorBrewer.org: an online tool for
+selecting colour schemes for maps. The Cartographic Journal 40(1), 27–37.
 
 Machado, G. M., Oliveira, M. M. and Fernandes, L. A. F. (2009). A
 physiologically-based model for simulation of color vision deficiency.

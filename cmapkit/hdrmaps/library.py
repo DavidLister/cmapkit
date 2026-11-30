@@ -5,18 +5,17 @@ measures taken when it was made. The map itself is the polyline through the
 points, sampled at equal steps of colour difference in normal vision
 (paths.PathMap). The maps fall in four families:
 
-- neo: common maps (viridis, cividis, plasma, magma, inferno, turbo, jet)
-  lengthened while keeping their appearance (docs/neo-maps.md);
+- neo: common maps lengthened while keeping their appearance: the
+  sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
+  the diverging maps coolwarm, bwr, RdBu, RdYlBu and PuOr, and the
+  light-to-dark maps YlOrRd, OrRd, PuRd and RdPu (docs/neo-maps.md);
 - absolute: long maps from which a value can be read, abs, abs-20 and
   abs-10 (mono, loc20 and loc10 of docs/absolute-maps.md);
-- order: maps whose colours also show order by warmth, light and cool to
-  dark and warm (heatB, heatB-n) or cool to warm with free lightness
-  (warm, warm-band, warm20-n) (docs/order-maps.md);
 - hdr: hdr-10 and hdr-20, paths through a large MCCP palette
   (docs/hdrmaps.md), named path10 and path20 in version 0.1.0; the old
   names are still accepted.
 
-The first three are in data/readable.json (made by tools/absolute_maps.py
+The first two are in data/readable.json (made by tools/absolute_maps.py
 ship), the last in data/maps.json (made by tools/make_hdrmaps.py).
 """
 
@@ -31,7 +30,7 @@ from .noise import blur_for_length, noise_sd, scale
 from .paths import PathMap
 
 
-FAMILIES = ("neo", "absolute", "order", "hdr")
+FAMILIES = ("neo", "absolute", "hdr")
 ALIASES = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of version 0.1.0
 
 

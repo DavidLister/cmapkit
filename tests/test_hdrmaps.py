@@ -238,7 +238,9 @@ def test_shipped_families_partition_the_maps():
     assert sorted(every) == sorted(n for f in FAMILIES for n in names(f))
     assert names("hdr") == ["hdr-10", "hdr-20"]
     assert names("neo") == ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
-                            "neo-inferno", "neo-turbo", "neo-jet"]
+                            "neo-inferno", "neo-turbo", "neo-jet", "neo-coolwarm", "neo-bwr",
+                            "neo-RdBu", "neo-RdYlBu", "neo-PuOr", "neo-YlOrRd", "neo-OrRd",
+                            "neo-PuRd", "neo-RdPu"]
     assert names("absolute") == ["abs", "abs-20", "abs-10"]
     assert all(info(n)["family"] == f for f in FAMILIES for n in names(f))
     with pytest.raises(ValueError):
@@ -247,7 +249,8 @@ def test_shipped_families_partition_the_maps():
         info("no-such-map")
 
 
-@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "abs", "abs-20", "heatB"])
+@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "neo-RdBu", "neo-OrRd", "abs",
+                                  "abs-20"])
 def test_shipped_readable_maps_are_as_recorded(name):
     from cmapkit.hdrmaps import info, path_map
     from cmapkit.hdrmaps import readable
@@ -258,9 +261,13 @@ def test_shipped_readable_maps_are_as_recorded(name):
     for obs, v in r.items():
         tol = rec["recipe"]["tolerance"]
         assert v["locating_tolerance"] >= (0.95 * tol if tol else 50.0), obs
-    # A map stored reversed runs from light to dark; the others rise in lightness.
+    # A map stored reversed runs from light to dark; a diverging map peaks
+    # in lightness inside the range; the others rise in lightness.
     j = readable.coordinates(m.lut[::256], samples=16)[0][:, 0]
-    if rec["recipe"]["settings"].get("rise") is not None:
+    settings = rec["recipe"]["settings"]
+    if settings.get("peak") is not None:
+        assert j.max() > max(j[0], j[-1]) + 20
+    elif settings.get("rise") is not None:
         assert (j[-1] < j[0]) == rec["reversed"]
 
 

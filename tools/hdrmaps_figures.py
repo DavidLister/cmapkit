@@ -7,9 +7,7 @@ Usage:
 hdrmaps_gallery.png shows every shipped map as a colour bar in normal
 vision, grouped by family (cmapkit.hdrmaps.names), with its length L in
 normal vision. hdrmaps_abs.png shows the absolute maps beside references,
-as hdrmaps.png shows the hdr maps, and hdrmaps_order.png the order maps
-beside coolwarm and bwr, each beside its path in the plane of L* and the
-heat index.
+as hdrmaps.png shows the hdr maps.
 
 hdrmaps.png draws each map 1024 pixels long, one pixel per entry of the
 tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
@@ -157,27 +155,33 @@ def bars_figure(path, maps=None, width=WIDTH, height=24, gap=18, label=150):
     fig.savefig(path, dpi=100)
 
 
-GALLERY = [[("neo", "Neo: common maps lengthened"),
-            ("absolute", "Absolute: values readable from the colour")],
-           [("order", "Order: colours that show which value is higher"),
-            ("hdr", "HDR: paths through a large MCCP palette")]]
+def _gallery():
+    import absolute_maps as am
+    g = am.NEO_GROUPS
+    return [[("Neo: sequential maps lengthened", g["sequential"]),
+             ("Neo: light-to-dark maps lengthened", g["light to dark"])],
+            [("Neo: diverging maps lengthened", g["diverging"]),
+             ("Absolute: values readable from the colour", names("absolute")),
+             ("HDR: paths through a large MCCP palette", names("hdr"))]]
 
 
 def gallery_figure(path, width=560, height=22, gap=7, label=170, head=34, column_gap=40):
     """Every shipped map as a bar in normal vision, by family, in two columns,
     with its length in normal vision."""
+    gallery = _gallery()
+
     def rows(column):
-        return sum(head + len(names(f)) * (height + gap) for f, _ in column)
+        return sum(head + len(group) * (height + gap) for _, group in column)
     W = 2 * (label + width) + column_gap
-    H = max(rows(c) for c in GALLERY) + 10
+    H = max(rows(c) for c in gallery) + 10
     fig = _pixel_figure(W, H)
-    for c, column in enumerate(GALLERY):
+    for c, column in enumerate(gallery):
         x, y = c * (label + width + column_gap), 0
-        for family, title in column:
+        for title, group in column:
             fig.text((x + 2) / W, 1 - (y + head - 9) / H, title, ha="left", va="baseline",
                      fontsize=12, color="#222222")
             y += head
-            for name in names(family):
+            for name in group:
                 ax = _axes(fig, x + label, y, width, height, W, H)
                 ax.imshow(lut(name, width)[None], interpolation="nearest", aspect="auto")
                 fig.text((x + label - 8) / W, 1 - (y + height / 2) / H,
@@ -197,9 +201,6 @@ def main():
     gallery_figure(out / "hdrmaps_gallery.png")
     bars_figure(out / "hdrmaps.png")
     bars_figure(out / "hdrmaps_abs.png", ABS_MAPS)
-    import absolute_maps as am
-    am.order_figure(out / "hdrmaps_order.png", ["heatB", "heatB-n", "warm", "warm-band",
-                                                "warm20-n", "coolwarm", "bwr"])
     ripple_figure(out / "hdrmaps_ripple.png")
     print("wrote the figures of hdrmaps in", out)
 

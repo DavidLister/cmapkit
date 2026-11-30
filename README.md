@@ -19,16 +19,16 @@ long map holds a large colour difference from one end to the other, so
 that small differences in the data show at every level. Every map is built
 by an optimiser that lengthens a curve in CAM16-UCS while keeping it
 uniform, and readable in a stated sense, for normal vision and for
-simulated protan, deutan and tritan vision. The maps fall in four families:
+simulated protan, deutan and tritan vision. The maps fall in three families:
 
-- neo: viridis, cividis, plasma, magma, inferno, turbo and jet, lengthened
-  while keeping their appearance;
+- neo: common maps lengthened while keeping their appearance: the
+  sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
+  the diverging maps coolwarm, bwr, RdBu, RdYlBu and PuOr, and the
+  light-to-dark maps YlOrRd, OrRd, PuRd and RdPu;
 - absolute: maps from which a value can be read from the colour alone;
-- order: maps whose colours also show which of two values is the higher,
-  by warmth as well as lightness;
 - hdr: two very long maps, hdr-10 and hdr-20, for the finest contrast.
 
-![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=d8dde087)
+![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=29feab74)
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
@@ -42,8 +42,8 @@ pip install cmapkit
 
 cmapkit requires numpy and scipy. The matplotlib helpers also require
 matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. The
-version under development, which alone holds the maps of the neo, absolute
-and order families, is installed with
+version under development, which alone holds the maps of the neo and
+absolute families, is installed with
 `pip install git+https://github.com/DavidLister/cmapkit`.
 
 ## 2. Use
@@ -132,7 +132,7 @@ from any colour of the map in both directions along it. A colour of such a
 map occurs in one place only, and its value can be read from the colour. A
 map locatable to a tolerance δ0 meets this up to a colour difference of
 δ0: no two places of the map further apart than δ0 have colours closer
-than δ0. Every map of the neo, absolute and order families is
+than δ0. Every map of the neo and absolute families is
 distance-monotone or locatable to a stated tolerance for each of the four
 observers, and has steps equal in normal vision and within 30 per cent of
 one another for the colour-deficient observers.
@@ -141,11 +141,17 @@ one another for the colour-deficient observers.
 
 The neo maps start from common maps and are lengthened under these
 conditions with smooth turns, so that they keep the sequence of hues of
-their originals. They are distance-monotone and rise in lightness, except
-neo-turbo and neo-jet, which keep the rise and fall of lightness of turbo
-and jet and are locatable to a tolerance of 20. They are 8 to 52 per cent
-longer in effective length than their originals in normal vision, and 5 to
-109 per cent for the colour-deficient observer who sees each least
+their originals. The sequential maps are distance-monotone and rise in
+lightness, except neo-turbo and neo-jet, which keep the rise and fall of
+lightness of turbo and jet and are locatable to a tolerance of 20. The
+diverging maps keep the light middle of their originals and their range
+of lightness, and are locatable to 20. The light-to-dark maps run, like
+their originals, from a pale colour to a deep red or purple, so that on a
+white background the darker and the warmer colour both stand for the
+higher value; they are distance-monotone and keep the range of lightness
+of their originals. In effective length the neo maps are 8 to 77 per cent
+longer than their originals in normal vision, and 5 to 109 per cent for
+the colour-deficient observer who sees each least
 ([docs/neo-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/neo-maps.md)).
 They are the first choice where a common map is already in use.
 
@@ -157,18 +163,11 @@ of colours that may recur beyond that distance
 abs is the longest map found that is distance-monotone for every observer.
 In the note the three are named mono, loc20 and loc10.
 
-The order maps add warmth to lightness as a cue to which value is the
-higher. Warmth is measured by the heat index of Ou et al. (2004). heatB
-and heatB-n run from light and cool to dark and warm, for white
-backgrounds, on which darker is commonly read as more; heatB keeps the
-warmth rising for every observer and heatB-n for normal vision. warm,
-warm-band and warm20-n run from cool to warm with the lightness free, as
-diverging maps do; they were lengthened from bwr, coolwarm and RdYlBu. The
-family is under revision: warm and warm-band are no longer than bwr and
-coolwarm, and gain only in being distance-monotone with even steps, while
-warm20-n is a third longer than RdYlBu and heatB-n half as long again as
-PuRd, which it resembles
+Maps that used warmth, by the heat index of Ou et al. (2004), as a second
+cue to which value is the higher were also built
 ([docs/order-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/order-maps.md)).
+They are not shipped: each is matched or exceeded in effective length by a
+neo map of similar appearance (Section 5.4 of docs/neo-maps.md).
 
 The hdr maps, hdr-10 and hdr-20, are paths through the colours of large
 MCCP palettes. They are the longest maps but are not locatable: their
@@ -176,7 +175,7 @@ colours recur, and they serve where fine contrast matters more than
 reading a value
 ([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
 
-Table 1 gives the measures of the shipped maps, with seven references. L
+Table 1 gives the measures of the shipped maps, with eight references (Tables 1 and 2 of docs/neo-maps.md give every original). L
 is the length and L_e the effective length, each in normal vision and for
 the observer who sees the map least, and δ0 the least locating tolerance
 over the observers ("none" for a distance-monotone map).
@@ -195,11 +194,15 @@ Table 1. Length, effective length and locating tolerance.
 | abs | absolute | 201 | 166 | 185 | 138 | none |
 | abs-20 | absolute | 253 | 201 | 240 | 159 | 18.9 |
 | abs-10 | absolute | 330 | 270 | 310 | 214 | 7.2 |
-| heatB | order | 83 | 80 | 82 | 78 | none |
-| heatB-n | order | 158 | 131 | 125 | 106 | none |
-| warm | order | 131 | 121 | 124 | 114 | none |
-| warm-band | order | 116 | 95 | 92 | 73 | none |
-| warm20-n | order | 252 | 197 | 193 | 164 | 20.3 |
+| neo-coolwarm | neo | 221 | 168 | 218 | 147 | 19.0 |
+| neo-bwr | neo | 225 | 189 | 221 | 168 | 19.9 |
+| neo-RdBu | neo | 274 | 231 | 270 | 208 | 20.0 |
+| neo-RdYlBu | neo | 260 | 213 | 256 | 189 | 25.1 |
+| neo-PuOr | neo | 296 | 243 | 292 | 215 | 20.0 |
+| neo-YlOrRd | neo | 134 | 106 | 130 | 90 | none |
+| neo-OrRd | neo | 128 | 108 | 123 | 93 | none |
+| neo-PuRd | neo | 141 | 112 | 137 | 97 | none |
+| neo-RdPu | neo | 146 | 127 | 142 | 111 | none |
 | hdr-10 | hdr | 302 | 273 | 268 | 70 | 2.3 |
 | hdr-20 | hdr | 594 | 498 | 467 | 86 | 0.6 |
 | grey | | 107 | 107 | 102 | 102 | none |
@@ -208,7 +211,8 @@ Table 1. Length, effective length and locating tolerance.
 | turbo | | 252 | 202 | 212 | 101 | 4.9 |
 | bwr | | 152 | 149 | 125 | 121 | 8.4 |
 | coolwarm | | 145 | 135 | 134 | 121 | 42.6 |
-| RdYlBu | | 186 | 169 | 162 | 144 | 33.4 |
+| RdYlBu | | 186 | 169 | 162 | 143 | 33.4 |
+| OrRd | | 97 | 84 | 85 | 73 | none |
 
 The length a map needs is set by the noise of the image: a map shows the
 noise as a colour difference proportional to its length. Sections 3 and 4
@@ -392,18 +396,19 @@ simulated protan, deutan and tritan vision:
 
 ![The absolute maps beside grey, cividis and viridis, in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_abs.png?v=31d6bc16)
 
-The order maps beside coolwarm and bwr, each beside its path in the plane
-of L* and the heat index:
+The diverging and the light-to-dark maps, each above its neo version, as
+four colour bars beside its path in the plane of L* and the heat index:
 
-![The order maps beside coolwarm and bwr, each as four colour bars beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_order.png?v=c287609b)
+![Each diverging map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_diverging.png?v=c7971ab9)
+
+![Each light-to-dark map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_light.png?v=9dea1a88)
 
 The hdr maps beside three established maps, and the ripple through them.
 Turbo shows the sine most plainly at its blue end, where its speed is about
 400, and least in its green middle, where it is about 150 (in normal
 vision); grey and cividis are nearly uniform, but at about 110 they show it
-faintly throughout. `tools/hdrmaps_figures.py`, `tools/neo_maps.py`,
-`tools/absolute_maps.py` and `tools/order_maps.py` draw the figures of this
-section.
+faintly throughout. `tools/hdrmaps_figures.py` and `tools/neo_maps.py` draw
+the figures of this section.
 
 ![The hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=603eb61d)
 
@@ -428,10 +433,13 @@ section.
   the simulated observers of Machado et al. (2009), whose tritan model is
   the weakest, and the effective length on a tolerance of 5 whose realism
   is not established.
-- The heat index orders warm above cool for normal vision; no experiment
-  has shown that readers take a warmer colour as the higher value, and the
-  index is computed for the colour-deficient observers on simulated colours
-  (Section 10 of docs/order-maps.md).
+- The light-to-dark maps assume that on a white background a darker and
+  warmer colour is read as the higher value. A bias to read darker as more
+  has been reported; no experiment has shown that warmth is read so
+  (Section 12 of docs/order-maps.md).
+- The neo diverging maps are locatable to 20, where coolwarm, RdYlBu and
+  PuOr are locatable to more; the light ends of neo-PuRd and neo-RdPu are
+  tinted mint and lime.
 - The optima found for both palettes and maps are local. Palettes from
   different starting points come within about 1 % of one another; maps
   from different starting curves differed by up to a quarter in length.

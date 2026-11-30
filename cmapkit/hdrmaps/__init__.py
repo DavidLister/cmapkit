@@ -5,13 +5,13 @@ one end to the other), so that small differences in the data show at every
 level, and uniform, so that equal differences look equal. The maps of this
 subpackage are curves in CAM16-UCS lengthened by an optimiser under
 conditions that keep them uniform and readable for observers of normal and
-deficient colour vision. They fall in four families (library.py): neo,
-common maps lengthened while keeping their appearance; absolute, maps from
-which a value can be read; order, maps whose colours also show order by
-warmth; and hdr, paths through a large MCCP palette. The length a map
+deficient colour vision. They fall in three families (library.py): neo,
+common sequential, diverging and light-to-dark maps lengthened while
+keeping their appearance; absolute, maps from which a value can be read;
+and hdr, paths through a large MCCP palette. The length a map
 needs is set by the noise of the image (noise.py). The methods and their
-limits are given in docs/neo-maps.md, docs/absolute-maps.md,
-docs/order-maps.md and docs/hdrmaps.md.
+limits are given in docs/neo-maps.md, docs/absolute-maps.md and
+docs/hdrmaps.md.
 
 The main functions:
 

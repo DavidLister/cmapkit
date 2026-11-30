@@ -8,10 +8,12 @@ Usage:
 
 The maps are the recipes of tools/absolute_maps.py whose names begin with
 "neo-". table prints, for each map and its original, the measures of the
-table of docs/order-maps.md. figures draws, in docs/img, neo_maps.png (each
-original above its neo version, as colour bars in normal and simulated
-colour-deficient vision beside its path in the plane of L* and the heat
-index) and neo_maps_ripple.png (a ramp with a ripple through each map).
+table of docs/order-maps.md. figures draws, in docs/img, one figure for
+each group of NEO_GROUPS (neo_maps.png for the sequential maps,
+neo_maps_diverging.png and neo_maps_light.png), each original above its
+neo version, as colour bars in normal and simulated colour-deficient vision
+beside its path in the plane of L* and the heat index, and
+neo_maps_ripple.png (a ramp with a ripple through each sequential map).
 """
 
 import argparse
@@ -27,8 +29,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 import absolute_maps as am  # noqa: E402
 import order_maps as om  # noqa: E402
 
-PAIRS = [(n[4:], n) for n in am.NEO]
-NAMES = [m for pair in PAIRS for m in pair]
+PAIRS = [(n[4:], n) for g in am.NEO_GROUPS.values() for n in g]
+FILES = {"sequential": "neo_maps.png", "diverging": "neo_maps_diverging.png",
+         "light to dark": "neo_maps_light.png"}
+
+
+def _names(group):
+    return [m for n in am.NEO_GROUPS[group] for m in (n[4:], n)]
 
 
 def table():
@@ -57,8 +64,9 @@ def main():
     else:
         import matplotlib
         matplotlib.use("Agg")
-        am.order_figure(args.out / "neo_maps.png", NAMES)
-        om.ripple_figure(args.out / "neo_maps_ripple.png", NAMES)
+        for group, f in FILES.items():
+            am.order_figure(args.out / f, _names(group))
+        om.ripple_figure(args.out / "neo_maps_ripple.png", _names("sequential"))
         print("wrote the figures in", args.out)
 
 

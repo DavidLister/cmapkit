@@ -4,9 +4,9 @@ Status: exploratory. This note records one night's study of a question left
 open by [hdrmaps.md](hdrmaps.md). Three of the maps described here are shipped in
 cmapkit.hdrmaps as the family "absolute": mono, loc20 and loc10, under the
 names abs, abs-20 and abs-10. loc5, which differs little from loc10, from
-which it was refined, is not shipped; of the maps of Section 8, heatB and
-heatB-n are shipped in the family "order". path10 and path20 are shipped
-as hdr-10 and hdr-20. The measures of cmapkit.hdrmaps.readable may still
+which it was refined, is not shipped, and neither are the maps of
+Section 8 (Section 5.4 of [neo-maps.md](neo-maps.md)). path10 and path20
+are shipped as hdr-10 and hdr-20. The measures of cmapkit.hdrmaps.readable may still
 change. The author has compared the maps
 with common maps on images from the author's own work and judged them
 improvements; no study of readers supports them, and Section 9 lists what

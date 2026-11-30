@@ -158,6 +158,22 @@ RECIPES = {
     "neo-turbo": dict(tolerance=20.0, m=60, start="mpl:turbo",
                       settings=dict(rise=None, turn=30.0)),
     "neo-jet": dict(tolerance=20.0, m=60, start="mpl:jet", settings=dict(rise=None, turn=30.0)),
+    # Diverging maps: the lightness rises to the place of its peak in the
+    # original and falls after it, the range of J' of the original is kept,
+    # and the map is locatable to 20. Light-to-dark sequential maps, on which
+    # darker and warmer both stand for more: built rising in lightness from
+    # the reversed original and stored reversed, with the original's range
+    # of J'. The peaks and ranges are those of the originals at equal steps
+    # of colour difference in normal vision.
+    **{f"neo-{n}": dict(tolerance=20.0, m=[40, 60], turns=[90.0, 30.0], start=f"mpl:{n}",
+                        settings=dict(peak=peak, j_range=j))
+       for n, peak, j in [("coolwarm", 0.495, (48.7, 91.2)), ("bwr", 0.555, (44.8, 99.8)),
+                          ("RdBu", 0.515, (32.2, 97.9)), ("RdYlBu", 0.455, (39.8, 98.7)),
+                          ("PuOr", 0.455, (25.4, 97.9))]},
+    **{f"neo-{n}": dict(tolerance=None, m=[40, 60], turns=[90.0, 30.0], start=f"mpl:{n}!",
+                        settings=dict(j_range=j), reverse=True)
+       for n, j in [("YlOrRd", (39.2, 99.0)), ("OrRd", (38.5, 98.3)), ("PuRd", (33.8, 97.6)),
+                    ("RdPu", (31.9, 98.5))]},
 }
 NEO = [n for n in RECIPES if n.startswith("neo-")]
 
@@ -377,14 +393,18 @@ def _plain(v):
 # The families of the shipped maps, in the order of cmapkit.hdrmaps.names:
 # for each, the shipped name and the recipe it is built by, and the note
 # that describes the family. loc5, which is nearly loc10 (it was refined
-# from it), and the maps of the order family that are nearly cividis,
-# neo-cividis or neo-plasma, or garish, are not shipped.
+# from it), is not shipped, and neither are the maps of docs/order-maps.md:
+# each is matched or exceeded in effective length by a neo map of similar
+# appearance (docs/neo-maps.md, Section 5.4).
+NEO_GROUPS = {
+    "sequential": ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma", "neo-inferno",
+                   "neo-turbo", "neo-jet"],
+    "diverging": ["neo-coolwarm", "neo-bwr", "neo-RdBu", "neo-RdYlBu", "neo-PuOr"],
+    "light to dark": ["neo-YlOrRd", "neo-OrRd", "neo-PuRd", "neo-RdPu"],
+}
 FAMILIES = {
-    "neo": ({n: n for n in ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
-                            "neo-inferno", "neo-turbo", "neo-jet"]}, "docs/neo-maps.md"),
+    "neo": ({n: n for g in NEO_GROUPS.values() for n in g}, "docs/neo-maps.md"),
     "absolute": ({"abs": "mono", "abs-20": "loc20", "abs-10": "loc10"}, "docs/absolute-maps.md"),
-    "order": ({n: n for n in ["heatB", "heatB-n", "warm", "warm-band", "warm20-n"]},
-              "docs/order-maps.md"),
 }
 SHIPPED = ROOT / "cmapkit/hdrmaps/data/readable.json"
 PATHS = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of the shipped hdr maps
