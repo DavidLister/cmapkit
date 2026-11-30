@@ -8,7 +8,7 @@ conditions that keep them uniform and readable for observers of normal and
 deficient colour vision. They fall in four families (library.py): neo,
 common maps lengthened while keeping their appearance; absolute, maps from
 which a value can be read; order, maps whose colours also show order by
-warmth; and path, paths through a large MCCP palette. The length a map
+warmth; and hdr, paths through a large MCCP palette. The length a map
 needs is set by the noise of the image (noise.py). The methods and their
 limits are given in docs/neo-maps.md, docs/absolute-maps.md,
 docs/order-maps.md and docs/hdrmaps.md.

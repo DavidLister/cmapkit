@@ -161,7 +161,7 @@ RECIPES = {
 }
 NEO = [n for n in RECIPES if n.startswith("neo-")]
 
-OWN = tuple(RECIPES) + ("path10", "path20")
+OWN = tuple(RECIPES) + ("path10", "path20", "hdr-10", "hdr-20", "abs", "abs-20", "abs-10")
 MATPLOTLIB = {"grey": "gray", "cividis": "cividis", "viridis": "viridis",
               "cubehelix": "cubehelix", "turbo": "turbo", "plasma": "plasma", "OrRd": "OrRd"}
 PUBLISHED = {"batlow": "crameri_batlow", "CET-L20": "cet_L20_gouldian"}
@@ -374,33 +374,35 @@ def _plain(v):
     return None if isinstance(v, float) and v == np.inf else v
 
 
-# The families of the shipped maps, in the order of cmapkit.hdrmaps.names,
-# with the note that describes each.
+# The families of the shipped maps, in the order of cmapkit.hdrmaps.names:
+# for each, the shipped name and the recipe it is built by, and the note
+# that describes the family. loc5, which is nearly loc10 (it was refined
+# from it), and the maps of the order family that are nearly cividis,
+# neo-cividis or neo-plasma, or garish, are not shipped.
 FAMILIES = {
-    "neo": (["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma", "neo-inferno",
-             "neo-turbo", "neo-jet"], "docs/neo-maps.md"),
-    "absolute": (["mono", "loc20", "loc10", "loc5"], "docs/absolute-maps.md"),
-    "order": (["heatA-s", "heatA-pds", "heatP-n", "heatA-n", "heatA-n2", "heatA-mid",
-               "heatA-mids", "heatA-pd", "heatA", "heatB", "heatB-n", "heatA-u", "mono-u",
-               "loc20-u", "wave-u", "warm-n", "warm", "warm-band", "warm20-n"],
+    "neo": ({n: n for n in ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
+                            "neo-inferno", "neo-turbo", "neo-jet"]}, "docs/neo-maps.md"),
+    "absolute": ({"abs": "mono", "abs-20": "loc20", "abs-10": "loc10"}, "docs/absolute-maps.md"),
+    "order": ({n: n for n in ["heatB", "heatB-n", "warm", "warm-band", "warm20-n"]},
               "docs/order-maps.md"),
 }
 SHIPPED = ROOT / "cmapkit/hdrmaps/data/readable.json"
+PATHS = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of the shipped hdr maps
 
 
 def ship(out=SHIPPED):
-    """Copy the built maps of FAMILIES into the package."""
+    """Copy the built maps of FAMILIES into the package, under their shipped
+    names."""
     data = json.loads(DATA.read_text())["maps"]
-    listed = [n for names, _ in FAMILIES.values() for n in names]
-    missing = sorted(set(RECIPES) - set(listed)) + [n for n in listed if n not in data]
+    missing = [r for names, _ in FAMILIES.values() for r in names.values() if r not in data]
     if missing:
-        raise SystemExit(f"Not in FAMILIES, or not built: {missing}")
+        raise SystemExit(f"Not built: {missing}")
     maps = {}
     for family, (names, note) in FAMILIES.items():
-        for name in names:
-            e = data[name]
+        for name, recipe in names.items():
+            e = data[recipe]
             points = e["points"][::-1] if e.get("reverse") else e["points"]
-            maps[name] = dict(family=family, note=note, points=points,
+            maps[name] = dict(family=family, note=note, recipe_name=recipe, points=points,
                               reversed=bool(e.get("reverse")), recipe=e["recipe"],
                               shortfalls=e["shortfalls"], measures=e["measures"])
     out.write_text(json.dumps({"made_by": "tools/absolute_maps.py ship", "maps": maps},
@@ -422,7 +424,7 @@ def table_of(name, n=1024, tables=None):
     entries of the maps of cmapkit."""
     if name in RECIPES:
         return candidate(name, n)
-    if name in ("path10", "path20"):
+    if name in ("path10", "path20", "hdr-10", "hdr-20", "abs", "abs-20", "abs-10"):
         return path_map(name).lut if n is None else path_map(name)(np.linspace(0, 1, n))
     n = n or 1024
     if name in PUBLISHED:

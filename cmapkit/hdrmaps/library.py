@@ -7,12 +7,14 @@ points, sampled at equal steps of colour difference in normal vision
 
 - neo: common maps (viridis, cividis, plasma, magma, inferno, turbo, jet)
   lengthened while keeping their appearance (docs/neo-maps.md);
-- absolute: long maps from which a value can be read, mono and the loc
-  maps (docs/absolute-maps.md);
-- order: maps whose colours also show order by warmth, and other cues
-  (docs/order-maps.md and Section 8 of docs/absolute-maps.md);
-- path: path10 and path20, paths through a large MCCP palette
-  (docs/hdrmaps.md).
+- absolute: long maps from which a value can be read, abs, abs-20 and
+  abs-10 (mono, loc20 and loc10 of docs/absolute-maps.md);
+- order: maps whose colours also show order by warmth, light and cool to
+  dark and warm (heatB, heatB-n) or cool to warm with free lightness
+  (warm, warm-band, warm20-n) (docs/order-maps.md);
+- hdr: hdr-10 and hdr-20, paths through a large MCCP palette
+  (docs/hdrmaps.md), named path10 and path20 in version 0.1.0; the old
+  names are still accepted.
 
 The first three are in data/readable.json (made by tools/absolute_maps.py
 ship), the last in data/maps.json (made by tools/make_hdrmaps.py).
@@ -29,7 +31,8 @@ from .noise import blur_for_length, noise_sd, scale
 from .paths import PathMap
 
 
-FAMILIES = ("neo", "absolute", "order", "path")
+FAMILIES = ("neo", "absolute", "order", "hdr")
+ALIASES = {"path10": "hdr-10", "path20": "hdr-20"}      # the names of version 0.1.0
 
 
 @lru_cache(maxsize=1)
@@ -38,11 +41,12 @@ def _data():
         return json.loads(files(__package__).joinpath(f"data/{f}").read_text())["maps"]
     maps = dict(read("readable.json"))
     for name, entry in read("maps.json").items():
-        maps[name] = dict(entry, family="path", note="docs/hdrmaps.md")
+        maps[name] = dict(entry, family="hdr", note="docs/hdrmaps.md")
     return {"maps": maps}
 
 
 def _known(name):
+    name = ALIASES.get(name, name)
     if name not in _data()["maps"]:
         raise KeyError(f"No shipped map {name!r}; the maps are {', '.join(names())}")
     return _data()["maps"][name]
@@ -60,7 +64,7 @@ def names(family=None):
 def info(name):
     """What is recorded of a shipped map: its family and the note that
     describes it, its measures for each observer, and the settings of its
-    construction. For the path maps the measures are the length, speed
+    construction. For the hdr maps the measures are the length, speed
     ratios and separation of measure.assess, with the thickness, the
     sharpest turn and the palette; for the others they are those of
     readable.readability (length, locating tolerance, reading error and
@@ -86,6 +90,7 @@ def _lut(cmap):
     """sRGB table (n, 3) of a shipped map name, a matplotlib colormap or its
     name, or an array of sRGB values."""
     if isinstance(cmap, str):
+        cmap = ALIASES.get(cmap, cmap)
         if cmap in _data()["maps"]:
             return path_map(cmap).lut
         import matplotlib
@@ -102,7 +107,7 @@ def _lut(cmap):
     return lut[:, :3]
 
 
-def render(image, cmap="path20", kind="sqrt", blur=0.0, threshold=3.0, low=0.1,
+def render(image, cmap="hdr-20", kind="sqrt", blur=0.0, threshold=3.0, low=0.1,
            high=99.9):
     """An image in colour, through a shipped map or a table of sRGB colours.
 
@@ -123,7 +128,7 @@ def render(image, cmap="path20", kind="sqrt", blur=0.0, threshold=3.0, low=0.1,
     the noise sigma0 of the scaled image (nan if it cannot be estimated),
     the blur applied, the map's length L in normal vision, and the colour
     difference per noise standard deviation shown, in normal vision, after
-    the blur. Observers for whom the map is longer (path20 for tritan
+    the blur. Observers for whom the map is longer (hdr-20 for tritan
     vision) see the noise in proportion to their length."""
     from scipy.ndimage import gaussian_filter
     from .noise import kernel_gain, map_length
@@ -136,6 +141,8 @@ def render(image, cmap="path20", kind="sqrt", blur=0.0, threshold=3.0, low=0.1,
         raise ValueError("The image has values that are not finite; fill or crop them first")
     if np.ptp(image) == 0:
         raise ValueError("The image is constant")
+    if isinstance(cmap, str):
+        cmap = ALIASES.get(cmap, cmap)
     if isinstance(cmap, str) and cmap in _data()["maps"]:
         m = path_map(cmap)
         lut, length = m.lut, m.length

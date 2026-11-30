@@ -26,9 +26,9 @@ simulated protan, deutan and tritan vision. The maps fall in four families:
 - absolute: maps from which a value can be read from the colour alone;
 - order: maps whose colours also show which of two values is the higher,
   by warmth as well as lightness;
-- path: two very long maps, path10 and path20, for the finest contrast.
+- hdr: two very long maps, hdr-10 and hdr-20, for the finest contrast.
 
-![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=e6a59d66)
+![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=d8dde087)
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
@@ -98,9 +98,9 @@ hdr.names("neo")                          # ['neo-viridis', 'neo-cividis', ...]
 cmap = hdr.colormap("neo-cividis")        # a matplotlib colormap
 plt.imshow(hdr.scale(image, "sqrt"), cmap=cmap)
 
-rgb, details = hdr.render(image, "mono")  # sRGB in [0, 1], without blur
+rgb, details = hdr.render(image, "abs")   # sRGB in [0, 1], without blur
 plt.imshow(rgb)
-hdr.info("mono")                          # family, measures and construction
+hdr.info("abs")                           # family, measures and construction
 ```
 
 A colour map from `colormap` is applied to the image after `scale`, which
@@ -132,11 +132,10 @@ from any colour of the map in both directions along it. A colour of such a
 map occurs in one place only, and its value can be read from the colour. A
 map locatable to a tolerance δ0 meets this up to a colour difference of
 δ0: no two places of the map further apart than δ0 have colours closer
-than δ0. Every map of the neo and absolute families, and every map of the
-order family except those whose names end in -u, is distance-monotone or
-locatable to a stated tolerance for each of the four observers. Every map
-of these three families has steps equal in normal vision and within 30 per
-cent of one another for the colour-deficient observers.
+than δ0. Every map of the neo, absolute and order families is
+distance-monotone or locatable to a stated tolerance for each of the four
+observers, and has steps equal in normal vision and within 30 per cent of
+one another for the colour-deficient observers.
 
 ### 3.2 Families
 
@@ -151,31 +150,33 @@ longer in effective length than their originals in normal vision, and 5 to
 They are the first choice where a common map is already in use.
 
 The absolute maps rise in lightness and are made as long as the
-readability allows: mono is distance-monotone, and loc20, loc10 and loc5
-are locatable to tolerances of about 20, 10 and 5, which buys length at the
-cost of colours that may recur beyond that distance
+readability allows: abs is distance-monotone, and abs-20 and abs-10 are
+locatable to tolerances of about 20 and 10, which buys length at the cost
+of colours that may recur beyond that distance
 ([docs/absolute-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/absolute-maps.md)).
-mono is the longest map found that is distance-monotone for every observer.
+abs is the longest map found that is distance-monotone for every observer.
+In the note the three are named mono, loc20 and loc10.
 
-The order maps add a second cue to order. The heat index of Ou et al.
-(2004), a measure of the warmth of a colour, is made to rise with the
-lightness, so that the lighter end is also the warmer, as in cividis. The
-recommended maps of the family are heatA-s and heatP-n, whose warmth rises
-for normal vision, and heatA-pds, whose warmth also rises for protan and
-deutan vision. heatA-n, from which they derive, zigzags: it is as long as
-heatA-s but shorter in effective length. The family also holds maps of
-design B (heatB, heatB-n: light and cool to dark and warm), maps ordered
-for normal vision alone (names ending in -u), and maps of warmth alone with
-free lightness (warm, warm-n, warm-band, warm20-n)
+The order maps add warmth to lightness as a cue to which value is the
+higher. Warmth is measured by the heat index of Ou et al. (2004). heatB
+and heatB-n run from light and cool to dark and warm, for white
+backgrounds, on which darker is commonly read as more; heatB keeps the
+warmth rising for every observer and heatB-n for normal vision. warm,
+warm-band and warm20-n run from cool to warm with the lightness free, as
+diverging maps do; they were lengthened from bwr, coolwarm and RdYlBu. The
+family is under revision: warm and warm-band are no longer than bwr and
+coolwarm, and gain only in being distance-monotone with even steps, while
+warm20-n is a third longer than RdYlBu and heatB-n half as long again as
+PuRd, which it resembles
 ([docs/order-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/order-maps.md)).
 
-The path maps, path10 and path20, are paths through the colours of large
+The hdr maps, hdr-10 and hdr-20, are paths through the colours of large
 MCCP palettes. They are the longest maps but are not locatable: their
 colours recur, and they serve where fine contrast matters more than
 reading a value
 ([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
 
-Table 1 gives the measures of the principal maps, with four references. L
+Table 1 gives the measures of the shipped maps, with seven references. L
 is the length and L_e the effective length, each in normal vision and for
 the observer who sees the map least, and δ0 the least locating tolerance
 over the observers ("none" for a distance-monotone map).
@@ -191,20 +192,23 @@ Table 1. Length, effective length and locating tolerance.
 | neo-inferno | neo | 175 | 150 | 173 | 136 | none |
 | neo-turbo | neo | 279 | 233 | 275 | 210 | 19.9 |
 | neo-jet | neo | 304 | 260 | 300 | 238 | 20.0 |
-| mono | absolute | 201 | 166 | 185 | 138 | none |
-| loc20 | absolute | 253 | 201 | 240 | 159 | 18.9 |
-| loc10 | absolute | 330 | 270 | 310 | 214 | 7.2 |
-| loc5 | absolute | 360 | 296 | 329 | 231 | 4.4 |
-| heatA-s | order | 145 | 121 | 140 | 105 | none |
-| heatA-pds | order | 149 | 125 | 147 | 112 | none |
-| heatP-n | order | 162 | 137 | 146 | 123 | none |
-| heatA-n | order | 147 | 114 | 107 | 92 | none |
-| path10 | path | 302 | 273 | 268 | 70 | 2.3 |
-| path20 | path | 594 | 498 | 467 | 86 | 0.6 |
+| abs | absolute | 201 | 166 | 185 | 138 | none |
+| abs-20 | absolute | 253 | 201 | 240 | 159 | 18.9 |
+| abs-10 | absolute | 330 | 270 | 310 | 214 | 7.2 |
+| heatB | order | 83 | 80 | 82 | 78 | none |
+| heatB-n | order | 158 | 131 | 125 | 106 | none |
+| warm | order | 131 | 121 | 124 | 114 | none |
+| warm-band | order | 116 | 95 | 92 | 73 | none |
+| warm20-n | order | 252 | 197 | 193 | 164 | 20.3 |
+| hdr-10 | hdr | 302 | 273 | 268 | 70 | 2.3 |
+| hdr-20 | hdr | 594 | 498 | 467 | 86 | 0.6 |
 | grey | | 107 | 107 | 102 | 102 | none |
 | cividis | | 106 | 98 | 103 | 95 | none |
 | viridis | | 132 | 108 | 131 | 100 | none |
 | turbo | | 252 | 202 | 212 | 101 | 4.9 |
+| bwr | | 152 | 149 | 125 | 121 | 8.4 |
+| coolwarm | | 145 | 135 | 134 | 121 | 42.6 |
+| RdYlBu | | 186 | 169 | 162 | 144 | 33.4 |
 
 The length a map needs is set by the noise of the image: a map shows the
 noise as a colour difference proportional to its length. Sections 3 and 4
@@ -383,17 +387,17 @@ The figure should be viewed at full size.
 
 ![Small differences shown by each common map and its neo version: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_ripple.png?v=c2e828d1)
 
-The absolute maps, beside five references and the path maps, in normal
-vision and in simulated protan, deutan and tritan vision:
+The absolute maps beside grey, cividis and viridis, in normal vision and in
+simulated protan, deutan and tritan vision:
 
-![The absolute maps, five references and the path maps, in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/absolute_maps.png?v=a8627318)
+![The absolute maps beside grey, cividis and viridis, in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_abs.png?v=31d6bc16)
 
-The maps of the order family that derive from heatA-n, with heatA, cividis
-and plasma, each beside its path in the plane of L* and the heat index:
+The order maps beside coolwarm and bwr, each beside its path in the plane
+of L* and the heat index:
 
-![The heatA family with heatA, cividis and plasma, each as four colour bars beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/order_maps_family.png?v=7d916bad)
+![The order maps beside coolwarm and bwr, each as four colour bars beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_order.png?v=c287609b)
 
-The path maps beside three established maps, and the ripple through them.
+The hdr maps beside three established maps, and the ripple through them.
 Turbo shows the sine most plainly at its blue end, where its speed is about
 400, and least in its green middle, where it is about 150 (in normal
 vision); grey and cividis are nearly uniform, but at about 110 they show it
@@ -401,9 +405,9 @@ faintly throughout. `tools/hdrmaps_figures.py`, `tools/neo_maps.py`,
 `tools/absolute_maps.py` and `tools/order_maps.py` draw the figures of this
 section.
 
-![The path maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=9a3f4353)
+![The hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=603eb61d)
 
-![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=71aaca82)
+![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=3206f208)
 
 ## 8. Limitations
 

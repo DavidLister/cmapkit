@@ -50,17 +50,17 @@ def observers(tritan=0.2, red_green=0.6):
 # colour-deficient observers in the curve optimiser if not those of MCCP
 # (red_green for protan and deutan, 0.6; tritan, 0.2), then the optimiser
 # stages. The first stage asks only for a least step for those observers;
-# the later ones hold their steps in a band, narrowed in steps for path10,
-# since a narrow band asked of a curve far from it folds the curve. path20
+# the later ones hold their steps in a band, narrowed in steps for hdr-10,
+# since a narrow band asked of a curve far from it folds the curve. hdr-20
 # is first held at a thickness of 9, then lengthened in step mode within
 # the band. Its higher priorities keep its separation above 3 for every
 # observer; at MCCP's, tritan would be guaranteed only 0.2 of the thickness.
 RECIPES = {
-    "path10": dict(n=10, m=40, order="normal", stages=[
+    "hdr-10": dict(n=10, m=40, order="normal", stages=[
         dict(least_step=0.55, penalty=5.0, rounds=10),
         *[dict(least_step=0.55, band=b, penalty=100.0, rounds=15) for b in (0.3, 0.2, 0.15, 0.1)],
     ]),
-    "path20": dict(n=20, m=70, order="protan-deutan", red_green=0.7, tritan=0.6, stages=[
+    "hdr-20": dict(n=20, m=70, order="protan-deutan", red_green=0.7, tritan=0.6, stages=[
         dict(least_step=0.70, penalty=5.0, rounds=10),
         dict(least_step=0.55, band=0.15, rho=9.0, penalty=100.0, rounds=15),
         dict(least_step=0.55, band=0.20, penalty=100.0, rounds=15),

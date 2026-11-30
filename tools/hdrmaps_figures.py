@@ -5,7 +5,11 @@ Usage:
     python tools/hdrmaps_figures.py [--out DIR]
 
 hdrmaps_gallery.png shows every shipped map as a colour bar in normal
-vision, grouped by family (cmapkit.hdrmaps.names).
+vision, grouped by family (cmapkit.hdrmaps.names), with its length L in
+normal vision. hdrmaps_abs.png shows the absolute maps beside references,
+as hdrmaps.png shows the hdr maps, and hdrmaps_order.png the order maps
+beside coolwarm and bwr, each beside its path in the plane of L* and the
+heat index.
 
 hdrmaps.png draws each map 1024 pixels long, one pixel per entry of the
 tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
@@ -47,8 +51,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cmapkit.hdrmaps import names, path_map  # noqa: E402
 from cmapkit.space import Observer, linear_to_srgb, srgb_to_linear  # noqa: E402
 
-MAPS = ["path10", "path20", "grey", "cividis", "viridis", "turbo"]
-OWN = ("path10", "path20")       # the maps of cmapkit, labelled in bold
+MAPS = ["hdr-10", "hdr-20", "grey", "cividis", "viridis", "turbo"]
+ABS_MAPS = ["abs", "abs-20", "abs-10", "grey", "cividis", "viridis"]
+OWN = tuple(names())             # the maps of cmapkit, labelled in bold
 OBSERVERS = ["normal", "protan", "deutan", "tritan"]
 
 WIDTH = 1024                     # pixels across a map: one per entry of hdrmaps.colormap
@@ -130,10 +135,10 @@ def ripple_figure(path, width=RIPPLE_WIDTH, band=200, gap=14, label=90):
     fig.savefig(path, dpi=100)
 
 
-def bars_figure(path, width=WIDTH, height=24, gap=18, label=150):
+def bars_figure(path, maps=None, width=WIDTH, height=24, gap=18, label=150):
     """For each map, a group of four bars: normal vision, then simulated
     protan, deutan and tritan vision."""
-    names = [m for m in MAPS if m != "grey"]
+    names = maps or [m for m in MAPS if m != "grey"]
     W = label + width + 10
     group = len(OBSERVERS) * height
     H = gap + len(names) * (group + gap)
@@ -153,13 +158,14 @@ def bars_figure(path, width=WIDTH, height=24, gap=18, label=150):
 
 
 GALLERY = [[("neo", "Neo: common maps lengthened"),
-            ("absolute", "Absolute: values readable from the colour"),
-            ("path", "Path: through a large MCCP palette")],
-           [("order", "Order: colours that show which value is higher")]]
+            ("absolute", "Absolute: values readable from the colour")],
+           [("order", "Order: colours that show which value is higher"),
+            ("hdr", "HDR: paths through a large MCCP palette")]]
 
 
-def gallery_figure(path, width=620, height=22, gap=7, label=104, head=34, column_gap=40):
-    """Every shipped map as a bar in normal vision, by family, in two columns."""
+def gallery_figure(path, width=560, height=22, gap=7, label=170, head=34, column_gap=40):
+    """Every shipped map as a bar in normal vision, by family, in two columns,
+    with its length in normal vision."""
     def rows(column):
         return sum(head + len(names(f)) * (height + gap) for f, _ in column)
     W = 2 * (label + width) + column_gap
@@ -174,7 +180,8 @@ def gallery_figure(path, width=620, height=22, gap=7, label=104, head=34, column
             for name in names(family):
                 ax = _axes(fig, x + label, y, width, height, W, H)
                 ax.imshow(lut(name, width)[None], interpolation="nearest", aspect="auto")
-                fig.text((x + label - 8) / W, 1 - (y + height / 2) / H, name, ha="right",
+                fig.text((x + label - 8) / W, 1 - (y + height / 2) / H,
+                         f"{name} (L={path_map(name).length:.0f})", ha="right",
                          va="center", fontsize=10, fontweight="bold", color="#222222")
                 y += height + gap
     fig.savefig(path, dpi=100)
@@ -189,8 +196,12 @@ def main():
     out = Path(args.out)
     gallery_figure(out / "hdrmaps_gallery.png")
     bars_figure(out / "hdrmaps.png")
+    bars_figure(out / "hdrmaps_abs.png", ABS_MAPS)
+    import absolute_maps as am
+    am.order_figure(out / "hdrmaps_order.png", ["heatB", "heatB-n", "warm", "warm-band",
+                                                "warm20-n", "coolwarm", "bwr"])
     ripple_figure(out / "hdrmaps_ripple.png")
-    print("wrote hdrmaps_gallery.png, hdrmaps.png and hdrmaps_ripple.png in", out)
+    print("wrote the figures of hdrmaps in", out)
 
 
 if __name__ == "__main__":

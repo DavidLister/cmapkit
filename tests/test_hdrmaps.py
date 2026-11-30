@@ -123,7 +123,7 @@ def test_band_on_other_observers_steps():
     assert info["step_dev"] < 0.02 * step
 
 
-@pytest.mark.parametrize("name", ["path10", "path20"])
+@pytest.mark.parametrize("name", ["hdr-10", "hdr-20"])
 def test_shipped_maps_are_uniform_and_separated_for_every_observer(name):
     from cmapkit.hdrmaps import assess, info, path_map
     got = assess(path_map(name).lut)
@@ -167,8 +167,8 @@ def test_render_matches_the_blur_to_the_noise():
     mean = np.concatenate([np.tile(np.linspace(100, 10000, 300), (400, 1)),
                            np.full((400, 300), 3000.0)], axis=1)
     img = rng.poisson(mean).astype(float)
-    assert render(img, "path20")[1]["blur"] == 0      # no blur unless asked
-    rgb, d = render(img, "path20", blur="matched", threshold=3.0)
+    assert render(img, "hdr-20")[1]["blur"] == 0      # no blur unless asked
+    rgb, d = render(img, "hdr-20", blur="matched", threshold=3.0)
     assert rgb.shape == (400, 600, 3) and rgb.min() >= 0 and rgb.max() <= 1
     t = gaussian_filter(scale(img, "sqrt"), d["blur"])
     measured = d["length"] * t[20:-20, 340:-20].std()
@@ -236,10 +236,10 @@ def test_shipped_families_partition_the_maps():
     every = names()
     assert len(every) == len(set(every))
     assert sorted(every) == sorted(n for f in FAMILIES for n in names(f))
-    assert names("path") == ["path10", "path20"]
+    assert names("hdr") == ["hdr-10", "hdr-20"]
     assert names("neo") == ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
                             "neo-inferno", "neo-turbo", "neo-jet"]
-    assert {"mono", "loc20", "loc10", "loc5"} == set(names("absolute"))
+    assert names("absolute") == ["abs", "abs-20", "abs-10"]
     assert all(info(n)["family"] == f for f in FAMILIES for n in names(f))
     with pytest.raises(ValueError):
         names("rainbow")
@@ -247,7 +247,7 @@ def test_shipped_families_partition_the_maps():
         info("no-such-map")
 
 
-@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "mono", "heatA-n", "heatB"])
+@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "abs", "abs-20", "heatB"])
 def test_shipped_readable_maps_are_as_recorded(name):
     from cmapkit.hdrmaps import info, path_map
     from cmapkit.hdrmaps import readable
@@ -262,3 +262,14 @@ def test_shipped_readable_maps_are_as_recorded(name):
     j = readable.coordinates(m.lut[::256], samples=16)[0][:, 0]
     if rec["recipe"]["settings"].get("rise") is not None:
         assert (j[-1] < j[0]) == rec["reversed"]
+
+
+def test_the_names_of_version_0_1_0_still_give_the_hdr_maps():
+    from cmapkit.hdrmaps import colormap, info, names, path_map, render
+    assert "path10" not in names()
+    assert path_map("path10") is path_map("hdr-10") or np.allclose(
+        path_map("path10").lut, path_map("hdr-10").lut)
+    assert info("path20")["family"] == "hdr"
+    assert colormap("path20").N == 1024
+    img = np.random.default_rng(0).poisson(40, (32, 32)).astype(float)
+    assert np.allclose(render(img, "path20")[0], render(img, "hdr-20")[0])

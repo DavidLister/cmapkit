@@ -1,7 +1,8 @@
 # Colour maps for images of high dynamic range
 
 This note describes the subpackage `cmapkit.hdrmaps`: what its colour maps
-are for, and how the path maps path10 and path20 are made, how they compare
+are for, and how the hdr maps hdr-10 and hdr-20 (named path10 and path20
+in version 0.1.0, names that are still accepted) are made, how they compare
 with established maps, and their limits. Section 8 shows how to use the
 maps. The other families of shipped maps are described in
 [neo-maps.md](neo-maps.md) (neo: common maps lengthened),
@@ -86,8 +87,8 @@ value and has not been measured (Section 7).
 
 Equation (2) is read in either direction. For an image and a blur it gives
 the length; for a map of given length it gives the blur. For an image with
-σ(0) = 0.025 (D(0) = 40), viridis needs a blur of 0.37 pixels, path10 0.72
-and path20 1.41. For a noisier image with σ(0) = 0.07 the blurs are 0.87,
+σ(0) = 0.025 (D(0) = 40), viridis needs a blur of 0.37 pixels, hdr-10 0.72
+and hdr-20 1.41. For a noisier image with σ(0) = 0.07 the blurs are 0.87,
 2.0 and 3.9 pixels. A long map therefore trades resolution for contrast: it
 suits an image whose detail is larger than the blur it needs.
 
@@ -150,21 +151,21 @@ so that a start that does not meet them can still move. With ℓ fixed the
 thickness ρ is maximised; with ρ fixed the step ℓ, and so the length, is
 maximised. The stages of both maps begin with q_o alone (no band), which
 leaves the deficient observers' steps uneven. A narrow band asked at once
-of such a curve folds it, so path10 is brought to b = 0.1 through bands of
-0.3, 0.2 and 0.15, with ℓ fixed. path20 is held at ρ = 9 with b = 0.15,
+of such a curve folds it, so hdr-10 is brought to b = 0.1 through bands of
+0.3, 0.2 and 0.15, with ℓ fixed. hdr-20 is held at ρ = 9 with b = 0.15,
 then lengthened with b = 0.2. The build checks that (3) and (5) hold at the
 points of each map, with the band of its last stage; the measured step
-ratios are 1.22 for path10 and 1.50 for path20, the limits of their bands.
+ratios are 1.22 for hdr-10 and 1.50 for hdr-20, the limits of their bands.
 
 For protan and deutan observers the simulated colours lie nearly on a
 surface, spanned by lightness and a blue to yellow axis, so that in their
 view the map is a curve in a plane. A curve in a plane cannot pass through
 itself without its thickness first falling to zero, so the optimiser cannot
-undo a crossing in their view that is present in the start. For path20 the
+undo a crossing in their view that is present in the start. For hdr-20 the
 palette is therefore ordered by the larger of the protan and deutan
 distances, rather than by the normal ones: a path that is short in a plane
-does not cross itself. path10 uses MCCP's priorities in (4), 0.6 for protan
-and deutan and 0.2 for tritan. path20 uses 0.7 and 0.6, since at its
+does not cross itself. hdr-10 uses MCCP's priorities in (4), 0.6 for protan
+and deutan and 0.2 for tritan. hdr-20 uses 0.7 and 0.6, since at its
 thickness MCCP's would guarantee tritan a separation of only about 1.4.
 
 ## 6. Results
@@ -183,8 +184,8 @@ apart. A perfectly uniform map has speed ratios of 1.
 | batlow | 138 | 124 | 128 | 118 | 2.51 | 3.12 | 7.1 | 26 to 91 |
 | CET-L20 | 164 | 141 | 139 | 134 | 4.53 | 8.15 | 6.3 | 32 to 96 |
 | turbo | 251 | 225 | 202 | 228 | 12.14 | 25.30 | 2.2 | 27 to 92 |
-| path10 | 302 | 286 | 273 | 283 | 1.25 | 1.41 | 3.1 | 50 to 93 |
-| path20 | 594 | 513 | 498 | 617 | 1.52 | 1.69 | 3.8 | 46 to 94 |
+| hdr-10 | 302 | 286 | 273 | 283 | 1.25 | 1.41 | 3.1 | 50 to 93 |
+| hdr-20 | 594 | 513 | 498 | 617 | 1.52 | 1.69 | 3.8 | 46 to 94 |
 
 The worst ratio and the least separation are taken over the four observers.
 J' is the lightness of CAM16-UCS under these viewing conditions, in which
@@ -192,9 +193,9 @@ white is 100 and black 18. The table is printed by `tools/hdrmaps_table.py`;
 the rows for batlow and CET-L20 need their published tables, which are not
 distributed with cmapkit. The references are cividis (Nuñez et al. 2018), viridis (Smith and van der
 Walt 2015), batlow (Crameri et al. 2020), CET-L20 (Kovesi 2015) and turbo
-(Mikhailov 2019). For every observer, path10 is 2.5 to 2.9 times as long as
-cividis and path20 4.6 to 6.3 times. path10 is more uniform than every
-reference, grey included. path20 is less uniform than cividis by p95/p5,
+(Mikhailov 2019). For every observer, hdr-10 is 2.5 to 2.9 times as long as
+cividis and hdr-20 4.6 to 6.3 times. hdr-10 is more uniform than every
+reference, grey included. hdr-20 is less uniform than cividis by p95/p5,
 though not by max/min, and more uniform than the others. Their separations are lower than those of the monotone maps,
 whose separation is about a tenth of their length by construction. A
 separation above T = 3 means that two parts of the map at least 10 % of the
@@ -243,7 +244,7 @@ protan and deutan observers, from either order of Section 5.
 - The lightness floor keeps the maps from dark colours: their J' runs from
   about 46 to 94, against 30 to 93 for viridis.
 - The optimum is local, and sensitive to the settings of the construction
-  and to the linear programming solver: in a trial of path20 with ρ = 10 in
+  and to the linear programming solver: in a trial of hdr-20 with ρ = 10 in
   place of 9 (and slightly different priorities), the protan and deutan
   separation fell to zero. The shipped maps were built
   with scipy's HiGHS solver on Linux. `tools/make_hdrmaps.py` checks its
@@ -253,15 +254,15 @@ protan and deutan observers, from either order of Section 5.
 - The conditions hold at the points of the curve. Between them the map
   follows straight segments in normal vision, which are not straight for
   the deficient observers, so the measured speed ratios (Section 6) exceed
-  the limits of the band: max/min is 1.41 against 1.22 for path10, and 1.69
-  against 1.50 for path20.
-- The sharpest turn of path20 is 133° between successive points, so its
-  colour bar shows some abrupt changes of hue; path10's is 89°.
-- The least separations, 3.1 for path10 (tritan) and 3.8 for path20
+  the limits of the band: max/min is 1.41 against 1.22 for hdr-10, and 1.69
+  against 1.50 for hdr-20.
+- The sharpest turn of hdr-20 is 133° between successive points, so its
+  colour bar shows some abrupt changes of hue; hdr-10's is 89°.
+- The least separations, 3.1 for hdr-10 (tritan) and 3.8 for hdr-20
   (protan), are close to the target of 3 and rest on the priorities given
   to the deficient observers.
 - When asked to, `render` matches the blur to the map's length in normal
-  vision. An observer for whom the map is longer sees more noise: path20 is 617 long
+  vision. An observer for whom the map is longer sees more noise: hdr-20 is 617 long
   for tritan vision against 594, so that tritan observers see the noise at
   about 3.1 rather than 3.
 - The simulation of colour vision is a model (Machado et al. 2009); the
@@ -275,15 +276,15 @@ import cmapkit.hdrmaps as hdr
 
 hdr.names()                        # every shipped map, by family
 hdr.names("neo")                   # ['neo-viridis', 'neo-cividis', ...]
-rgb, d = hdr.render(image)         # path20, no blur
+rgb, d = hdr.render(image)         # hdr-20, no blur
 d                                  # sigma0, blur (pixels), length, noise shown
-rgb, d = hdr.render(image, "path10", blur="matched")   # noise shown at T = 3
+rgb, d = hdr.render(image, "hdr-10", blur="matched")   # noise shown at T = 3
 rgb, d = hdr.render(image, "viridis", blur=1.5)        # any matplotlib map
 
-cmap = hdr.colormap("path20")      # a matplotlib colormap
+cmap = hdr.colormap("hdr-20")      # a matplotlib colormap
 plt.imshow(hdr.scale(image, "sqrt"), cmap=cmap)   # scaled as render scales it
-hdr.assess(hdr.path_map("path20").lut)         # measures of Section 6
-hdr.info("path20")                 # what was recorded when it was made
+hdr.assess(hdr.path_map("hdr-20").lut)         # measures of Section 6
+hdr.info("hdr-20")                 # what was recorded when it was made
 ```
 
 `render` scales the image by its square root, estimates its noise, blurs it
