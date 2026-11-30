@@ -62,3 +62,9 @@ def test_neo_recipes_pass_the_turn_of_each_stage(monkeypatch):
     name, entry = am._build_one(("neo-viridis", am.start_of("mpl:viridis"), 1))
     assert seen == [([40], 90.0), ([60], 30.0)]
     assert entry["recipe"]["settings"]["turn"] == 30.0
+
+
+def test_shipped_maps_match_the_built_maps(tmp_path):
+    out = tmp_path / "readable.json"
+    am.ship(out)
+    assert out.read_text() == am.SHIPPED.read_text()

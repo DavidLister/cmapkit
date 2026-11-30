@@ -1,8 +1,13 @@
 # Colour maps for images of high dynamic range
 
 This note describes the subpackage `cmapkit.hdrmaps`: what its colour maps
-are for, how they are made, how they compare with established maps, and
-their limits. Section 8 shows how to use them.
+are for, and how the path maps path10 and path20 are made, how they compare
+with established maps, and their limits. Section 8 shows how to use the
+maps. The other families of shipped maps are described in
+[neo-maps.md](neo-maps.md) (neo: common maps lengthened),
+[absolute-maps.md](absolute-maps.md) (absolute: maps from which a value can
+be read) and [order-maps.md](order-maps.md) (order: maps whose colours also
+show which value is higher).
 
 ![The shipped maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](img/hdrmaps.png)
 
@@ -268,7 +273,8 @@ protan and deutan observers, from either order of Section 5.
 import matplotlib.pyplot as plt
 import cmapkit.hdrmaps as hdr
 
-hdr.names()                        # ['path10', 'path20']
+hdr.names()                        # every shipped map, by family
+hdr.names("neo")                   # ['neo-viridis', 'neo-cividis', ...]
 rgb, d = hdr.render(image)         # path20, no blur
 d                                  # sigma0, blur (pixels), length, noise shown
 rgb, d = hdr.render(image, "path10", blur="matched")   # noise shown at T = 3

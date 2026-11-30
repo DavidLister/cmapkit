@@ -1,9 +1,11 @@
 # Lengthened versions of common colour maps
 
-Status: exploratory. The maps described here are not part of the public
-interface of cmapkit. They use the construction and the measures of
-[absolute-maps.md](absolute-maps.md) and [order-maps.md](order-maps.md),
-which are cited below as the earlier notes. No perceptual experiment
+Status: exploratory. The maps described here are shipped in
+cmapkit.hdrmaps as the family "neo". They use the construction and the
+measures of [absolute-maps.md](absolute-maps.md) and
+[order-maps.md](order-maps.md), which are cited below as the earlier notes.
+The author has compared them with their originals on images from the
+author's own work and judged them improvements; no study of readers
 supports them.
 
 ![Each common map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](img/neo_maps.png)
@@ -144,9 +146,16 @@ would show whether they are preferred.
 
 ## 6. Use
 
-The maps are built and stored in docs/data/absolute_maps.json, and appear
-in the viewer `tools/compare_images.py` and in `tools/blind_compare.py`
-under their names:
+The maps are built and stored in docs/data/absolute_maps.json, shipped in
+cmapkit.hdrmaps by `tools/absolute_maps.py ship`, and appear in the viewer
+`tools/compare_images.py` and in `tools/blind_compare.py` under their
+names. In a program they are used as the other shipped maps are:
+
+    import cmapkit.hdrmaps as hdr
+    cmap = hdr.colormap("neo-cividis")
+    rgb, details = hdr.render(image, "neo-cividis")
+
+They are rebuilt by:
 
     python tools/absolute_maps.py build neo-viridis neo-cividis neo-plasma neo-magma neo-inferno neo-turbo neo-jet
     python tools/neo_maps.py table

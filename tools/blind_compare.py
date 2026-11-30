@@ -17,8 +17,7 @@ and the choice is added to the log, a CSV file, at once. The names of the
 maps appear only in the tally.
 
 A candidate is named as in tools/compare_images.py: a map shipped with
-cmapkit (path10), an experimental map of docs/data/absolute_maps.json
-(heatA-n; the suffix " (exp.)" of the viewer may be left off), a map of
+cmapkit (neo-cividis, heatA-n, path10), a map of
 matplotlib named in that tool's BUILTIN list or any other matplotlib name
 (cividis), or a lookup table in a directory given with --maps.
 

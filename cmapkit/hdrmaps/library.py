@@ -1,10 +1,21 @@
 """The colour maps shipped with hdrmaps, and images rendered through them.
 
-Each map is stored as the points of an optimised curve in sRGB
-(data/maps.json, made by tools/make_hdrmaps.py), with the measures of
-cmapkit.hdrmaps.measure taken when it was made. The map itself is the
-polyline through the points, sampled at equal steps of colour difference
-in normal vision (paths.PathMap).
+Each map is stored as the points of an optimised curve in sRGB, with the
+measures taken when it was made. The map itself is the polyline through the
+points, sampled at equal steps of colour difference in normal vision
+(paths.PathMap). The maps fall in four families:
+
+- neo: common maps (viridis, cividis, plasma, magma, inferno, turbo, jet)
+  lengthened while keeping their appearance (docs/neo-maps.md);
+- absolute: long maps from which a value can be read, mono and the loc
+  maps (docs/absolute-maps.md);
+- order: maps whose colours also show order by warmth, and other cues
+  (docs/order-maps.md and Section 8 of docs/absolute-maps.md);
+- path: path10 and path20, paths through a large MCCP palette
+  (docs/hdrmaps.md).
+
+The first three are in data/readable.json (made by tools/absolute_maps.py
+ship), the last in data/maps.json (made by tools/make_hdrmaps.py).
 """
 
 import copy
@@ -18,29 +29,50 @@ from .noise import blur_for_length, noise_sd, scale
 from .paths import PathMap
 
 
+FAMILIES = ("neo", "absolute", "order", "path")
+
+
 @lru_cache(maxsize=1)
 def _data():
-    return json.loads(files(__package__).joinpath("data/maps.json").read_text())
+    def read(f):
+        return json.loads(files(__package__).joinpath(f"data/{f}").read_text())["maps"]
+    maps = dict(read("readable.json"))
+    for name, entry in read("maps.json").items():
+        maps[name] = dict(entry, family="path", note="docs/hdrmaps.md")
+    return {"maps": maps}
 
 
-def names():
-    """Names of the shipped maps, shortest first."""
-    return list(_data()["maps"])
+def _known(name):
+    if name not in _data()["maps"]:
+        raise KeyError(f"No shipped map {name!r}; the maps are {', '.join(names())}")
+    return _data()["maps"][name]
+
+
+def names(family=None):
+    """Names of the shipped maps, by family in the order of FAMILIES, or of
+    one family."""
+    if family is not None and family not in FAMILIES:
+        raise ValueError(f"family must be one of {FAMILIES}, not {family!r}")
+    maps = _data()["maps"]
+    return [n for f in FAMILIES if family in (None, f) for n in maps if maps[n]["family"] == f]
 
 
 def info(name):
-    """What is recorded of a shipped map: its measures for each observer
-    (length, speed ratios and separation), its thickness and sharpest turn
-    in normal vision, the palette and observers it was made with, and the
-    settings of its construction."""
-    d = {k: v for k, v in _data()["maps"][name].items() if k != "points"}
+    """What is recorded of a shipped map: its family and the note that
+    describes it, its measures for each observer, and the settings of its
+    construction. For the path maps the measures are the length, speed
+    ratios and separation of measure.assess, with the thickness, the
+    sharpest turn and the palette; for the others they are those of
+    readable.readability (length, locating tolerance, reading error and
+    lightness, at the tolerances 5, 10 and 20)."""
+    d = {k: v for k, v in _known(name).items() if k != "points"}
     return copy.deepcopy(d)
 
 
 @lru_cache(maxsize=None)
 def path_map(name):
     """The shipped map `name` as a PathMap."""
-    return PathMap(np.asarray(_data()["maps"][name]["points"], float), "linear")
+    return PathMap(np.asarray(_known(name)["points"], float), "linear")
 
 
 def colormap(name, n=1024):

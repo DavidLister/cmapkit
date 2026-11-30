@@ -4,6 +4,9 @@ Usage:
 
     python tools/hdrmaps_figures.py [--out DIR]
 
+hdrmaps_gallery.png shows every shipped map as a colour bar in normal
+vision, grouped by family (cmapkit.hdrmaps.names).
+
 hdrmaps.png draws each map 1024 pixels long, one pixel per entry of the
 tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
 
@@ -41,7 +44,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cmapkit.hdrmaps import path_map  # noqa: E402
+from cmapkit.hdrmaps import names, path_map  # noqa: E402
 from cmapkit.space import Observer, linear_to_srgb, srgb_to_linear  # noqa: E402
 
 MAPS = ["path10", "path20", "grey", "cividis", "viridis", "turbo"]
@@ -58,7 +61,7 @@ def lut(name, n=WIDTH):
     """n colours of the map at equal steps. matplotlib's tables hold 256
     entries; they are interpolated linearly, so that no map is drawn in
     steps of several pixels."""
-    if name in ("path10", "path20"):
+    if name in names():
         return path_map(name)(np.linspace(0, 1, n))
     import matplotlib
     cmap = matplotlib.colormaps["gray" if name == "grey" else name]
@@ -149,6 +152,34 @@ def bars_figure(path, width=WIDTH, height=24, gap=18, label=150):
     fig.savefig(path, dpi=100)
 
 
+GALLERY = [[("neo", "Neo: common maps lengthened"),
+            ("absolute", "Absolute: values readable from the colour"),
+            ("path", "Path: through a large MCCP palette")],
+           [("order", "Order: colours that show which value is higher")]]
+
+
+def gallery_figure(path, width=620, height=22, gap=7, label=104, head=34, column_gap=40):
+    """Every shipped map as a bar in normal vision, by family, in two columns."""
+    def rows(column):
+        return sum(head + len(names(f)) * (height + gap) for f, _ in column)
+    W = 2 * (label + width) + column_gap
+    H = max(rows(c) for c in GALLERY) + 10
+    fig = _pixel_figure(W, H)
+    for c, column in enumerate(GALLERY):
+        x, y = c * (label + width + column_gap), 0
+        for family, title in column:
+            fig.text((x + 2) / W, 1 - (y + head - 9) / H, title, ha="left", va="baseline",
+                     fontsize=12, color="#222222")
+            y += head
+            for name in names(family):
+                ax = _axes(fig, x + label, y, width, height, W, H)
+                ax.imshow(lut(name, width)[None], interpolation="nearest", aspect="auto")
+                fig.text((x + label - 8) / W, 1 - (y + height / 2) / H, name, ha="right",
+                         va="center", fontsize=10, fontweight="bold", color="#222222")
+                y += height + gap
+    fig.savefig(path, dpi=100)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "docs/img"))
@@ -156,9 +187,10 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     out = Path(args.out)
+    gallery_figure(out / "hdrmaps_gallery.png")
     bars_figure(out / "hdrmaps.png")
     ripple_figure(out / "hdrmaps_ripple.png")
-    print("wrote", out / "hdrmaps.png", "and", out / "hdrmaps_ripple.png")
+    print("wrote hdrmaps_gallery.png, hdrmaps.png and hdrmaps_ripple.png in", out)
 
 
 if __name__ == "__main__":

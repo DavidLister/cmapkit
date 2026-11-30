@@ -1,9 +1,13 @@
 # Long colour maps from which a value can be read
 
 Status: exploratory. This note records one night's study of a question left
-open by [hdrmaps.md](hdrmaps.md). The measures and maps described here are
-not part of the public interface of cmapkit, no perceptual experiment
-supports them, and Section 9 lists what is unresolved. The companion file
+open by [hdrmaps.md](hdrmaps.md). The maps described here are shipped in
+cmapkit.hdrmaps, those of Sections 5 and 6 as the family "absolute" and
+those of Section 8 in the family "order"; the measures of
+cmapkit.hdrmaps.readable may still change. The author has compared the maps
+with common maps on images from the author's own work and judged them
+improvements; no study of readers supports them, and Section 9 lists what
+is unresolved. The companion file
 [absolute-maps-review.md](absolute-maps-review.md) says what to examine
 first.
 
@@ -68,7 +72,7 @@ for the other observers, allows 460 at a locating tolerance near 20.
 
 Ware (1988) separated two uses of a colour sequence: reading the quantity
 at a point against a key (metric information) and seeing the shape of the
-surface (form information). In his first experiment ten observers matched a
+surface (form information). In the first experiment ten observers matched a
 disc at the centre of a surface to a key of sixteen steps. A sequence that
 approximated the spectrum gave readings significantly more accurate than
 grey, saturation or red to green sequences, with a mean error less than a
@@ -86,7 +90,7 @@ rainbow.
 The helix of rising lightness has been built several times. Green (2011)
 made cubehelix as a helix about the diagonal of the RGB cube with rising
 perceived intensity. Kovesi (2015) made maps of uniform contrast in CIELAB
-and argued that lightness carries fine spatial detail; his paper does not
+and argued that lightness carries fine spatial detail; the paper does not
 treat the length of a map or the accuracy of readings. Crameri, Shephard
 and Heron (2020) require a scientific map to be perceptually uniform,
 ordered, readable by colour-deficient observers and readable in grey, and
@@ -117,7 +121,7 @@ A related property is known in geometry. A curve has increasing chords if,
 of four points in order along it, the outer two are at least as far apart
 as the inner two. Rote (1994) proved that a plane curve with increasing
 chords is at most 2π/3 (about 2.09) times as long as the distance between
-its ends, and that this is attained; in three dimensions he proved a factor
+its ends, and that this is attained; in three dimensions Rote proved a factor
 below 30 and gave an example with a factor of about 3.09, which Dumitrescu
 and Lángi (2025) report as still the longest known.
 
@@ -278,7 +282,8 @@ maps reported here are `mono` (δ0 unlimited, M = 40, from a helix of three
 turns at 0.6 of the chroma), `loc20` (δ0 = 20, M = 60, two turns at 0.9),
 `loc10` (δ0 = 10, M = 60, three turns at 0.6) and `loc5` (δ0 = 5, M = 100,
 started from `loc10`). They are built by `tools/absolute_maps.py build` in
-about a minute together, and stored in `docs/data/absolute_maps.json`.
+about a minute together, stored in `docs/data/absolute_maps.json`, and
+copied into the package by `tools/absolute_maps.py ship`.
 
 ## 6. Results
 
@@ -671,11 +676,12 @@ x, info = readable.lengthen(x0, rise=0.05, warmth=0.02)   # condition (9), desig
 
 `tools/absolute_maps.py` builds the candidate maps, prints the tables of
 Sections 6.1 and 8.2, repeats the trials of Section 8.3 (`sweep`) and draws
-the figures. `tools/compare_images.py` lists the candidate maps, heatB and
-heatB-n reversed, after the shipped maps. The rows and points for batlow and
+the figures. `tools/absolute_maps.py ship` copies the built maps into
+cmapkit/hdrmaps/data/readable.json, heatB and heatB-n turned end for end,
+from which `cmapkit.hdrmaps.path_map` and `colormap` give them by name. The rows and points for batlow and
 CET-L20 need their published tables (`--tables`), which are not distributed
 with cmapkit. `build` makes the maps named, or all of them, in parallel;
-the recipes after `heatB-n` belong to [order-maps.md](order-maps.md). The module is exploratory and its
+the recipes after `heatB-n` belong to [order-maps.md](order-maps.md). The module `readable` is exploratory and its
 interface may change.
 
 ## References

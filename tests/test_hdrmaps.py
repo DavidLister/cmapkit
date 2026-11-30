@@ -228,3 +228,37 @@ def test_fixed_thickness_with_three_deficient_observers():
     for o in range(1, 4):
         s = prob.steps(u[o])
         assert s.max() / s.min() < 1.3 / 0.7 * 1.02
+
+
+def test_shipped_families_partition_the_maps():
+    from cmapkit.hdrmaps import info, names
+    from cmapkit.hdrmaps.library import FAMILIES
+    every = names()
+    assert len(every) == len(set(every))
+    assert sorted(every) == sorted(n for f in FAMILIES for n in names(f))
+    assert names("path") == ["path10", "path20"]
+    assert names("neo") == ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma",
+                            "neo-inferno", "neo-turbo", "neo-jet"]
+    assert {"mono", "loc20", "loc10", "loc5"} == set(names("absolute"))
+    assert all(info(n)["family"] == f for f in FAMILIES for n in names(f))
+    with pytest.raises(ValueError):
+        names("rainbow")
+    with pytest.raises(KeyError):
+        info("no-such-map")
+
+
+@pytest.mark.parametrize("name", ["neo-cividis", "neo-turbo", "mono", "heatA-n", "heatB"])
+def test_shipped_readable_maps_are_as_recorded(name):
+    from cmapkit.hdrmaps import info, path_map
+    from cmapkit.hdrmaps import readable
+    m = path_map(name)
+    rec = info(name)
+    assert m.length == pytest.approx(rec["measures"]["normal"]["length"], rel=0.02)
+    r = readable.readability(m.lut, (10.0,), samples=300)
+    for obs, v in r.items():
+        tol = rec["recipe"]["tolerance"]
+        assert v["locating_tolerance"] >= (0.95 * tol if tol else 50.0), obs
+    # A map stored reversed runs from light to dark; the others rise in lightness.
+    j = readable.coordinates(m.lut[::256], samples=16)[0][:, 0]
+    if rec["recipe"]["settings"].get("rise") is not None:
+        assert (j[-1] < j[0]) == rec["reversed"]

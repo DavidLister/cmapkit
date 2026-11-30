@@ -1,70 +1,38 @@
 # cmapkit
 
-cmapkit is a Python package for designing colour maps in CAM16-UCS, a colour
-space in which equal distances look equally different. Version 0.1 contains
-two methods. The first, MCCP (maximum contrast colour picking), chooses the
-colours of a categorical plot. Given the number of data series N, it chooses N
-colours so that the two least distinct colours are as distinct as its
-optimiser can make them. The colours are chosen for that N and for the
-background of the plot. They are also kept apart for readers with the common
-deficiencies of colour vision, to a stated fraction of the separation that
-normal vision receives. cmapkit works with matplotlib.
+cmapkit is a Python package for designing colours for plots and images in
+CAM16-UCS, a colour space in which equal distances look equally different.
+It gives two kinds of colour scheme.
 
-The first figure below compares MCCP, on white, with six common palettes,
-each drawn at the number of colours for which it was designed: Tol bright
-(7), Okabe–Ito (8, with black), ColorBrewer Dark2 (8) and Set1 (9), and
-matplotlib's tab10 and petroff10 (10). The MCCP palette of the same N
-stands before each group, labelled in bold. Each disc holds every colour of a palette once in
-each ring, arranged so that every pair of colours meets at least twice
-([docs/test-figures.md](https://github.com/DavidLister/cmapkit/blob/main/docs/test-figures.md)). The rows show normal vision
-and simulated deutan, protan and tritan vision. The number under each disc is
-the least colour difference between two colours of the palette for that
-observer, in the measure that MCCP maximises, so that the comparison favours
-MCCP by construction; [docs/results.md](https://github.com/DavidLister/cmapkit/blob/main/docs/results.md) compares the
-palettes under other measures. At each N, MCCP's colours are the most
-distinct for normal, deutan and protan vision. For tritan vision, to which it
-gives a lower priority (Section 3), MCCP is ahead at N of 7 to 9 and behind
-at N = 10, where its least difference of 11.0 is below the 13.2 of tab10 and
-the 20.1 of petroff10. The second figure shows the default palettes for N
-from 3 to 30. `tools/palette_rings.py` draws the first.
-
-![MCCP beside six common palettes, each at its designed number of colours, as ring discs in normal vision and in simulated deutan, protan and tritan vision, with the least colour difference under each](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/rings_compare.png?v=79592cf7)
+MCCP (maximum contrast colour picking) chooses the colours of a categorical
+plot. Given the number of data series N, it chooses N colours so that the
+two least distinct colours are as distinct as its optimiser can make them.
+The colours are chosen for that N and for the background of the plot. They
+are also kept apart for readers with the common deficiencies of colour
+vision, to a stated fraction of the separation that normal vision receives.
 
 ![Default palettes for N from 3 to 30 on white](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/srgb_palettes.png?v=90ada8e4)
 
-The second method, hdrmaps, is experimental. It gives long colour maps for
-images of high dynamic range, such as electron micrographs, that are uniform
-in contrast for normal and colour-deficient vision, with a length that can
-be matched to the noise of the image. It is described in
-[docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md). The first figure below shows the two
-shipped maps, path10 and path20 (labelled in bold in both figures), beside
-three established maps, in normal vision and in simulated protan, deutan and tritan vision.
+The subpackage hdrmaps gives long colour maps for images, such as electron
+micrographs, in which detail lies at many levels of the signal at once. A
+long map holds a large colour difference from one end to the other, so
+that small differences in the data show at every level. Every map is built
+by an optimiser that lengthens a curve in CAM16-UCS while keeping it
+uniform, and readable in a stated sense, for normal vision and for
+simulated protan, deutan and tritan vision. The maps fall in four families:
 
-![The shipped maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=9a3f4353)
+- neo: viridis, cividis, plasma, magma, inferno, turbo and jet, lengthened
+  while keeping their appearance;
+- absolute: maps from which a value can be read from the colour alone;
+- order: maps whose colours also show which of two values is the higher,
+  by warmth as well as lightness;
+- path: two very long maps, path10 and path20, for the finest contrast.
 
-The second figure, a variant of the test image of Kovesi (2015), shows how
-plainly each map shows a small difference in the data. In each band the data
-rise from left to right and carry a sine of constant amplitude, 0.01 of the
-range, whose period halves in ten strips from 1024 pixels at the top to 2 at
-the bottom. In the lower half of each strip but the last, its sine fades out
-as that of the next fades in, so that one strip passes into the next without
-an edge. The colour difference by which a map shows the sine is proportional
-to its speed there, the colour difference per unit of data, so a uniform map
-shows it equally plainly across the band, and a long map shows it more plainly
-than a short one. Turbo shows the sine most plainly at its blue end, where its
-speed is about 400, and least in its green middle, where it is about 150 (in
-normal vision); grey and cividis are nearly uniform, but at about 110 they
-show it faintly throughout. The eye sees the sine most plainly at the middle
-periods. In the strips of shortest period it averages the sine away, as it
-averages the noise of an image, and sees the mean colour; in those of longest
-period the sine is a slow change that it hardly notices. The bands are 2048
-pixels wide, and the figure should be viewed at full size
-(`tools/hdrmaps_figures.py` draws both figures).
+![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=e6a59d66)
 
-![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=71aaca82)
-
-The package is at the alpha stage (version 0.1.0), and its interface
-may change.
+cmapkit works with matplotlib. Section 7 compares the palettes and maps
+with those in common use. The package is at the alpha stage (version
+0.1.0), and its interface may change.
 
 ## 1. Installation
 
@@ -74,10 +42,13 @@ pip install cmapkit
 
 cmapkit requires numpy and scipy. The matplotlib helpers also require
 matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. The
-version under development is installed with
+version under development, which alone holds the maps of the neo, absolute
+and order families, is installed with
 `pip install git+https://github.com/DavidLister/cmapkit`.
 
 ## 2. Use
+
+### 2.1 Palettes
 
 ```python
 import cmapkit
@@ -111,34 +82,136 @@ series on twin axes or several panels are coloured together.
 With default settings, palettes with N from 1 to 50 on white, black and
 #333333 (a common dark-grey plot background) are precomputed and are
 returned at once. Other palettes are computed when asked for, which takes
-from a few seconds at small N to one or two minutes at N = 50.
+from a few seconds at small N to one or two minutes at N = 50. The
+functions above are also available as `cmapkit.mccp`, for example
+`cmapkit.mccp.palette`.
 
-The functions above belong to MCCP and are also available as `cmapkit.mccp`,
-for example `cmapkit.mccp.palette`. The colour space, observers and lightness
-limits (`cmapkit.space`, `cmapkit.bounds`) are shared with hdrmaps.
-
-For an image of high dynamic range:
+### 2.2 Maps
 
 ```python
 import matplotlib.pyplot as plt
 import cmapkit.hdrmaps as hdr
 
-rgb, details = hdr.render(image)     # 'path20', no blur
-plt.imshow(rgb)
+hdr.names()                               # every shipped map, by family
+hdr.names("neo")                          # ['neo-viridis', 'neo-cividis', ...]
 
-cmap = hdr.colormap("path10")        # a matplotlib colormap
+cmap = hdr.colormap("neo-cividis")        # a matplotlib colormap
 plt.imshow(hdr.scale(image, "sqrt"), cmap=cmap)
+
+rgb, details = hdr.render(image, "mono")  # sRGB in [0, 1], without blur
+plt.imshow(rgb)
+hdr.info("mono")                          # family, measures and construction
 ```
 
-`render` returns sRGB values in [0, 1], and in `details` the noise of the
-image, the blur applied in pixels (none unless `blur` is given) and the length
-of the map. A colour map from `colormap` is applied to the image after
-`scale`, which clips it at the 0.1 and 99.9 percentiles and takes its square
-root, as `render` does. Section 8 of [docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md) gives
-the other functions, and `tools/compare_images.py` compares two maps on an
-image.
+A colour map from `colormap` is applied to the image after `scale`, which
+clips it at the 0.1 and 99.9 percentiles and takes its square root, as
+`render` does. `render` also returns, in `details`, the noise of the image
+and the length of the map, and can blur the image to match its noise.
+Section 8 of
+[docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)
+gives the other functions. `tools/compare_images.py` shows an image through
+two maps side by side, with a browser of the file system, and
+`tools/blind_compare.py` compares maps by preference without their names.
 
-## 3. Method
+## 3. The colour maps
+
+### 3.1 Length and readability
+
+The length of a map is the total colour difference along it, in the
+measure that MCCP uses (Section 4). On this scale grey is 107 long and
+viridis 132. A longer map shows a small difference in the data as a larger
+difference of colour. Length can be gained by a path that turns back and
+forth, which raises the difference between neighbouring values without
+helping to tell apart values further apart, so the maps are also judged by
+their effective length: the length of a straight, uniform map from which a
+value is read to the same mean accuracy when colours closer than 5 cannot
+be told apart.
+
+A map is distance-monotone when its colours grow steadily more different
+from any colour of the map in both directions along it. A colour of such a
+map occurs in one place only, and its value can be read from the colour. A
+map locatable to a tolerance δ0 meets this up to a colour difference of
+δ0: no two places of the map further apart than δ0 have colours closer
+than δ0. Every map of the neo and absolute families, and every map of the
+order family except those whose names end in -u, is distance-monotone or
+locatable to a stated tolerance for each of the four observers. Every map
+of these three families has steps equal in normal vision and within 30 per
+cent of one another for the colour-deficient observers.
+
+### 3.2 Families
+
+The neo maps start from common maps and are lengthened under these
+conditions with smooth turns, so that they keep the sequence of hues of
+their originals. They are distance-monotone and rise in lightness, except
+neo-turbo and neo-jet, which keep the rise and fall of lightness of turbo
+and jet and are locatable to a tolerance of 20. They are 8 to 52 per cent
+longer in effective length than their originals in normal vision, and 5 to
+109 per cent for the colour-deficient observer who sees each least
+([docs/neo-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/neo-maps.md)).
+They are the first choice where a common map is already in use.
+
+The absolute maps rise in lightness and are made as long as the
+readability allows: mono is distance-monotone, and loc20, loc10 and loc5
+are locatable to tolerances of about 20, 10 and 5, which buys length at the
+cost of colours that may recur beyond that distance
+([docs/absolute-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/absolute-maps.md)).
+mono is the longest map found that is distance-monotone for every observer.
+
+The order maps add a second cue to order. The heat index of Ou et al.
+(2004), a measure of the warmth of a colour, is made to rise with the
+lightness, so that the lighter end is also the warmer, as in cividis. The
+recommended maps of the family are heatA-s and heatP-n, whose warmth rises
+for normal vision, and heatA-pds, whose warmth also rises for protan and
+deutan vision. heatA-n, from which they derive, zigzags: it is as long as
+heatA-s but shorter in effective length. The family also holds maps of
+design B (heatB, heatB-n: light and cool to dark and warm), maps ordered
+for normal vision alone (names ending in -u), and maps of warmth alone with
+free lightness (warm, warm-n, warm-band, warm20-n)
+([docs/order-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/order-maps.md)).
+
+The path maps, path10 and path20, are paths through the colours of large
+MCCP palettes. They are the longest maps but are not locatable: their
+colours recur, and they serve where fine contrast matters more than
+reading a value
+([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
+
+Table 1 gives the measures of the principal maps, with four references. L
+is the length and L_e the effective length, each in normal vision and for
+the observer who sees the map least, and δ0 the least locating tolerance
+over the observers ("none" for a distance-monotone map).
+
+Table 1. Length, effective length and locating tolerance.
+
+| Map | Family | L normal | L least | L_e normal | L_e least | δ0 |
+|---|---|---|---|---|---|---|
+| neo-viridis | neo | 163 | 143 | 158 | 123 | none |
+| neo-cividis | neo | 151 | 136 | 145 | 116 | none |
+| neo-plasma | neo | 156 | 137 | 153 | 122 | none |
+| neo-magma | neo | 180 | 155 | 178 | 138 | none |
+| neo-inferno | neo | 175 | 150 | 173 | 136 | none |
+| neo-turbo | neo | 279 | 233 | 275 | 210 | 19.9 |
+| neo-jet | neo | 304 | 260 | 300 | 238 | 20.0 |
+| mono | absolute | 201 | 166 | 185 | 138 | none |
+| loc20 | absolute | 253 | 201 | 240 | 159 | 18.9 |
+| loc10 | absolute | 330 | 270 | 310 | 214 | 7.2 |
+| loc5 | absolute | 360 | 296 | 329 | 231 | 4.4 |
+| heatA-s | order | 145 | 121 | 140 | 105 | none |
+| heatA-pds | order | 149 | 125 | 147 | 112 | none |
+| heatP-n | order | 162 | 137 | 146 | 123 | none |
+| heatA-n | order | 147 | 114 | 107 | 92 | none |
+| path10 | path | 302 | 273 | 268 | 70 | 2.3 |
+| path20 | path | 594 | 498 | 467 | 86 | 0.6 |
+| grey | | 107 | 107 | 102 | 102 | none |
+| cividis | | 106 | 98 | 103 | 95 | none |
+| viridis | | 132 | 108 | 131 | 100 | none |
+| turbo | | 252 | 202 | 212 | 101 | 4.9 |
+
+The length a map needs is set by the noise of the image: a map shows the
+noise as a colour difference proportional to its length. Sections 3 and 4
+of [docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)
+give the model, and `render` reports the noise shown.
+
+## 4. Method of the palettes
 
 Fixed palettes such as matplotlib's tab10 have a set number of colours K. If
 a plot has more series than K, colours repeat. If it has fewer, the first N
@@ -150,12 +223,12 @@ differences are divided by K_L = 0.77, the lightness weight that Luo et
 al. (2006) fitted to large colour differences. Without it, pairs differing
 mainly in lightness looked more distinct, and pale pairs of equal lightness
 less distinct, than the measure predicted, when test figures were inspected
-by eye.
+by eye. The maps use the same measure.
 
 A colour is admitted only if it shows well against the background. How light
 or dark a colour may be depends on its hue: yellows and greens can be light,
 blues and violets dark. This follows the shape of the range of colours a
-screen can show. These limits were judged by eye (Section 4).
+screen can show. These limits were judged by eye (Section 5).
 
 About 8 % of men and 0.4 % of women of European descent have a red–green
 deficiency of colour vision (Birch 2012). MCCP simulates the three kinds of
@@ -176,18 +249,18 @@ spreads apart the colours that do not limit it. The colours are rounded to
 8-bit values. The formulation and method are given in
 [docs/design.md](https://github.com/DavidLister/cmapkit/blob/main/docs/design.md).
 
-## 4. Calibration
+## 5. Calibration
 
 The lightness limits were judged by the author on an LG DualUp monitor in a
 moderately lit room, on white, black and #333333 backgrounds. The monitor was
 in a wide-gamut (DCI-P3) mode at the time, which showed colours somewhat more
 saturated than a standard sRGB display does. On two sRGB monitors the charts
 and palettes looked very similar; docs/calibration.md estimates the
-effect. For other
-backgrounds the limits are interpolated in the background's lightness, and
-MCCP warns when this happens for a mid-tone background, where the
-interpolation is least certain. `diagnostics["bounds"]` states which applies.
-The procedure and the measured values are given in
+effect. For other backgrounds the limits are interpolated in the
+background's lightness, and MCCP warns when this happens for a mid-tone
+background, where the interpolation is least certain.
+`diagnostics["bounds"]` states which applies. The procedure and the
+measured values are given in
 [docs/calibration.md](https://github.com/DavidLister/cmapkit/blob/main/docs/calibration.md),
 with instructions for calibrating another background or display.
 
@@ -203,7 +276,52 @@ The figure shows a ten-colour palette on black, as seen with normal vision
 
 `cmapkit.mccp.figures.report_figure` draws it for any palette.
 
-## 5. Results
+## 6. Options of the palettes
+
+| Argument | Meaning |
+|---|---|
+| `n` | Number of colours. |
+| `background` | Background colour, as `'#rrggbb'`, a matplotlib name, or an RGB triple. Default white. |
+| `text` | Colour of text and axes, kept clear of. Default black on light backgrounds, white on dark ones. |
+| `order` | None (the default): no particular order. `'similar'`: neighbouring colours alike. `'contrasting'`: neighbours as different as possible. An integer G: groups of G colours, each well separated, for example to pair with line styles. |
+| `observers` | Simulated observers, for example `[cmapkit.Observer("deutan", 1.0, 0.6)]`: type, severity from 0 to 1, and fraction of the normal-vision separation guaranteed. `[]` designs for normal vision alone. |
+| `radii` | One number per colour. A colour with a larger radius is kept further from the others and from the background. |
+| `fixed` | Colours already in use, which the new colours are kept apart from. |
+| `anchors` | Further colours to keep clear of, each `cmapkit.Anchor(colour, clearance)`, added to the background and text anchors (clearances 20 and 15). `replace_anchors=True` replaces those. |
+| `mode` | `'auto'` (the default, currently the same as `'srgb'`), `'srgb'`, or `'standard'`. The standard mode uses unweighted CAM16-UCS, one lightness limit for all hues, and normal vision only unless observers are given. |
+
+Each palette carries `min_distance`, the least distance between two of its
+colours for normal vision, and `diagnostics`, which include:
+
+- the least distance for each observer;
+- the scale achieved, which is the least distance divided by twice the
+  observer's fraction;
+- the pairs and conditions that limit it;
+- the source of its lightness limits.
+
+## 7. Comparisons
+
+### 7.1 Palettes
+
+The first figure compares MCCP, on white, with six common palettes, each
+drawn at the number of colours for which it was designed: Tol bright (7),
+Okabe–Ito (8, with black), ColorBrewer Dark2 (8) and Set1 (9), and
+matplotlib's tab10 and petroff10 (10). The MCCP palette of the same N
+stands before each group, labelled in bold. Each disc holds every colour of
+a palette once in each ring, arranged so that every pair of colours meets
+at least twice
+([docs/test-figures.md](https://github.com/DavidLister/cmapkit/blob/main/docs/test-figures.md)).
+The rows show normal vision and simulated deutan, protan and tritan
+vision. The number under each disc is the least colour difference between
+two colours of the palette for that observer, in the measure that MCCP
+maximises, so that the comparison favours MCCP by construction. At each N,
+MCCP's colours are the most distinct for normal, deutan and protan vision.
+For tritan vision, to which it gives a lower priority (Section 4), MCCP is
+ahead at N of 7 to 9 and behind at N = 10, where its least difference of
+11.0 is below the 13.2 of tab10 and the 20.1 of petroff10.
+`tools/palette_rings.py` draws the figure.
+
+![MCCP beside six common palettes, each at its designed number of colours, as ring discs in normal vision and in simulated deutan, protan and tritan vision, with the least colour difference under each](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/rings_compare.png?v=79592cf7)
 
 At N = 10 on white, compared with matplotlib's tab10:
 
@@ -233,40 +351,66 @@ simulated deuteranopes, MCCP's least separation is four to eight times
 larger (median over N), although Qualpal's default is ahead at 2 of 14
 values. Against glasbey's colour-blind-safe mode, MCCP's defaults are ahead
 in nearly every measure at every N from 3 to 12.
-
-These figures are distances in models of colour difference. They have not
-been tested in a study of readers.
 [docs/results.md](https://github.com/DavidLister/cmapkit/blob/main/docs/results.md)
 gives the comparisons in full.
 
-## 6. Options
+### 7.2 Maps
 
-| Argument | Meaning |
-|---|---|
-| `n` | Number of colours. |
-| `background` | Background colour, as `'#rrggbb'`, a matplotlib name, or an RGB triple. Default white. |
-| `text` | Colour of text and axes, kept clear of. Default black on light backgrounds, white on dark ones. |
-| `order` | None (the default): no particular order. `'similar'`: neighbouring colours alike. `'contrasting'`: neighbours as different as possible. An integer G: groups of G colours, each well separated, for example to pair with line styles. |
-| `observers` | Simulated observers, for example `[cmapkit.Observer("deutan", 1.0, 0.6)]`: type, severity from 0 to 1, and fraction of the normal-vision separation guaranteed. `[]` designs for normal vision alone. |
-| `radii` | One number per colour. A colour with a larger radius is kept further from the others and from the background. |
-| `fixed` | Colours already in use, which the new colours are kept apart from. |
-| `anchors` | Further colours to keep clear of, each `cmapkit.Anchor(colour, clearance)`, added to the background and text anchors (clearances 20 and 15). `replace_anchors=True` replaces those. |
-| `mode` | `'auto'` (the default, currently the same as `'srgb'`), `'srgb'`, or `'standard'`. The standard mode uses unweighted CAM16-UCS, one lightness limit for all hues, and normal vision only unless observers are given. |
+The next figure shows each common map above its neo version, as four
+colour bars (normal vision and simulated protan, deutan and tritan vision)
+beside its path in the plane of L* and the heat index. The neo maps keep
+the order of hues of their originals; the added length appears as changes
+of chroma and small departures of hue along the way, and as a wider range
+of lightness where the original stops short of black and white. Their
+steps are also more even for the colour-deficient observers: the ratio of
+the largest to the smallest steps (95th to 5th percentile, the worst
+observer) is 1.8 to 1.9 for every neo map, against 2.4 to 4.1 for viridis,
+plasma, magma and inferno, 6.5 for jet and 11.8 for turbo. cividis, which
+was designed to look nearly the same to normal and deutan observers
+(Nuñez et al. 2018), is the exception at 1.4.
 
-Each palette carries `min_distance`, the least distance between two of its
-colours for normal vision, and `diagnostics`, which include:
+![Each common map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps.png?v=88f198d9)
 
-- the least distance for each observer;
-- the scale achieved, which is the least distance divided by twice the
-  observer's fraction;
-- the pairs and conditions that limit it;
-- the source of its lightness limits.
+The second figure, a variant of the test image of Kovesi (2015), shows how
+plainly each map shows a small difference in the data. In each band the data
+rise from left to right and carry a sine of constant amplitude, 0.01 of the
+range, whose period halves in ten strips from 1024 pixels at the top to 2
+at the bottom, each strip fading into the next. The colour difference by
+which a map shows the sine is proportional to its speed there, the colour
+difference per unit of data, so a uniform map shows it equally plainly
+across the band, and a long map shows it more plainly than a short one.
+The figure should be viewed at full size.
 
-## 7. Limitations
+![Small differences shown by each common map and its neo version: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_ripple.png?v=c2e828d1)
 
-- The lightness limits rest on one observer. They were measured on one display
-  in a wide-gamut mode and checked on two sRGB monitors. Backgrounds other
-  than white, black and #333333 use interpolated limits not checked by eye.
+The absolute maps, beside five references and the path maps, in normal
+vision and in simulated protan, deutan and tritan vision:
+
+![The absolute maps, five references and the path maps, in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/absolute_maps.png?v=a8627318)
+
+The maps of the order family that derive from heatA-n, with heatA, cividis
+and plasma, each beside its path in the plane of L* and the heat index:
+
+![The heatA family with heatA, cividis and plasma, each as four colour bars beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/order_maps_family.png?v=7d916bad)
+
+The path maps beside three established maps, and the ripple through them.
+Turbo shows the sine most plainly at its blue end, where its speed is about
+400, and least in its green middle, where it is about 150 (in normal
+vision); grey and cividis are nearly uniform, but at about 110 they show it
+faintly throughout. `tools/hdrmaps_figures.py`, `tools/neo_maps.py`,
+`tools/absolute_maps.py` and `tools/order_maps.py` draw the figures of this
+section.
+
+![The path maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=9a3f4353)
+
+![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_ripple.png?v=71aaca82)
+
+## 8. Limitations
+
+- The lightness limits of the palettes rest on one observer. They were
+  measured on one display in a wide-gamut mode and checked on two sRGB
+  monitors. Backgrounds other than white, black and #333333 use
+  interpolated limits not checked by eye.
 - No measure of colour difference has been validated for differences as
   large as those between palette colours.
 - To keep colours distinct, MCCP admits colours of low luminance contrast
@@ -274,15 +418,26 @@ colours for normal vision, and `diagnostics`, which include:
   on white. On white, the least contrast ratio is 1.25 to 1.37 at every N
   tested (tab10: 2.0 to 2.5). This is well below the 3 to 1 that the Web
   Content Accessibility Guidelines (W3C 2018) ask for graphical objects.
-- The optimum found is local. Different starting points give results within
-  about 1 % of one another.
+- The maps have been compared with common maps by one observer, the
+  author, on images from the author's own work, and judged improvements;
+  they have not been tested in a study of readers. Their measures rest on
+  the simulated observers of Machado et al. (2009), whose tritan model is
+  the weakest, and the effective length on a tolerance of 5 whose realism
+  is not established.
+- The heat index orders warm above cool for normal vision; no experiment
+  has shown that readers take a warmer colour as the higher value, and the
+  index is computed for the colour-deficient observers on simulated colours
+  (Section 10 of docs/order-maps.md).
+- The optima found for both palettes and maps are local. Palettes from
+  different starting points come within about 1 % of one another; maps
+  from different starting curves differed by up to a quarter in length.
 - `recolor` handles lines and single-colour scatter plots. Error bars, bars,
   histograms, filled areas, box plots and colour-mapped scatter plots are
   refused.
 - Palettes may differ slightly between platforms. They are reproducible for
   the same inputs, package version and platform.
 
-## 8. Related work
+## 9. Related work
 
 Several programs maximise the least distance between colours for any N,
 among them Qualpal (Larsson 2025), glasbey (McInnes) and maxdistcolor for
@@ -292,20 +447,26 @@ MATLAB. MCCP differs from them in three ways:
 - its lightness limits by hue for each background;
 - its guarantees for simulated colour-deficient observers.
 
+Uniform colour maps were made in CAM02-UCS for matplotlib (Smith and van
+der Walt 2015), for colour-deficient readers (Nuñez et al. 2018) and in
+CIELAB (Kovesi 2015). The maps of cmapkit differ in being made as long as
+stated conditions of uniformity and readability allow, for each simulated
+observer.
 [docs/prior-work.md](https://github.com/DavidLister/cmapkit/blob/main/docs/prior-work.md)
 reviews earlier work.
 
-## 9. Use of AI
+## 10. Use of AI
 
 The code, tests, benchmarks and documentation, including the review of the
 literature, were written by an AI system (Claude, from Anthropic) under the
 author's direction. The author set the aims, chose among the alternatives
 proposed, supplied the papers, made every visual judgement (the calibration,
-and the comparisons by eye reported in docs/results.md), reviewed the
-results, and read the code before its release. Citations were checked
-against the sources by the AI system where these were available; those not
-confirmed are marked in docs/prior-work.md. The CAM16
-implementation is tested against the colour-science package.
+the comparisons by eye reported in docs/results.md, and the comparisons of
+the maps), reviewed the results, and read the code before its release.
+Citations were checked against the sources by the AI system where these
+were available; those not confirmed are marked in docs/prior-work.md and in
+the notes on the maps. The CAM16 implementation is tested against the
+colour-science package.
 
 ## References
 
@@ -323,8 +484,16 @@ implementation is tested against the colour-science package.
 - Machado, G. M., Oliveira, M. M., and Fernandes, L. A. F. (2009). A
   physiologically-based model for simulation of color vision deficiency.
   IEEE Transactions on Visualization and Computer Graphics 15(6), 1291–1298.
+- Nuñez, J. R., Anderton, C. R., and Renslow, R. S. (2018). Optimizing
+  colormaps with consideration for color vision deficiency to enable
+  accurate interpretation of scientific data. PLOS ONE 13(7), e0199239.
 - Ottosson, B. (2020). A perceptual color space for image processing. Web
   article, https://bottosson.github.io/posts/oklab/.
+- Ou, L.-C., Luo, M. R., Woodcock, A., and Wright, A. (2004). A study of
+  colour emotion and colour preference. Part I: colour emotions for single
+  colours. Color Research and Application 29, 232–240.
+- Smith, N. J., and van der Walt, S. (2015). A better default colormap for
+  matplotlib. Talk, SciPy 2015.
 - W3C (2018). Web Content Accessibility Guidelines (WCAG) 2.1.
 
 ## Licence

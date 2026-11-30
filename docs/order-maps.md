@@ -2,10 +2,10 @@
 
 Status: exploratory. This note continues Section 8 of
 [absolute-maps.md](absolute-maps.md), which is cited below as the earlier
-note and whose definitions it uses. The maps and measures described here are
-not part of the public interface of cmapkit. No perceptual experiment
-supports them beyond the informal preference of one observer, reported in
-Section 1. Section 10 lists the limits of the work and Section 11 says what
+note and whose definitions it uses. The maps described here are shipped
+in cmapkit.hdrmaps as the family "order"; the measures may still change. No
+perceptual experiment supports them beyond the informal preference of one
+observer, reported in Section 1. Section 10 lists the limits of the work and Section 11 says what
 to examine first.
 
 ![The neighbours of heatA-n, with heatA, cividis and plasma, each as four colour bars beside its path in the plane of L* and the heat index](img/order_maps_family.png)
@@ -24,10 +24,10 @@ vision followed, in parentheses, by the least length over the four
 observers.
 
 Since then one observer of normal colour vision, the owner of this project,
-has compared the maps on his own images. He reports that `mono` works well,
-and that in several blind trials, in which the maps were assigned at random
-and he chose the image he preferred, he chose `heatA-n` over cividis every
-time. This is one observer's preference, informally recorded. It is the
+has compared the maps on images from the owner's own work, and reports that
+`mono` works well, and that in several blind trials, in which the maps were
+assigned at random and the observer chose the preferred image, `heatA-n` was
+chosen over cividis every time. This is one observer's preference, informally recorded. It is the
 reason for the attention given to `heatA-n` here, and it is not evidence
 that the map is read more accurately.
 
@@ -124,7 +124,7 @@ Warmth and chroma as cues. We found no experiment that shows warm colours
 to be read as more in a colour map. Schloss et al. (2019) did not vary hue
 as a factor; in their supplement, the readings of Jet were faster when its
 cool end stood for more, which they attribute to the cool half of Jet being
-the darker. Moreland (2009) chose blue and red as the ends of his diverging
+the darker. Moreland (2009) chose blue and red as the ends of a diverging
 map because cool and warm colours "most naturally have 'low' and 'high'
 connotations", on the authority of the literature on colour naming and
 without a test of reading. The association of red with hot and blue with
@@ -155,8 +155,8 @@ Lightness and form. Ware (1988) predicted from the properties of the
 luminance channel that "a luminance gradient will be better at revealing
 the shape or form of a surface than a gradient that changes only in color",
 and found grey sequences rated better than a spectrum sequence for two of
-his surfaces, a partial confirmation in his own words. He tested no
-sequence of constant luminance. The contrast sensitivity of the chromatic
+the surfaces, in the paper's words a partial confirmation. No sequence of
+constant luminance was tested. The contrast sensitivity of the chromatic
 channels is low-pass: Mullen (1985, abstract seen) found that red-green and
 blue-yellow gratings of constant luminance are seen less well than
 luminance gratings above about 0.5 cycles per degree and not at all above
@@ -853,8 +853,8 @@ printed by `tools/order_maps.py table`.
 The maps of the earlier note are unchanged. The new maps are stored with
 them in `docs/data/absolute_maps.json`, built by
 `tools/absolute_maps.py build` (about a minute for the fifteen, in
-parallel), and listed by `tools/compare_images.py` and
-`tools/blind_compare.py`.
+parallel), shipped in cmapkit.hdrmaps by `tools/absolute_maps.py ship`, and
+listed by `tools/compare_images.py` and `tools/blind_compare.py`.
 
 By effective length for the worst observer, some of the maps whose
 conditions hold for every observer rank as follows: `loc10` 214,
@@ -995,8 +995,8 @@ following are added or sharpened.
   let parts of the map come within 3 and 0 of each other for the protan
   observer. A construction with a least separation for those observers
   would cost length that was not measured.
-- The preference that motivates Section 5 is that of one observer, on his
-  own images and display, between two maps that he knew. The proposals of Section 11
+- The preference that motivates Section 5 is that of one observer, on the
+  observer's own images and display, between two maps already known. The proposals of Section 11
   are for that observer to test, and are not recommendations.
 - The new maps have been judged by eye only in the figures of this note,
   rendered from tables and not seen on a calibrated display or by a

@@ -12,9 +12,8 @@ next and the previous image of the same directory. An image is a raw image
 reduced to its mean of the three channels. It is scaled to [0, 1] (square
 root by default, which makes shot noise equal at every level; also linear
 or logarithmic) and shown through two colour maps, A and B, chosen from the
-lists at the top of the window. Each list gives first the maps of cmapkit
-(those shipped with cmapkit.hdrmaps, and any experimental maps stored in
-docs/data/absolute_maps.json), then, below a dividing line, the maps of
+lists at the top of the window. Each list gives first the maps shipped with
+cmapkit.hdrmaps, by family, then, below a dividing line, the maps of
 matplotlib named in BUILTIN and every lookup table (an .npy array of sRGB
 values, n x 3, in [0, 1]) in the directories given with --maps.
 
@@ -54,7 +53,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 BUILTIN = ["gray", "viridis", "cividis", "magma", "inferno", "plasma", "turbo", "jet"]
 IMAGES = ("*.tif", "*.tiff", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp",
           "*.pgm", "*.ppm")
-EXPERIMENTAL = Path(__file__).resolve().parents[1] / "docs/data/absolute_maps.json"
 
 
 # Data and maps.
@@ -83,12 +81,6 @@ def load_maps(dirs):
     own, other = {}, {}
     for name in names():
         own[name] = path_map(name).lut.astype(np.float32)
-    if EXPERIMENTAL.exists():
-        import json
-        from cmapkit.hdrmaps.paths import PathMap
-        for name, entry in json.loads(EXPERIMENTAL.read_text())["maps"].items():
-            lut = PathMap(np.asarray(entry["points"], float)).lut.astype(np.float32)
-            own[f"{name} (exp.)"] = lut[::-1] if entry.get("reverse") else lut
     for name in BUILTIN:
         cm = plt.get_cmap(name)
         n = cm.N if hasattr(cm, "colors") else 1024

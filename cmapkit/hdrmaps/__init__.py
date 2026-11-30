@@ -1,13 +1,17 @@
-"""hdrmaps: colour maps for images of high dynamic range.
+"""hdrmaps: long colour maps for images of high dynamic range.
 
 A map for such an image must be long (a large total colour difference from
 one end to the other), so that small differences in the data show at every
 level, and uniform, so that equal differences look equal. The maps of this
-subpackage are paths through the colours of a large MCCP palette, made
-smooth and kept from coming near themselves by a curve optimiser, and
-uniform for observers of normal and deficient colour vision. The length a
-map needs is set by the noise of the image (noise.py). The method and its
-limits are given in docs/hdrmaps.md.
+subpackage are curves in CAM16-UCS lengthened by an optimiser under
+conditions that keep them uniform and readable for observers of normal and
+deficient colour vision. They fall in four families (library.py): neo,
+common maps lengthened while keeping their appearance; absolute, maps from
+which a value can be read; order, maps whose colours also show order by
+warmth; and path, paths through a large MCCP palette. The length a map
+needs is set by the noise of the image (noise.py). The methods and their
+limits are given in docs/neo-maps.md, docs/absolute-maps.md,
+docs/order-maps.md and docs/hdrmaps.md.
 
 The main functions:
 
@@ -19,8 +23,8 @@ The main functions:
 - scale, noise_sd, noise_range, required_length, blur_for_length,
   map_length: the scaling of an image and the noise model (noise.py).
 
-The modules paths and curve make new maps (tools/make_hdrmaps.py shows
-how).
+The modules paths, curve and readable make new maps (tools/make_hdrmaps.py
+and tools/absolute_maps.py show how).
 """
 
 from .library import colormap, info, names, path_map, render

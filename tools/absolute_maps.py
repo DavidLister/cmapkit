@@ -8,6 +8,7 @@ Usage:
     python tools/absolute_maps.py figures [--out DIR]
     python tools/absolute_maps.py variants            # section 6.4 of the note
     python tools/absolute_maps.py bounds              # section 4 of the note
+    python tools/absolute_maps.py ship                # cmapkit/hdrmaps/data/readable.json
 
 build makes each candidate map from a helix of rising lightness
 (readable.helix) or another start (start_of), resampled to M points at equal
@@ -47,6 +48,10 @@ order prints the table of section 8: the length, the locating tolerance and
 the order cues of each map. sweep repeats the trials of section 8.3 (some
 minutes, in parallel) and stores them in docs/data/order_sweep.json, from
 which figures draws absolute_maps_order_sweep.png.
+
+ship copies the built maps into the package, as the families "neo",
+"absolute" and "order" of cmapkit.hdrmaps (FAMILIES), with each map that is
+stored reversed turned end for end.
 
 The maps of cmapkit are labelled in bold.
 """
@@ -367,6 +372,40 @@ def _plain(v):
     if isinstance(v, (list, tuple)):
         return [_plain(x) for x in v]
     return None if isinstance(v, float) and v == np.inf else v
+
+
+# The families of the shipped maps, in the order of cmapkit.hdrmaps.names,
+# with the note that describes each.
+FAMILIES = {
+    "neo": (["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma", "neo-inferno",
+             "neo-turbo", "neo-jet"], "docs/neo-maps.md"),
+    "absolute": (["mono", "loc20", "loc10", "loc5"], "docs/absolute-maps.md"),
+    "order": (["heatA-s", "heatA-pds", "heatP-n", "heatA-n", "heatA-n2", "heatA-mid",
+               "heatA-mids", "heatA-pd", "heatA", "heatB", "heatB-n", "heatA-u", "mono-u",
+               "loc20-u", "wave-u", "warm-n", "warm", "warm-band", "warm20-n"],
+              "docs/order-maps.md"),
+}
+SHIPPED = ROOT / "cmapkit/hdrmaps/data/readable.json"
+
+
+def ship(out=SHIPPED):
+    """Copy the built maps of FAMILIES into the package."""
+    data = json.loads(DATA.read_text())["maps"]
+    listed = [n for names, _ in FAMILIES.values() for n in names]
+    missing = sorted(set(RECIPES) - set(listed)) + [n for n in listed if n not in data]
+    if missing:
+        raise SystemExit(f"Not in FAMILIES, or not built: {missing}")
+    maps = {}
+    for family, (names, note) in FAMILIES.items():
+        for name in names:
+            e = data[name]
+            points = e["points"][::-1] if e.get("reverse") else e["points"]
+            maps[name] = dict(family=family, note=note, points=points,
+                              reversed=bool(e.get("reverse")), recipe=e["recipe"],
+                              shortfalls=e["shortfalls"], measures=e["measures"])
+    out.write_text(json.dumps({"made_by": "tools/absolute_maps.py ship", "maps": maps},
+                              separators=(",", ":")) + "\n")
+    print(f"wrote {len(maps)} maps to {out}")
 
 
 def candidate(name, n=None):
@@ -737,7 +776,7 @@ def order_figure(path, names=None, width=1024, height=22, gap=16, label=150, cue
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("command", choices=["build", "table", "order", "sweep", "figures",
-                                        "variants", "bounds"])
+                                        "variants", "bounds", "ship"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--tables", default=None)
     ap.add_argument("--out", default=str(ROOT / "docs/img"))
@@ -754,6 +793,8 @@ def main():
         variants()
     elif args.command == "bounds":
         bounds()
+    elif args.command == "ship":
+        ship()
     else:
         import matplotlib
         matplotlib.use("Agg")
