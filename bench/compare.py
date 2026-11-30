@@ -152,9 +152,10 @@ def generators(n, cand_hex):
     out["qualpal-matched"] = (list(qualpal.Qualpal(colors=cand_hex, background=BG)
                                    .generate(n).hex()), time.time() - t)
     if n <= 12:
-        # Colour-blind competitors for mccp-cvd. glasbey takes one deficiency
-        # at a time. (qualpal-py 1.1.0 returned identical palettes with and
-        # without its cvd option in our tests, so it is not used here.)
+        # Competitors for mccp-cvd that allow for colour-vision deficiency.
+        # glasbey takes one deficiency at a time. qualpal-py 1.1.0 returned
+        # identical palettes with and without its cvd option in our tests, so
+        # it is not used here.
         for kind in ("deuteranomaly", "protanomaly"):
             t = time.time()
             out[f"glasbey-cvd-{kind[:6]}"] = (

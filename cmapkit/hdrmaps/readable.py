@@ -31,8 +31,7 @@ section 3).
   well. It does not count turns made at a scale below the tolerance.
 - Lightness: the rise of J' from one end to the other, its total fall (zero
   for a map of monotone lightness), and the share of the map's speed that is
-  lightness, least over windows of the range and overall.
-
+  lightness, over the whole map and least over windows of the range.
 - Order cues (order_cues): the lightness L* and the heat index of Ou et al.
   (2004), a measure of how warm a colour looks, along the map for each
   observer; for each, its change from one end to the other and the share of
@@ -131,8 +130,8 @@ def shares(rgb, view=PATH_VIEW, samples=600, window=1 / 64):
     variation of the first coordinate (J' / K_L) divided by the length, and
     `heat` that of the heat index times HEAT_SCALE divided by the length;
     the least values are taken over windows of the range. Unlike the share
-    of `lightness`, these count a change in either direction: they say how
-    much of the local contrast each cue carries, whatever its order."""
+    of `lightness`, these count a change in either direction, and so give
+    how much of the local contrast each cue carries, whatever its order."""
     x = _resample(np.asarray(rgb, float), samples)
     u = Space(view, tuple(OBSERVERS.values())).coords(x)
     w = max(1, int(round(window * (samples - 1))))
@@ -307,9 +306,11 @@ def readability(rgb, tolerances=(5.0, 10.0, 20.0), view=PATH_VIEW, samples=600, 
     """The measures of this module for the map rgb (n, 3), for each observer.
 
     Returns a dict observer -> dict(length, locating_tolerance,
-    locating_tolerance_apart (second places within `apart` of the first
-    interval left out), error (a dict tolerance -> (worst, mean)), effective
-    (a dict tolerance -> `effective_length`), lightness (see `lightness`))."""
+    locating_tolerance_apart, error, effective, lightness).
+    locating_tolerance_apart leaves out second places within `apart` of the
+    first interval; error is a dict tolerance -> (worst, mean); effective is
+    a dict tolerance -> `effective_length`; lightness is the dict that
+    `lightness` returns."""
     k_l = CAM16UCS(view).K_L
     out = {}
     for name, u in zip(OBSERVERS, coordinates(rgb, view, samples)):
@@ -402,9 +403,10 @@ def _signs(m, peak):
 
 def _state(space, x, prio, tolerance, growth, rise, q, band, chord, warmth=0.0, warm=(),
            span=1, peak=None, j_range=None, order=None):
-    """Step, and the shortfalls of the conditions of `lengthen`: (least
-    step, deviation of the steps, locating shortfall, lightness shortfall,
-    shortfall of the other observers' steps, steps)."""
+    """The steps of x and the shortfalls of the conditions of `lengthen`:
+    (least step, spread of the steps (greatest less least), locating
+    shortfall, lightness shortfall, shortfall of the other observers' steps,
+    steps)."""
     u = space.coords(x)
     st = np.linalg.norm(np.diff(u[0], axis=0), axis=1)
     ell = float(st.mean())
@@ -457,18 +459,18 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     g = `growth` and r = `rise`; J is the first coordinate, J' / K_L. The
     second and third say that the distance from any point grows by at least
     g l per step outward along the curve until it has reached delta0, so
-    that the map is locatable up to delta0 (the module docstring); with an
-    infinite tolerance the map is distance-monotone. The fourth, with
-    c = cos(turn), keeps the corner at each point to a turn of at most
-    `turn` degrees for every observer; the map is the polyline through the
-    points, and at a sharper corner than 90 degrees the distance from a
-    place just before the corner falls just after it. The fifth makes the
+    that the map is locatable up to delta0 (see the module docstring); with
+    an infinite tolerance the map is distance-monotone. The fourth, with
+    c = cos(turn), limits the turn at each point to `turn` degrees for every
+    observer. The map is the polyline through the points, and at a corner
+    sharper than 90 degrees the distance from a place just before the corner
+    falls just after it. The fifth makes the
     lightness rise by at least the share r of each step. With `warmth` w not
     zero, the heat index of Ou et al. (2004) is made to rise (w > 0) or fall
     (w < 0) by at least |w| at each step, for the observers whose kinds are
     in `warm_kinds`; `warmth` may also be a dict kind -> w.
 
-    Four settings relax or alter the conditions (docs/order-maps.md). With
+    Five settings relax or alter the conditions (docs/order-maps.md). With
     `rise` None the fifth condition is dropped and the lightness is free.
     With `span` k greater than 1 it is asked over k steps,
     J_{i+k}^o - J_i^o >= r k l, so that the lightness may fall within k
@@ -478,11 +480,11 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     `order_kinds`, a tuple of kinds, the second to fifth conditions are
     applied to the observers of those kinds alone; the limits on the steps
     of the others remain.
-    least_step and band
-    are q_o and b of condition (2) of curve.py, on the steps of the other
-    observers. The method is that of curve.optimise: sequential linear
-    programming in a trust region, with each condition elastic at the cost
-    `penalty`. Returns (x, info)."""
+
+    least_step and band are q_o and b of condition (2) of curve.py, on the
+    steps of the other observers. The method is that of curve.optimise:
+    sequential linear programming in a trust region, with each condition
+    elastic at the cost `penalty`. Returns (x, info)."""
     from scipy.optimize import linprog
 
     x = np.clip(np.asarray(x, float), 0, 1)

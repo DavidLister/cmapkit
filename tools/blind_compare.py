@@ -17,19 +17,19 @@ and the choice is added to the log, a CSV file, at once. The names of the
 maps appear only in the tally.
 
 A candidate is named as in tools/compare_images.py: a map shipped with
-cmapkit (neo-cividis, abs, hdr-10), a map of
-matplotlib named in that tool's BUILTIN list or any other matplotlib name
-(cividis), or a lookup table in a directory given with --maps.
+cmapkit (neo-cividis, hdr-u, hdr-10), a map of matplotlib named in that
+tool's BUILTIN list or any other matplotlib name (cividis), or a lookup
+table in a directory given with --maps.
 
 With --crop N each trial shows a region of N by N image pixels, placed at
 random and the same for both maps, pixel for pixel if it fits the pane;
-otherwise the whole image is fitted to the window. An image fitted to the
-window is resampled after the map has been applied, which averages
-neighbouring colours and hides fine alternations of colour in a map; --crop,
-with a region smaller than half the window, is to be preferred where those
-are in question. The images are scaled as in the viewer (square root by
-default), and every table is brought to 1024 entries, so that a map of 256
-entries is not known by its steps.
+without --crop the whole image is fitted to the window. An image fitted to
+the window is resampled after the map has been applied, which averages
+neighbouring colours and hides fine alternations of colour in a map. Where
+such alternations are in question, --crop with a region smaller than half
+the window is to be preferred. The images are scaled as in the viewer
+(square root by default), and every table is brought to 1024 entries, so
+that a map of 256 entries is not known by its steps.
 
 The names of the maps are shown only when the session is finished, since the
 tally of a session in progress would name the pair just seen; --peek allows

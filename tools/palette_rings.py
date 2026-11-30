@@ -13,8 +13,9 @@ vision and in simulated deutan, protan and tritan vision (Machado et al.
 2009, at full severity), on white. Under each disc is the least colour
 difference between two colours of the palette for that observer, in
 CAM16-UCS with lightness weight 0.77, the measure that MCCP's sRGB mode
-maximises. The palettes of cmapkit are labelled in bold. The comparison therefore favours MCCP by construction;
-docs/results.md compares the palettes under other measures.
+maximises. The comparison therefore favours MCCP by construction;
+docs/results.md compares the palettes under other measures. The palettes of
+cmapkit are labelled in bold.
 """
 
 import argparse

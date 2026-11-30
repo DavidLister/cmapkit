@@ -1,11 +1,12 @@
 # Results
 
-This note reports comparisons of MCCP with established palettes and palette
-generators. Section 3 reports the standard mode (`mode="standard"`:
-unweighted CAM16-UCS, one lightness limit, normal vision only). Section 4
-reports the default sRGB mode, named for its lightness limits, which follow
-the sRGB gamut and were judged on an sRGB display. The formulation is given
-in [design.md](design.md).
+This note compares MCCP (maximum contrast colour picking) with established
+palettes and palette generators. Section 3 reports the standard mode
+(`mode="standard"`: unweighted CAM16-UCS, one lightness limit, normal vision
+only). Section 4 reports the default sRGB mode, named for its lightness
+limits, which follow the sRGB gamut and were judged on a wide-gamut display
+and checked on two sRGB displays ([calibration.md](calibration.md)). The
+formulation is given in [design.md](design.md).
 
 All results come from the scripts in `bench/`, run on 2026-11-22 on a
 desktop with an Intel Core i7-13700K, with glasbey 0.4.0, qualpal-py 1.1.0,
@@ -28,10 +29,10 @@ They differ in three respects:
 
 The protocol (`bench/compare.py`) was fixed before the first comparison
 (Section 3). The sRGB mode was developed afterwards and scored with the same
-protocol. The background is
-white, and N takes 14 values from 3 to 30. Fixed palettes are scored on their
+protocol. The background is white, and N takes 14 values from 3 to 30.
+Fixed palettes are scored on their
 first N entries, as a matplotlib user would meet them. Each palette is scored
-by the least pairwise distance in four measures of colour difference. Each
+by the least pairwise distance in five measures of colour difference. Each
 generator optimises one of these, so a win in that column alone proves
 nothing:
 
@@ -48,17 +49,16 @@ against the background, the spread of lightness, the largest chroma, and
 departures from the standard mode's conditions (a lightness difference from
 white of at least 25, and a distance of at least 15 from black).
 
-The generators were run at their defaults and in matched configurations,
-matched to the standard mode. Qualpal was given the standard mode's
-admissible candidates on a grid of 16³ colours, and the white background.
-glasbey was given bounds of 15 to 75 on its lightness J in CAM02-UCS. It has
-no background condition, so this match is approximate. For colour-blind palettes, MCCP with
-simulated deutan and protan observers was compared with glasbey's
-colour-blind-safe mode, which takes one deficiency at a time, with the same
-lightness bounds and full severity. Qualpal's
-Python interface (qualpal-py 1.1.0) returned identical palettes with and
-without its `cvd` option in our tests, and so was not used for this
-comparison.
+The generators were run at their defaults and in configurations matched to
+the standard mode. Qualpal was given the standard mode's admissible
+candidates on a grid of 16³ colours, and the white background. glasbey was
+given bounds of 15 to 75 on its lightness J in CAM02-UCS. It has no
+background condition, so this match is approximate. For colour-blind
+palettes, MCCP with simulated deutan and protan observers was compared with
+glasbey's colour-blind-safe mode, which takes one deficiency at a time, with
+the same lightness bounds and full severity. Qualpal's Python interface
+(qualpal-py 1.1.0) returned identical palettes with and without its `cvd`
+option in our tests, and so was not used for this comparison.
 
 ## 3. The standard mode
 
@@ -67,8 +67,8 @@ comparison.
 ### 3.1 Normal vision
 
 In its own measure the standard mode has the largest least distance at 13
-of the 14 values of N; Qualpal's default is 1.6 % ahead at N = 3. The ratios
-to the other generators are as follows.
+of the 14 values of N; Qualpal's default is 1.6 % ahead at N = 3. The table
+gives its ratios to the other generators.
 
 | Standard mode divided by | CAM16-UCS | OKLab (referee) | CAM02-UCS | CIEDE2000 |
 |---|---|---|---|---|
@@ -105,9 +105,10 @@ constants of Luo et al. (2006) for large differences
 flare. MCCP kept the largest least distance at 13 or 14 of the 14 values of N
 under the first three sets. Its median margin over the matched generators was
 1.2 to 1.4. In the bright room MCCP won at 9 values of N, its own first stage
-at 3, and glasbey (once at defaults, once matched) at the other 2, and its margin fell to 1.1 to 1.35. The lead
-in CAM16-UCS is therefore not an artefact of the particular viewing
-conditions. This check was made for the standard mode only.
+at 3, and glasbey at the other 2 (once at defaults, once matched); MCCP's
+margin fell to 1.1 to 1.35. The lead in CAM16-UCS is therefore not an
+artefact of the particular viewing conditions. This check was made for the
+standard mode only.
 
 ### 3.3 Deficient colour vision
 
@@ -118,11 +119,11 @@ against 4.4 for tab10 and 14.6 for matplotlib's petroff10 (Petroff 2021).
 With deutan and protan observers at full priority (each guaranteed the whole
 normal-vision separation), MCCP balances the three observers. At N = 10 every
 observer's closest pair is 24.8 to 25.0 units apart, while the tritan
-observer, not included, has 5.7. The worst case over the two simulated observers exceeds glasbey's
-colour-blind-safe palettes at all 9 values of N tested. The median ratio is
-2.3 against the deutan setting and 1.6 against the protan setting. The cost is
-a palette confined to blues, yellows, olives and greys
-([figure](img/mccp10_cvd.png)).
+observer, not included, has 5.7. The worst case over the two simulated
+observers exceeds glasbey's colour-blind-safe palettes at all 9 values of N
+tested. The median ratio is 2.3 against the deutan setting and 1.6 against
+the protan setting. The cost is a palette confined to blues, yellows, olives
+and greys ([figure](img/mccp10_cvd.png)).
 
 ### 3.4 Large N
 
@@ -138,8 +139,8 @@ Section 5).
 | 100 | 75 | 14.9 | 7.57 | 7.43 |
 
 Rounding to 8-bit values costs 0.6 to 1.8 % of the scale after the repair
-search. Every returned palette satisfies its conditions. Polished starts
-differ by about 1 % at large N.
+search. Every returned palette satisfies its conditions. At large N the
+polished sets from different starts differ by about 1 %.
 
 ## 4. The sRGB mode
 
@@ -154,17 +155,17 @@ space, and with the constants of Luo et al. (2006) for large differences.
 
 ![Least separation against N](img/srgb_vs_n.png)
 
-In the lightness-weighted measure, the observers cost normal vision 1 % of
-its least separation at N = 3, about 11 % at N = 10, and 19 % at N = 30. In
-return the worst of the deutan and protan separations stays at 0.6 of the
-normal one for every N. Palettes for normal vision alone (`observers=[]`)
-fall to between 0.02 and 0.13 of it for N of 8 and above. The author
-preferred the default palettes to those for normal vision alone
+In the lightness-weighted measure, the simulated observers cost normal
+vision 1 % of its least separation at N = 3, about 11 % at N = 10, and 19 %
+at N = 30. In return the worst of the deutan and protan separations stays
+at 0.6 of the normal one for every N. Palettes for normal vision alone
+(`observers=[]`) fall to between 0.02 and 0.13 of it for N of 8 and above.
+The author preferred the default palettes to those for normal vision alone
 ([figure](img/mccp10_srgb_cvd.png)).
 
-The default palettes compared with the other programs, N from 3 to 30
-(median ratio over N, and the number of values of N at which MCCP is
-ahead):
+The table compares the default palettes with the other programs for N from
+3 to 30. Each cell gives the median ratio over N and, in brackets, the
+number of values of N at which MCCP is ahead.
 
 | Default MCCP divided by | Own measure (lightness-weighted) | OKLab | CAM02-UCS | CIEDE2000 | Deutan, severity 1 (lightness-weighted) |
 |---|---|---|---|---|---|
@@ -174,9 +175,10 @@ ahead):
 | Qualpal, matched | 1.15 (14/14) | 1.13 (12/14) | 0.97 (5/14) | 0.69 (0/14) | 5.4 (14/14) |
 | glasbey, colour-blind safe (protan) | 1.53 (9/9) | 1.27 (9/9) | 1.38 (9/9) | 1.30 (9/9) | 1.2 (8/9) |
 
-glasbey and Qualpal design for normal vision alone. Against them, the default
-gives up some separation in the measures they optimise, and gains a factor
-of four to eight for deuteranopes (median over N). Qualpal's default is
+In the first four rows of the table, glasbey and Qualpal design for normal
+vision alone. Against them, the default gives up some separation in the
+measures they optimise, and gains a factor of four to eight for
+deuteranopes (median over N). Qualpal's default is
 ahead for deuteranopes at 2 of the 14 values of N. The "matched"
 configurations were matched to the standard mode, not to the sRGB mode.
 Against glasbey's colour-blind-safe mode, which guards one deficiency at a
@@ -185,7 +187,8 @@ time (N up to 12), the default is ahead in nearly every measure.
 Part of the lead in the sRGB mode's own measure is built in: its lightness
 weight was chosen by the same observer who judged the palettes.
 
-These results rest on the judgements of one observer on one display. The
+These results rest on the judgements of one observer, made on one display
+and checked on two others. The
 lightness limits are calibrated on white, black and #333333, and
 interpolated for other backgrounds.
 

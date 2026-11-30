@@ -3,7 +3,7 @@
 Each map is stored as the points of an optimised curve in sRGB, with the
 measures taken when it was made. The map itself is the polyline through the
 points, sampled at equal steps of colour difference in normal vision
-(paths.PathMap). The maps fall in four families:
+(paths.PathMap). The maps fall in two families:
 
 - neo: common maps lengthened while keeping their appearance: the
   sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
@@ -14,11 +14,12 @@ points, sampled at equal steps of colour difference in normal vision
   colour; hdr-u20 and hdr-u10, whose colours are unique down to a colour
   difference of 20 or 10 (mono, loc20 and loc10 of docs/absolute-maps.md);
   and hdr-10 and hdr-20, paths through a large MCCP palette whose colours
-  recur (docs/hdrmaps.md), named path10 and path20 in version 0.1.0, names
-  that are still accepted.
+  recur (docs/hdrmaps.md). Version 0.1.0 named the last two path10 and
+  path20, and those names are still accepted.
 
-The neo maps and hdr-u, hdr-u20 and hdr-u10 are in data/readable.json (made by tools/absolute_maps.py
-ship), hdr-10 and hdr-20 in data/maps.json (made by tools/make_hdrmaps.py).
+The neo maps and hdr-u, hdr-u20 and hdr-u10 are stored in
+data/readable.json (made by tools/absolute_maps.py ship), and hdr-10 and
+hdr-20 in data/maps.json (made by tools/make_hdrmaps.py).
 """
 
 import copy
@@ -63,13 +64,13 @@ def names(family=None):
 
 
 def info(name):
-    """What is recorded of a shipped map: its family and the note that
-    describes it, its measures for each observer, and the settings of its
-    construction. For the hdr maps the measures are the length, speed
-    ratios and separation of measure.assess, with the thickness, the
-    sharpest turn and the palette; for the others they are those of
-    readable.readability (length, locating tolerance, reading error and
-    lightness, at the tolerances 5, 10 and 20)."""
+    """The record of a shipped map: its family, the note that describes it,
+    its measures for each observer, and the settings of its construction.
+    For hdr-10 and hdr-20 the measures are the length, speed ratios and
+    separation of measure.assess, with the thickness, the sharpest turn and
+    the palette; for the others they are those of readable.readability
+    (length, locating tolerance, reading error and lightness, at the
+    tolerances 5, 10 and 20)."""
     d = {k: v for k, v in _known(name).items() if k != "points"}
     return copy.deepcopy(d)
 
@@ -122,8 +123,8 @@ def render(image, cmap="hdr-20", kind="sqrt", blur=0.0, threshold=3.0, low=0.1,
         the noise at `threshold` colour differences per noise standard
         deviation in normal vision (noise.py, equation (2)). A blur changes
         the image, and in a scientific image the change can be taken for
-        structure; without it the eye averages neighbouring pixels, and the
-        map still serves when single pixels are not resolved.
+        structure. Without a blur the eye averages neighbouring pixels, and
+        the map still serves when single pixels are not resolved.
 
     Returns (rgb, details): rgb is (H, W, 3) in [0, 1], and details gives
     the noise sigma0 of the scaled image (nan if it cannot be estimated),

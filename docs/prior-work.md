@@ -1,10 +1,9 @@
 # Earlier work on maximally distinct colour sets
 
-This note reviews work related to MCCP. The citations were checked on
-2026-11-22 against abstracts, publisher listings, package source code, and
-the full texts of Li et al. (2017), Szafir (2018), Gramazio et al. (2017) and
-Larsson (2025). References not confirmed are marked "unchecked" in the list
-at the end.
+This note reviews work related to MCCP (maximum contrast colour picking).
+The citations were checked on 2026-11-22 against abstracts, publisher
+listings, package source code, and the full texts of Li et al. (2017),
+Szafir (2018), Gramazio et al. (2017) and Larsson (2025).
 
 ## 1. Colour sets of maximum separation
 
@@ -38,14 +37,14 @@ maximised the least Euclidean distance in CIELAB for N colours jointly.
 
 | Work | Method | Notes |
 |---|---|---|
-| colorcet glasbey sets | Precomputed lists made by Glasbey's method, starting from black and white | Using the first N entries brings back the problem MCCP is meant to avoid. |
+| colorcet glasbey sets | Precomputed lists made by Glasbey's method, starting from black and white | The first N entries of a longer list are not the best set of N, which is the problem MCCP is meant to avoid. |
 | distinctipy (Roberts et al.) | Sequential: tries the corners, edges and faces of the RGB cube, then 1000 random candidates per colour | Weighted RGB distance (a "redmean" approximation). Optional filter for colour deficiency. |
 | iwanthue (Jacomy, médialab) | k-means (default) or force-directed repulsion in CIELAB, within hue, chroma and lightness ranges | k-means spreads colours to cover the region and does not maximise separation directly. Repeated attempts keep the result with the largest minimum distance. |
 | Colorgorical (Gramazio et al. 2017) | Sequential randomised selection in quantised CIELAB | See below. |
 | Palettailor (Lu et al. 2021); Fang et al. (2017) | Optimisation that takes account of the data | Which series need contrast depends on where they lie on the plot. |
 | Petroff (2021) | Minimum-distance and colour-deficiency constraints with a learned preference model | Source of matplotlib's petroff6, petroff8 and petroff10 styles. |
 | okpalette | Sequential, in OKLab, accounting for the background | Its documentation states that it is not a global optimiser. |
-| Okabe and Ito (2008), and similar palettes | Chosen by hand | Fixed K. |
+| Okabe and Ito (2008), and similar palettes | Chosen by hand | A fixed number of colours. |
 
 Colorgorical bears directly on MCCP. It restricts L* to 25 to 85 so that colours
 show on black or white, and it excludes or penalises a region of dark yellow.
@@ -69,8 +68,9 @@ optimise.
 
 CAM02-UCS (Luo, Cui and Li 2006) is a uniform colour space derived from the
 CIECAM02 appearance model, with Euclidean distances. Its constants were fitted
-to combined data on small and large differences. Luo et al. also gave LCD and
-SCD constant sets, fitted to large and small differences separately. The
+to combined data on small and large differences. Luo et al. also gave the
+LCD (large colour difference) and SCD (small colour difference) sets of
+constants, fitted to large and small differences separately. The
 viridis colour maps of matplotlib were designed in CAM02-UCS (Smith and van der
 Walt 2015).
 
@@ -132,9 +132,9 @@ spheres in a container.
 ## References
 
 Entries marked "unchecked" were not confirmed against a primary or
-publisher's source. Other documents also cite Birch (2012), confirmed from
-its PubMed abstract; IEC (1999), whose reference viewing environment was
-confirmed from a secondary summary only; and W3C (2018).
+publisher's source. Other documents of the project also cite Birch (2012),
+confirmed from its PubMed abstract; IEC (1999), whose reference viewing
+environment was confirmed from a secondary summary only; and W3C (2018).
 
 - Carter, R. C., and Carter, E. C. (1982). High-contrast sets of colors.
   Applied Optics 21(16), 2936–2939.

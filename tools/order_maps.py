@@ -26,17 +26,19 @@ each result in docs/data/order_trials.json; a trial is cut off after
     observers the heat index rising for some observers and for all, from heatA
     turn      the turn at each point limited to 30, 45 or 60 degrees
 
-and take from a few minutes to half an hour each on 24 cores. show prints
-the stored results. table prints the table of section 8 of the note,
-turns that of section 5.1 (the turns of each polyline and its effective
-length), and cues that of section 7.2 (contrast against a background, and
-chroma).
-figures draws, in docs/img, order_maps_warm.png, order_maps_family.png,
+and take from a few minutes to half an hour each on 24 cores.
+
+show prints the stored results. table prints the table of section 8 of the
+note, turns that of section 5.1 (the turns of each polyline and its
+effective length), and cues that of section 7.2 (contrast against a
+background, and chroma).
+
+figures draws, in docs/img, order_maps_warm.png, order_maps_family.png and
 order_maps_other.png (colour bars beside the path in the plane of L* and
 the heat index, as tools/absolute_maps.py draws them), order_maps_rate.png
 (length and effective length against the change of the heat index, from
-the stored trials) and
-order_maps_ripple.png (a ramp with a ripple shown through some of the maps).
+the stored trials) and order_maps_ripple.png (a ramp with a ripple, shown
+through some of the maps).
 """
 
 import argparse
@@ -327,9 +329,9 @@ TURNS = ["cividis", "heatA-n", "heatA-n2", "heatA-mid", "heatA-pd", "heatP-n", "
 def turns(names=None):
     """The table of section 5.1: for each map, the number of points of its
     polyline, the mean step, the median turn at the points and the share of
-    points turning through more than 80 degrees (normal vision), with the
-    length and the effective lengths at tolerances of 3, 5 and 10 as normal
-    vision (least over the observers)."""
+    points turning through more than 80 degrees (normal vision), then the
+    length and the effective lengths at tolerances of 3, 5 and 10, each for
+    normal vision with the least over the observers in parentheses."""
     from cmapkit.hdrmaps.paths import PATH_VIEW
     from cmapkit.space import Observer, Space
     space = Space(PATH_VIEW, (Observer(),))
@@ -384,7 +386,7 @@ def rate_figure(path):
     normal vision, against the change of the heat index in normal vision,
     for the trials of the groups `rate`, `family` and `turn` whose
     conditions were met and whose heat index rises for normal vision, and
-    for maps."""
+    for a set of named maps."""
     import matplotlib.pyplot as plt
     rows = [r for r in json.loads(STORE.read_text())
             if r.get("met") and "eff5" in r and (

@@ -8,12 +8,15 @@ Usage:
 
 The maps are the recipes of tools/absolute_maps.py whose names begin with
 "neo-". table prints, for each map and its original, the measures of the
-table of docs/order-maps.md. figures draws, in docs/img, one figure for
-each group of NEO_GROUPS (neo_maps.png for the sequential maps,
-neo_maps_diverging.png and neo_maps_light.png), each original above its
-neo version, as colour bars in normal and simulated colour-deficient vision
-beside its path in the plane of L* and the heat index, and
-neo_maps_ripple.png (a ramp with a ripple through each sequential map).
+table of docs/order-maps.md.
+
+figures draws, in docs/img, one figure for each group of NEO_GROUPS:
+neo_maps.png for the sequential maps, neo_maps_diverging.png and
+neo_maps_light.png. In each, every original stands above its neo version,
+and each map is drawn as colour bars in normal and simulated
+colour-deficient vision beside its path in the plane of L* and the heat
+index. figures also draws neo_maps_ripple.png, a ramp with a ripple shown
+through each sequential map.
 """
 
 import argparse
@@ -39,8 +42,9 @@ def _names(group):
 
 
 def table():
-    """The table of the note: lengths, effective lengths at a tolerance of 5,
-    the spread of the step and the range of J' of each map and its original."""
+    """The table of the note: for each map and its original, the lengths,
+    the effective lengths at a tolerance of 5, the spread of the step and
+    the range of J'."""
     print("| Map | L normal | L least | Le normal | Le least | Gain in Le least "
           "| p95/p5 | J' range | δ0 least |")
     print("|---|---|---|---|---|---|---|---|---|")

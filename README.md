@@ -19,15 +19,16 @@ long map holds a large colour difference from one end to the other, so
 that small differences in the data show at every level. Every map is built
 by an optimiser that lengthens a curve in CAM16-UCS while keeping it
 uniform, and readable in a stated sense, for normal vision and for
-simulated protan, deutan and tritan vision. The maps fall in two families:
+simulated protan, deutan and tritan vision. The maps fall in two families.
 
-- neo: common maps lengthened while keeping their appearance: the
+- neo: common maps lengthened with their appearance kept. These are the
   sequential maps viridis, cividis, plasma, magma, inferno, turbo and jet,
   the diverging maps coolwarm, bwr, RdBu, RdYlBu and PuOr, and the
-  light-to-dark maps YlOrRd, OrRd, PuRd and RdPu;
-- hdr: longer maps, from hdr-u, whose colours are unique so that a value
-  can be read from the colour alone, to hdr-20, whose colours recur but
-  which is the longest, for the finest contrast.
+  light-to-dark maps YlOrRd, OrRd, PuRd and RdPu.
+- hdr: maps for images of high dynamic range, from hdr-u, whose colours
+  are unique so that a value can be read from the colour alone, to hdr-20,
+  whose colours recur but which is the longest map of the package, for the
+  finest contrast.
 
 ![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=17f0da07)
 
@@ -42,9 +43,9 @@ pip install cmapkit
 ```
 
 cmapkit requires numpy and scipy. The matplotlib helpers also require
-matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. The
-version under development, which alone holds the neo maps and hdr-u,
-hdr-u20 and hdr-u10, is installed with
+matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. Only
+the version under development holds the neo maps and hdr-u, hdr-u20 and
+hdr-u10; it is installed with
 `pip install git+https://github.com/DavidLister/cmapkit`.
 
 ## 2. Use
@@ -81,11 +82,10 @@ takes it from the axes, and accepts a list of axes or a whole figure, so that
 series on twin axes or several panels are coloured together.
 
 With default settings, palettes with N from 1 to 50 on white, black and
-#333333 (a common dark-grey plot background) are precomputed and are
-returned at once. Other palettes are computed when asked for, which takes
-from a few seconds at small N to one or two minutes at N = 50. The
-functions above are also available as `cmapkit.mccp`, for example
-`cmapkit.mccp.palette`.
+#333333 (a common dark-grey plot background) are precomputed and returned
+at once. Other palettes are computed on request, in a few seconds at small
+N and in one or two minutes at N = 50. The functions above are also
+available as `cmapkit.mccp`, for example `cmapkit.mccp.palette`.
 
 ### 2.2 Maps
 
@@ -104,11 +104,11 @@ plt.imshow(rgb)
 hdr.info("hdr-u")                         # family, measures and construction
 ```
 
-A colour map from `colormap` is applied to the image after `scale`, which
-clips it at the 0.1 and 99.9 percentiles and takes its square root, as
-`render` does. `render` also returns, in `details`, the noise of the image
-and the length of the map, and can blur the image to match its noise.
-Section 8 of
+`scale` clips the image at the 0.1 and 99.9 percentiles and takes its
+square root, as `render` does, and a colour map from `colormap` is applied
+to the scaled image. `render` also returns, in `details`, the noise of the
+image and the length of the map, and can blur the image to match its
+noise. Section 8 of
 [docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)
 gives the other functions. `tools/compare_images.py` shows an image through
 two maps side by side, with a browser of the file system, and
@@ -121,10 +121,10 @@ two maps side by side, with a browser of the file system, and
 The length of a map is the total colour difference along it, in the
 measure that MCCP uses (Section 4). On this scale grey is 107 long and
 viridis 132. A longer map shows a small difference in the data as a larger
-difference of colour. Length can be gained by a path that turns back and
-forth, which raises the difference between neighbouring values without
-helping to tell apart values further apart, so the maps are also judged by
-their effective length: the length of a straight, uniform map from which a
+difference of colour. A path that turns back and forth also gains length,
+but it raises the difference between neighbouring values without helping
+to tell apart values further apart. The maps are therefore also judged by
+their effective length, the length of a straight, uniform map from which a
 value is read to the same mean accuracy when colours closer than 5 cannot
 be told apart.
 
@@ -135,8 +135,9 @@ map locatable to a tolerance δ0 meets this up to a colour difference of
 δ0: no two places of the map further apart than δ0 have colours closer
 than δ0. Every neo map, and hdr-u, hdr-u20 and hdr-u10, is
 distance-monotone or locatable to a stated tolerance for each of the four
-observers, and has steps equal in normal vision and within 30 per cent of
-one another for the colour-deficient observers.
+observers (normal, and simulated protan, deutan and tritan). Each has
+steps equal in normal vision and within 30 per cent of one another for the
+colour-deficient observers.
 
 ### 3.2 Families
 
@@ -144,9 +145,10 @@ The neo maps start from common maps and are lengthened under these
 conditions with smooth turns, so that they keep the sequence of hues of
 their originals. The sequential maps are distance-monotone and rise in
 lightness, except neo-turbo and neo-jet, which keep the rise and fall of
-lightness of turbo and jet and are locatable to a tolerance of 20. The
+lightness of turbo and jet and are locatable to a tolerance of about 20. The
 diverging maps keep the light middle of their originals and their range
-of lightness, and are locatable to 20. The light-to-dark maps run, like
+of lightness, and are locatable to tolerances of 19 to 25. The
+light-to-dark maps run, like
 their originals, from a pale colour to a deep red or purple, so that on a
 white background the darker and the warmer colour both stand for the
 higher value; they are distance-monotone and keep the range of lightness
@@ -157,34 +159,35 @@ the colour-deficient observer who sees each least
 They are the first choice where a common map is already in use.
 
 The hdr maps are made as long as possible for a stated uniqueness of their
-colours, and are ordered by it:
+colours, and the table lists them in order of that uniqueness.
 
 | Map | Length | Colours | Built from |
 |---|---|---|---|
 | hdr-u | 201 | unique: a value can be read from its colour | a helix rising in lightness |
-| hdr-u20 | 254 | unique down to a colour difference of 20 | a helix rising in lightness |
-| hdr-u10 | 331 | unique down to a colour difference of 10 | a helix rising in lightness |
-| hdr-10 | 303 | recur at a colour difference of about 2 | a path through a 10-colour MCCP palette |
+| hdr-u20 | 253 | unique down to a colour difference of 20 | a helix rising in lightness |
+| hdr-u10 | 330 | unique down to a colour difference of 10 | a helix rising in lightness |
+| hdr-10 | 302 | recur at a colour difference of about 2 | a path through a 10-colour MCCP palette |
 | hdr-20 | 594 | recur at a colour difference of about 0.6 | a path through a 20-colour MCCP palette |
 
 hdr-u, hdr-u20 and hdr-u10 rise in lightness. hdr-u is the longest map
 found whose colours are unique for every observer
 ([docs/absolute-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/absolute-maps.md),
-in which the three are named mono, loc20 and loc10). hdr-10 and hdr-20 are
-the longest, and serve where fine contrast matters more than reading a
-value; their distant parts are kept at least 3 apart for every observer,
+in which the three are named mono, loc20 and loc10). hdr-10 and hdr-20 serve
+where fine contrast matters more than reading a value, and hdr-20 is the
+longest map of the package; their distant parts are kept at least 3 apart for every observer,
 so that the map does not cross itself
 ([docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)).
 
-Maps that used warmth, by the heat index of Ou et al. (2004), as a second
-cue to which value is the higher were also built
+Maps were also built that use warmth, measured by the heat index of Ou et
+al. (2004), as a second cue to which value is the higher
 ([docs/order-maps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/order-maps.md)).
-They are not shipped: each is matched or exceeded in effective length by a
-neo map of similar appearance (Section 5.4 of docs/neo-maps.md).
+They are not shipped, since a neo map of similar appearance matches each,
+within 2, or exceeds it in effective length (Section 5.4 of docs/neo-maps.md).
 
-Table 1 gives the measures of the shipped maps, with eight references (Tables 1 and 2 of docs/neo-maps.md give every original). L
-is the length and L_e the effective length, each in normal vision and for
-the observer who sees the map least, and δ0 the least locating tolerance
+Table 1 gives the measures of the shipped maps and of eight reference maps;
+Tables 1 and 2 of docs/neo-maps.md give those of every original. L is the
+length and L_e the effective length, each in normal vision and for the
+observer who sees the map least, and δ0 is the least locating tolerance
 over the observers ("none" for a distance-monotone map).
 
 Table 1. Length, effective length and locating tolerance.
@@ -235,10 +238,10 @@ for each N.
 
 Colour difference is measured in CAM16-UCS (Li et al. 2017). Lightness
 differences are divided by K_L = 0.77, the lightness weight that Luo et
-al. (2006) fitted to large colour differences. Without it, pairs differing
-mainly in lightness looked more distinct, and pale pairs of equal lightness
-less distinct, than the measure predicted, when test figures were inspected
-by eye. The maps use the same measure.
+al. (2006) fitted to large colour differences. When test figures were
+inspected by eye without this weight, pairs differing mainly in lightness
+looked more distinct than the measure predicted, and pale pairs of equal
+lightness less distinct. The maps use the same measure.
 
 A colour is admitted only if it shows well against the background. How light
 or dark a colour may be depends on its hue: yellows and greens can be light,
@@ -247,22 +250,24 @@ screen can show. These limits were judged by eye (Section 5).
 
 About 8 % of men and 0.4 % of women of European descent have a red–green
 deficiency of colour vision (Birch 2012). MCCP simulates the three kinds of
-dichromat (Machado et al. 2009):
+dichromat by the method of Machado et al. (2009). Deutans and protans lack
+the medium- and the long-wavelength cones respectively; tritans, who are
+rare, lack the short-wavelength cones.
 
-- deutans and protans, who lack the medium- or the long-wavelength cones;
-- tritans, who lack the short-wavelength cones, which is rare.
-
-Each simulated observer must see every pair of colours at least a stated
-fraction of the separation required for normal vision: 0.6 for deutans and
-protans, and 0.2 for tritans, because tritan deficiency is rare. Requiring
-the full separation for every observer confines a palette to lightness and
-blue–yellow differences. The fraction 0.6 keeps most of the separation for
+Each simulated observer must see every pair of colours separated by at
+least a stated fraction of the separation required for normal vision: 0.6
+for deutans and protans, and 0.2 for tritans, because tritan deficiency is
+rare. Requiring
+the full separation for every observer confines a palette to the
+differences that deutans and protans share with normal vision, mainly
+lightness and blue–yellow. The fraction 0.6 keeps most of the separation for
 normal vision.
 
 MCCP maximises the least separation by numerical optimisation and then
 spreads apart the colours that do not limit it. The colours are rounded to
-8-bit values. The formulation and method are given in
-[docs/design.md](https://github.com/DavidLister/cmapkit/blob/main/docs/design.md).
+8-bit values.
+[docs/design.md](https://github.com/DavidLister/cmapkit/blob/main/docs/design.md)
+gives the formulation and method.
 
 ## 5. Calibration
 
@@ -274,22 +279,21 @@ and palettes looked very similar; docs/calibration.md estimates the
 effect. For other backgrounds the limits are interpolated in the
 background's lightness, and MCCP warns when this happens for a mid-tone
 background, where the interpolation is least certain.
-`diagnostics["bounds"]` states which applies. The procedure and the
-measured values are given in
-[docs/calibration.md](https://github.com/DavidLister/cmapkit/blob/main/docs/calibration.md),
-with instructions for calibrating another background or display.
+`diagnostics["bounds"]` states whether the limits used were measured or
+interpolated.
+[docs/calibration.md](https://github.com/DavidLister/cmapkit/blob/main/docs/calibration.md)
+gives the procedure and the measured values, with instructions for
+calibrating another background or display.
 
 ![A ten-colour palette on black](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/mccp10_srgb_cvd_black.png?v=f3e730e8)
 
 The figure shows a ten-colour palette on black, as seen with normal vision
-(top row) and by the three simulated dichromats. In each row:
-
-- left: a ring figure, in which every pair of colours touches twice
-  ([docs/test-figures.md](https://github.com/DavidLister/cmapkit/blob/main/docs/test-figures.md));
-- centre: the six closest pairs, with their distances;
-- right: a sample plot.
-
-`cmapkit.mccp.figures.report_figure` draws it for any palette.
+(top row) and by the three simulated dichromats. Each row holds, on the
+left, a ring figure in which every pair of colours touches twice
+([docs/test-figures.md](https://github.com/DavidLister/cmapkit/blob/main/docs/test-figures.md)),
+in the centre the six closest pairs with their distances, and on the right
+a sample plot. `cmapkit.mccp.figures.report_figure` draws it for any
+palette.
 
 ## 6. Options of the palettes
 
@@ -297,7 +301,7 @@ The figure shows a ten-colour palette on black, as seen with normal vision
 |---|---|
 | `n` | Number of colours. |
 | `background` | Background colour, as `'#rrggbb'`, a matplotlib name, or an RGB triple. Default white. |
-| `text` | Colour of text and axes, kept clear of. Default black on light backgrounds, white on dark ones. |
+| `text` | Colour of text and axes, which the palette is kept clear of. Default black on light backgrounds, white on dark ones. |
 | `order` | None (the default): no particular order. `'similar'`: neighbouring colours alike. `'contrasting'`: neighbours as different as possible. An integer G: groups of G colours, each well separated, for example to pair with line styles. |
 | `observers` | Simulated observers, for example `[cmapkit.Observer("deutan", 1.0, 0.6)]`: type, severity from 0 to 1, and fraction of the normal-vision separation guaranteed. `[]` designs for normal vision alone. |
 | `radii` | One number per colour. A colour with a larger radius is kept further from the others and from the background. |
@@ -377,41 +381,43 @@ beside its path in the plane of L* and the heat index. The neo maps keep
 the order of hues of their originals; the added length appears as changes
 of chroma and small departures of hue along the way, and as a wider range
 of lightness where the original stops short of black and white. Their
-steps are also more even for the colour-deficient observers: the ratio of
-the largest to the smallest steps (95th to 5th percentile, the worst
-observer) is 1.8 to 1.9 for every neo map, against 2.4 to 4.1 for viridis,
-plasma, magma and inferno, 6.5 for jet and 11.8 for turbo. cividis, which
+steps are also more even for the colour-deficient observers. The ratio of
+the largest to the smallest steps (the 95th over the 5th percentile, for
+the worst observer) is 1.8 to 1.9 for every neo map, against 2.4 to 4.1
+for viridis, plasma, magma and inferno, 6.5 for jet and 11.8 for turbo.
+cividis, which
 was designed to look nearly the same to normal and deutan observers
 (Nuñez et al. 2018), is the exception at 1.4.
 
 ![Each common map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps.png?v=88f198d9)
 
-The second figure, a variant of the test image of Kovesi (2015), shows how
-plainly each map shows a small difference in the data. In each band the data
-rise from left to right and carry a sine of constant amplitude, 0.01 of the
-range, whose period halves in ten strips from 1024 pixels at the top to 2
-at the bottom, each strip fading into the next. The colour difference by
-which a map shows the sine is proportional to its speed there, the colour
-difference per unit of data, so a uniform map shows it equally plainly
-across the band, and a long map shows it more plainly than a short one.
-The figure should be viewed at full size.
+The second figure, a variant of the test image of Kovesi (2015), tests how
+plainly each map shows a small difference in the data. In each band the
+data rise from left to right and carry a sine of constant amplitude, 0.01
+of the range, whose period halves in ten strips from 1024 pixels at the
+top to 2 at the bottom, each strip fading into the next. The speed of a
+map is its colour difference per unit of data, and a map shows the sine by
+a colour difference proportional to its speed at that place. A uniform map
+therefore shows the sine equally plainly across the band, and a long map
+shows it more plainly than a short one. The figure should be viewed at
+full size.
 
 ![Small differences shown by each common map and its neo version: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_ripple.png?v=c2e828d1)
 
-The diverging and the light-to-dark maps, each above its neo version, as
-four colour bars beside its path in the plane of L* and the heat index:
+The next two figures show the diverging and the light-to-dark maps in the
+same form as the figure of the sequential maps.
 
 ![Each diverging map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_diverging.png?v=c7971ab9)
 
 ![Each light-to-dark map above its neo version, as four colour bars in normal and simulated colour-deficient vision, beside its path in the plane of L* and the heat index](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/neo_maps_light.png?v=9dea1a88)
 
-The five hdr maps beside three established maps, and the ripple through
-them.
-Turbo shows the sine most plainly at its blue end, where its speed is about
-400, and least in its green middle, where it is about 150 (in normal
-vision); grey and cividis are nearly uniform, but at about 110 they show it
-faintly throughout. `tools/hdrmaps_figures.py` and `tools/neo_maps.py` draw
-the figures of this section.
+The last two figures show the five hdr maps beside three established maps,
+and the ripple through them. In normal vision, turbo shows the sine most
+plainly at its blue end, where its speed is about 400, and least in its
+green middle, where it is about 150. Grey and cividis are nearly uniform,
+but at a speed of about 110 they show it faintly throughout.
+`tools/hdrmaps_figures.py` and `tools/neo_maps.py` draw the figures of this
+section.
 
 ![The five hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps.png?v=a7fe1bf8)
 
@@ -434,15 +440,15 @@ the figures of this section.
   author, on images from the author's own work, and judged improvements;
   they have not been tested in a study of readers. Their measures rest on
   the simulated observers of Machado et al. (2009), whose tritan model is
-  the weakest, and the effective length on a tolerance of 5 whose realism
-  is not established.
+  the weakest, and the effective length rests on a tolerance of 5 whose
+  realism is not established.
 - The light-to-dark maps assume that on a white background a darker and
   warmer colour is read as the higher value. A bias to read darker as more
   has been reported; no experiment has shown that warmth is read so
   (Section 12 of docs/order-maps.md).
-- The neo diverging maps are locatable to 20, where coolwarm, RdYlBu and
-  PuOr are locatable to more; the light ends of neo-PuRd and neo-RdPu are
-  tinted mint and lime.
+- The neo diverging maps are locatable to tolerances of 19 to 25, where
+  coolwarm, RdYlBu and PuOr are locatable to larger ones. The light ends of neo-PuRd and
+  neo-RdPu are tinted mint and lime.
 - The optima found for both palettes and maps are local. Palettes from
   different starting points come within about 1 % of one another; maps
   from different starting curves differed by up to a quarter in length.

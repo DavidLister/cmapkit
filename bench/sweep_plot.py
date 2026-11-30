@@ -1,5 +1,6 @@
 """The default palettes of the sRGB mode, and least separation against N
-with and without the colour-vision observers. Reads bench/compare.py output.
+with and without the colour-deficient observers. Reads bench/compare.py
+output.
 
 Usage: python3 -m bench.sweep_plot figures/bench.json figures
 """

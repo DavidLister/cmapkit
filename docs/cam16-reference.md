@@ -1,13 +1,14 @@
 # CAM16 / CAM16-UCS forward model: implementation reference
 
-Transcribed from Li et al. (2017), *Comprehensive color solutions: CAM16,
-CAT16, and CAM16-UCS*, Color Res. Appl. 42(6):703–718, Appendix A Part 1 and
-Appendix B. The transcription was made by an AI system (see the README,
-Section 9) from the published paper. An implementation written from it
-reproduces the test vector at the end of this note to every printed digit.
-It should be checked against the paper before any constant is relied on.
+This note transcribes the forward model from Li et al. (2017), *Comprehensive
+color solutions: CAM16, CAT16, and CAM16-UCS*, Color Res. Appl.
+42(6):703–718, Appendix A Part 1 and Appendix B. The transcription was made
+by an AI system (see the README, Section 10) from the published paper. An
+implementation written from it reproduces the test vector at the end of this
+note to every printed digit. The transcription should be checked against the
+paper before any constant is relied on.
 
-## Inputs
+## 1. Inputs
 
 - Sample X, Y, Z (Y of white = 100)
 - Adopted white X_w, Y_w, Z_w
@@ -16,7 +17,7 @@ It should be checked against the paper before any constant is relied on.
   L_A = L_W · Y_b / Y_w (Eq. A1), where L_W is the luminance of white.
 - Surround: F, c, N_c (table below)
 
-## Surround parameters (Table A1)
+## 2. Surround parameters (Table A1)
 
 | Surround | F | c | N_c |
 |---|---|---|---|
@@ -29,7 +30,7 @@ It should be checked against the paper before any constant is relied on.
   average if SR ≥ 0.2.
 - F and N_c may be linearly interpolated as functions of c.
 
-## CAT16 matrix (Eq. 18)
+## 3. CAT16 matrix (Eq. 18)
 
 ```
 M16 = [[ 0.401288,  0.650173, -0.051461],
@@ -41,7 +42,7 @@ M16^-1 = [[ 1.86206786, -1.01125463,  0.14918677],
           [-0.01584150, -0.03412294,  1.04996444]]
 ```
 
-## Step 0: viewing-condition constants (computed once)
+## 4. Step 0: viewing-condition constants (computed once)
 
 ```
 [R_w, G_w, B_w] = M16 · [X_w, Y_w, Z_w]
@@ -59,7 +60,7 @@ A_w  = (2·R_aw + G_aw + B_aw/20 − 0.305) · N_bb
 
 N_bb diverges as Y_b → 0.
 
-## Per-sample steps
+## 5. Per-sample steps
 
 ```
 1. [R, G, B] = M16 · [X, Y, Z]
@@ -84,7 +85,7 @@ N_bb diverges as Y_b → 0.
 
 Hue quadrature H (Table A2) is not needed for UCS distances.
 
-## CAM16-UCS (Eqs. A3–A5)
+## 6. CAM16-UCS (Eqs. A3–A5)
 
 ```
 J' = 1.7·J / (1 + 0.007·J)
@@ -97,10 +98,11 @@ b' = M' · sin(h)
 Li et al. also give an optional power correction, ΔE = 1.41 · ΔE'^0.63,
 after Huang et al. (2015), as cited there. MCCP does not use it.
 
-### LCD and SCD variants (not in Li et al.)
+### 6.1 LCD and SCD variants (not in Li et al.)
 
-These come from Luo et al. (2006) via colour-science's
-`COEFFICIENTS_UCS_LUO2006`, given as (K_L, c₁, c₂):
+The constants for large and small colour differences (LCD and SCD) come from
+Luo et al. (2006) via colour-science's `COEFFICIENTS_UCS_LUO2006`. They are
+given as (K_L, c₁, c₂):
 
 | Variant | K_L | c₁ | c₂ |
 |---|---|---|---|
@@ -108,7 +110,7 @@ These come from Luo et al. (2006) via colour-science's
 | SCD | 1.24 | 0.007 | 0.0363 |
 | UCS | 1.00 | 0.007 | 0.0228 |
 
-General form (unverified against Luo 2006):
+General form (unverified against Luo et al. 2006):
 
 ```
 J'  = (1 + 100·c₁)·J / (1 + c₁·J)
@@ -116,7 +118,7 @@ M'  = ln(1 + c₂·M) / c₂
 ΔE' = sqrt((ΔJ'/K_L)² + Δa'² + Δb'²)
 ```
 
-## Test vector
+## 7. Test vector
 
 Li et al. give no full worked example. This vector is from colour-science's
 `XYZ_to_CAM16` docstring. It does not exercise the UCS step or the branch for

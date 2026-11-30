@@ -6,10 +6,10 @@ This note describes the disc used to inspect palettes. It is drawn by
 ## 1. Layout
 
 The disc consists of R concentric rings around a central circle. Each ring is
-divided into N equal cells, and each ring contains every colour of the palette
-once. The central circle is left as background, since cells near the centre
-would be too small to judge. Each ring is turned through half a cell relative
-to the ring inside it.
+divided into N equal cells, one for each of the N colours of the palette.
+The central circle is left as background, since cells near the centre would
+be too small to judge. Each ring is turned through half a cell relative to
+the ring inside it.
 
 With this offset, a cell in an interior ring borders six others: two in its
 own ring, two in the ring inside it and two in the ring outside it. Cells of
@@ -36,9 +36,8 @@ An arrangement is found by simulated annealing. Each step swaps two cells
 within one ring, which keeps every ring a permutation of the colours. The
 quantity minimised is the total shortfall: the sum over all pairs of the
 number of contacts by which the pair falls short of two. R is increased from
-the bound of equation (1) until a search reaches zero shortfall.
-The search uses fixed seeds, so the same palette always gives the same
-figure.
+the bound of equation (1) until a search reaches zero shortfall. The search
+uses fixed seeds, so the same palette always gives the same figure.
 
 The search is `ring_layout` in `cmapkit/mccp/figures.py`. The table gives the
 smallest R found in preliminary searches (three seeds of 150 000 steps each,
@@ -52,8 +51,8 @@ for each R). These values are not proved minimal.
 ## 4. Fixed rings
 
 The outer ring has the largest cells. It is set to the similar ordering of
-the palette ([design.md](design.md), Section 7), so that the most alike colours are
-compared at the largest size. Where the search allows, the innermost ring is
-set to the contrasting ordering. The search then arranges the remaining
-rings. The table above was computed without these two constraints, and with
-them one more ring may be needed.
+the palette ([design.md](design.md), Section 7), so that the most alike
+colours are compared at the largest size. Where the search allows, the
+innermost ring is set to the contrasting ordering. The search then arranges
+the remaining rings. The table above was computed without these two
+constraints, and with them one more ring may be needed.

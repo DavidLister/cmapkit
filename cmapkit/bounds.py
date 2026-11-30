@@ -192,7 +192,7 @@ def bounds_for(background, j_bg=None):
         background side of each calibration (white: 100 - light; black and
         #333333: dark - J' of the background), interpolated in background L*.
     On the three calibrated backgrounds this reproduces the measured tables.
-    Elsewhere it is an educated guess, and its source says so."""
+    Elsewhere it is an estimate, and its source says so."""
     cal = {k: (_lstar(k), _jbg(k), v) for k, v in SRGB_BOUNDS.items()}
     Lw, Jw, W = cal["#ffffff"]
     Lk, Jk, K = cal["#000000"]

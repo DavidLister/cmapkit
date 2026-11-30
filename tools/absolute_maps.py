@@ -5,6 +5,7 @@ Usage:
     python tools/absolute_maps.py build [NAME ...]    # docs/data/absolute_maps.json
     python tools/absolute_maps.py table [--tables DIR]
     python tools/absolute_maps.py order               # section 8 of the note
+    python tools/absolute_maps.py sweep               # section 8.3 of the note
     python tools/absolute_maps.py figures [--out DIR]
     python tools/absolute_maps.py variants            # section 6.4 of the note
     python tools/absolute_maps.py bounds              # section 4 of the note
@@ -12,13 +13,14 @@ Usage:
 
 build makes each candidate map from a helix of rising lightness
 (readable.helix) or another start (start_of), resampled to M points at equal
-steps, by rounds of readable.lengthen, and stores its points with the
-measures of readable.readability. The maps named are built in parallel; a
-map that starts from another waits for it. The recipes after heatB-n are
-those of docs/order-maps.md, whose trials and figures are made by
-tools/order_maps.py. The result is a local optimum and depends on the
-platform and the version of scipy, as that of tools/make_hdrmaps.py does.
-The four maps take a few minutes together.
+steps and lengthened by rounds of readable.lengthen. It stores the points of each map
+with the measures of readable.readability. The maps named are built in
+parallel; a map that starts from another waits for it. The recipes after
+heatB-n are those of docs/order-maps.md, whose trials and figures are made
+by tools/order_maps.py. The result is a local optimum and, as with
+tools/make_hdrmaps.py, depends on the platform and the version of scipy.
+The maps of docs/absolute-maps.md take a few minutes together; every recipe,
+some tens of minutes.
 
 variants repeats the trials of section 6.4 (normal vision alone, a larger
 lightness share, a narrower band, a margin) in parallel and prints their
@@ -49,9 +51,9 @@ the order cues of each map. sweep repeats the trials of section 8.3 (some
 minutes, in parallel) and stores them in docs/data/order_sweep.json, from
 which figures draws absolute_maps_order_sweep.png.
 
-ship copies the built maps into the package, as the families "neo",
-"neo" and "hdr" of cmapkit.hdrmaps (FAMILIES), with each map that is
-stored reversed turned end for end.
+ship copies the built maps into the package, as the families "neo" and
+"hdr" of cmapkit.hdrmaps (FAMILIES), and turns end for end each map that is
+stored reversed.
 
 The maps of cmapkit are labelled in bold.
 """
@@ -146,10 +148,10 @@ RECIPES = {
     "warm20-n": dict(tolerance=20.0, m=60, start="mpl:RdYlBu_r",
                      settings=dict(rise=None, warmth=0.01, warm_kinds=("normal",))),
     # Lengthened versions of common maps (docs/neo-maps.md): each starts from
-    # the map of matplotlib and keeps its conditions of the readable maps
-    # (distance-monotone and rising in lightness for every observer). "turns"
-    # gives the greatest turn at each stage of "m": the curve is first
-    # lengthened with free turns at 40 points and then smoothed and
+    # the map of matplotlib and is held to the conditions of the readable
+    # maps (distance-monotone and rising in lightness for every observer).
+    # "turns" gives the greatest turn at each stage of "m": the curve is
+    # first lengthened with free turns at 40 points and then smoothed and
     # lengthened with turns of at most 30 degrees at 60. turbo and jet, whose
     # lightness rises and falls, keep their form with the lightness free and
     # a locating tolerance of 20.
@@ -161,10 +163,10 @@ RECIPES = {
     # Diverging maps: the lightness rises to the place of its peak in the
     # original and falls after it, the range of J' of the original is kept,
     # and the map is locatable to 20. Light-to-dark sequential maps, on which
-    # darker and warmer both stand for more: built rising in lightness from
-    # the reversed original and stored reversed, with the original's range
-    # of J'. The peaks and ranges are those of the originals at equal steps
-    # of colour difference in normal vision.
+    # darker and warmer both stand for more, are built rising in lightness
+    # from the reversed original, with the original's range of J', and are
+    # stored reversed. The peaks and ranges are those of the originals at
+    # equal steps of colour difference in normal vision.
     **{f"neo-{n}": dict(tolerance=20.0, m=[40, 60], turns=[90.0, 30.0], start=f"mpl:{n}",
                         settings=dict(peak=peak, j_range=j))
        for n, peak, j in [("coolwarm", 0.495, (48.7, 91.2)), ("bwr", 0.555, (44.8, 99.8)),
@@ -186,10 +188,10 @@ TOLERANCES = (5.0, 10.0, 20.0)
 
 def start_of(spec, data=None):
     """The curve from which a map is lengthened, as sRGB (n, 3). `spec` is
-    the name of a stored map; "mpl:NAME", a map of matplotlib ("mpl:NAME!"
-    reversed); a list of colours, the corners of a polyline; a dict with
-    the key "waves", the settings of `wave`; or another dict, the settings
-    of readable.helix."""
+    one of: the name of a stored map; "mpl:NAME", a map of matplotlib, or
+    "mpl:NAME!", the same reversed; a list of colours, the corners of a
+    polyline; a dict with the key "waves", the settings of `wave`; any other
+    dict, the settings of readable.helix."""
     if isinstance(spec, str) and spec.startswith("mpl:"):
         import matplotlib
         name = spec[4:].rstrip("!")
@@ -394,7 +396,7 @@ def _plain(v):
 # for each, the shipped name and the recipe it is built by, and the note
 # that describes the family. loc5, which is nearly loc10 (it was refined
 # from it), is not shipped, and neither are the maps of docs/order-maps.md:
-# each is matched or exceeded in effective length by a neo map of similar
+# each is matched within 2, or exceeded, in effective length by a neo map of similar
 # appearance (docs/neo-maps.md, Section 5.4).
 NEO_GROUPS = {
     "sequential": ["neo-viridis", "neo-cividis", "neo-plasma", "neo-magma", "neo-inferno",
@@ -443,8 +445,9 @@ def candidate(name, n=None):
 
 
 def table_of(name, n=1024, tables=None):
-    """n colours of a map at equal steps of the data; with n None, the 4096
-    entries of the maps of cmapkit."""
+    """n colours of a map at equal steps of the data. With n None, a map of
+    cmapkit gives its 4096 entries and a map of matplotlib 1024; a published
+    table (batlow, CET-L20) is returned at its own length whatever n is."""
     if name in RECIPES:
         return candidate(name, n)
     if name in ("path10", "path20", "hdr-10", "hdr-20", "hdr-u", "hdr-u20", "hdr-u10"):
@@ -675,8 +678,10 @@ def _sweep_one(job, rounds=60):
 
 
 def sweep():
-    """Section 8.3: for each design, required heat rise per step and start,
-    the longest map met; stored in docs/data/order_sweep.json."""
+    """The trials of section 8.3: a map lengthened for each design, start
+    and required rise of the heat index per step. The results are stored in
+    docs/data/order_sweep.json, and for each design and rise the longest
+    map whose conditions are met is printed."""
     from multiprocessing import Pool
     jobs = [(d, k, w) for d in SWEEP_STARTS for k in range(len(SWEEP_STARTS[d]))
             for w in SWEEP_WARMTH]
@@ -755,10 +760,11 @@ def order_table(names=None):
 
 
 def order_figure(path, names=None, width=1024, height=22, gap=16, label=150, cue=230):
-    """For each map of `names` (ORDER_MAPS if None), four colour bars (normal and simulated
-    protan, deutan and tritan vision) and, at the right, the path of the
-    map in the plane of L* (across) and the heat index (up), drawn in the
-    map's own colours for normal vision and in grey for the others."""
+    """For each map of `names` (ORDER_MAPS if None), four colour bars
+    (normal and simulated protan, deutan and tritan vision) and, at the
+    right, the path of the map in the plane of L* (across) and the heat
+    index (up), drawn in the map's own colours for normal vision and in grey
+    for the others."""
     from matplotlib.collections import LineCollection
     from hdrmaps_figures import _axes, _pixel_figure, simulate
     names = names or ORDER_MAPS

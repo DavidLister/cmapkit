@@ -1,36 +1,41 @@
 # Colour maps for images of high dynamic range
 
-This note describes the subpackage `cmapkit.hdrmaps`: what its colour maps
-are for, and how the hdr maps hdr-10 and hdr-20 (named path10 and path20
-in version 0.1.0, names that are still accepted) are made, how they compare
-with established maps, and their limits. Section 8 shows how to use the
-maps. The other shipped maps are described in [neo-maps.md](neo-maps.md)
-(neo: common maps lengthened) and [absolute-maps.md](absolute-maps.md)
-(hdr-u, hdr-u20 and hdr-u10: hdr maps whose colours are unique, so that a
-value can be read); [order-maps.md](order-maps.md) describes maps ordered
-by warmth, which are not shipped.
+The subpackage `cmapkit.hdrmaps` gives colour maps for images of high
+dynamic range. This note states their purpose, and gives the construction,
+the comparison with established maps and the limits of the hdr maps hdr-10
+and hdr-20 (named path10 and path20 in version 0.1.0; those names are still
+accepted). Section 8 gives the interface. The other shipped maps are
+described in [neo-maps.md](neo-maps.md) (neo: common maps lengthened) and
+[absolute-maps.md](absolute-maps.md) (hdr-u, hdr-u20 and hdr-u10: hdr maps
+whose colours are unique, so that a value can be read from the colour);
+[order-maps.md](order-maps.md) describes maps ordered by warmth, which are
+not shipped.
 
-![The shipped maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](img/hdrmaps.png)
+![The five hdr maps and three references, as seen in normal vision and in simulated protan, deutan and tritan vision](img/hdrmaps.png)
 
 ## 1. Purpose
 
 Some images hold detail at many levels of the signal at once. A scanning
 electron micrograph, for example, may show a bright flake on a dark
 substrate, with faint contrast inside the flake and inside the substrate.
-Shown through a grey map, or through a monotone map such as viridis, the
-detail at each level gets only the small part of the map's colour range
-that falls at that level.
+Shown through a grey map, or through a monotone map (one whose lightness
+rises steadily) such as viridis, the detail at each level gets only the
+small part of the map's colour range that falls at that level.
 
 A colour map is a curve through a colour space, traversed as the data run
 from their least to their greatest value. Its length L, the sum of the
 colour differences along it, measured here in CAM16-UCS (Li et al. 2017),
 is the total contrast it can give the data; Bujack et al. (2018) call it
 the map's discriminative power. A monotone map is short: grey is 107 long,
-viridis 132 (Section 6). A map can be made longer only by letting it wind
-through the colour space, giving up the steady rise of lightness that makes
-a monotone map easy to read.
+viridis 132 (Section 6). With its lightness still rising, a map can be made
+somewhat longer by bending through the hues: to 201 with colours that never
+recur (hdr-u) and to 330 with colours that recur only within a colour
+difference of 10 (hdr-u10; [absolute-maps.md](absolute-maps.md)). A much
+longer map must wind through the colour space, giving up the steady rise of
+lightness that makes a monotone map easy to read.
 
-The maps of this subpackage are long, winding maps with three properties:
+hdr-10 and hdr-20, the maps described here, are long, winding maps with
+three properties:
 
 - uniform: equal steps in the data give equal colour differences, for
   observers of normal vision and for simulated protan, deutan and tritan
@@ -42,14 +47,15 @@ The maps of this subpackage are long, winding maps with three properties:
 
 ## 2. An earlier approach
 
-The first maps tried repeated the lightness several times over the range,
+The first maps tried cycled the lightness several times over the range,
 with a steady turn of hue to tell the cycles apart. A rounded sawtooth of
 four cycles is 684 long, but its curve turns back on itself by up to 159°
 at each peak, so that the map reverses over a few steps there. Its least
-separation (defined in Section 6) is nearly zero for protan and deutan
-observers: to them, values a cycle apart look the same. Its worst speed
-ratio p95/p5 is 6.5. The approach was abandoned, and its code (the module
-`cmapkit/hdrmaps/maps.py`) was removed after commit bf54cd9.
+separation is nearly zero for protan and deutan observers, to whom values a
+cycle apart look the same, and its worst speed ratio p95/p5 is 6.5 (both
+measures are defined in Section 6). The approach was abandoned, and its
+code (the module `cmapkit/hdrmaps/maps.py`) was removed after commit
+bf54cd9.
 
 ## 3. Scaling and noise
 
@@ -61,13 +67,14 @@ Gaussian blur of s pixels. The range of the data in units of the noise is
 
 $$D(s) = 1 / \sigma(s). \tag{1}$$
 
-σ(0) is estimated from the image by the method of Immerkær (1996): the image
-is filtered with the 3 × 3 mask that is the outer product of (1, −2, 1) with
-itself, which removes planes and nearly removes smooth signal, and the
-median absolute response gives the noise with little influence from edges.
-Pixels whose 3 × 3 neighbourhood is constant, or touches the least or
-greatest value of t (as clipped regions do), are left out, since regions
-without noise would pull the median towards zero. For white noise σ(s) = σ(0) ‖k_s‖, where ‖k_s‖ is the root sum of squares of
+σ(0) is estimated from the image by the method of Immerkær (1996). The
+image is filtered with the 3 × 3 mask formed as the outer product of
+(1, −2, 1) with itself, which removes planes and nearly removes smooth
+signal, and the median absolute response gives the noise with little
+influence from edges. Pixels whose 3 × 3 neighbourhood is constant, or
+touches the least or greatest value of t (as clipped regions do), are left
+out, since regions without noise would pull the median towards zero. For
+white noise σ(s) = σ(0) ‖k_s‖, where ‖k_s‖ is the root sum of squares of
 the blur kernel.
 
 ## 4. Length of a map
@@ -82,8 +89,8 @@ $$L = T\,D(s), \tag{2}$$
 
 and L / T is the number of noise steps the map shows across the range. Below
 T the map wastes detail present in the data; above it the grain of the
-noise is plainly visible. T = 3 is used throughout. It is a provisional
-value and has not been measured (Section 7).
+noise is plainly visible. We take T = 3 throughout, a provisional value
+that has not been measured (Section 7).
 
 Equation (2) is read in either direction. For an image and a blur it gives
 the length; for a map of given length it gives the blur. For an image with
@@ -94,24 +101,26 @@ suits an image whose detail is larger than the blur it needs.
 
 The blur is not applied by default. It changes the image, and in a
 scientific image the change can be taken for structure. Without it the
-noise is shown at L σ(0) rather than T, but the eye averages neighbouring
-pixels, so that when the image is viewed at a scale at which single pixels
-are not resolved the map still shows detail at every level. Equation (2)
-then serves to judge how plainly the noise will show, and the matched blur
-is available when it is wanted.
+noise is shown at L σ(0) rather than T. The eye, however, averages
+neighbouring pixels, so that when the image is viewed at a scale at which
+single pixels are not resolved the map still shows detail at every level.
+Equation (2) then serves to judge how plainly the noise will show, and the
+matched blur is available when wanted.
 
 ## 5. Construction
 
-Each shipped map is made in four stages by `tools/make_hdrmaps.py`, which
-gives every setting.
+hdr-10 and hdr-20 are each made in four stages by `tools/make_hdrmaps.py`,
+which gives every setting.
 
 1. Palette. MCCP chooses N colours (N = 10 or 20) with its closest pair as
-   distinct as it can make them, in image mode: within the lightness floor
-   and ceiling by hue calibrated for MCCP ([calibration.md](calibration.md)),
-   carried over to a mid-grey surround, with protan and deutan observers
-   guaranteed 0.6 of the separation and tritan 0.2.
-2. Order. The colours are put in the order of a short open path (nearest
-   neighbour from several starts, then 2-opt), from the darker end.
+   distinct as it can make them. It runs in image mode, in which the
+   lightness floor and ceiling by hue calibrated for MCCP
+   ([calibration.md](calibration.md)) are carried over to a mid-grey
+   surround. Protan and deutan observers are guaranteed 0.6 of the
+   separation and tritan observers 0.2.
+2. Order. The colours are put in the order of a short open path, from the
+   darker end. The path is found by nearest neighbour from several starts,
+   then shortened by 2-opt, which reverses segments of it.
 3. Curve. The polyline through the colours is resampled to M points at
    equal steps of colour difference (M = 40 or 70).
 4. Optimisation. The points are moved to satisfy the conditions below, in
@@ -132,47 +141,52 @@ $$|u_i^o - u_j^o| \ge p_o\,\rho\,\sin(\min(a_{ij}/\rho,\ \pi/2)) \quad (|i - j| 
 
 $$(1 - b)\,\ell_o \le |u_{i+1}^o - u_i^o| \le (1 + b)\,\ell_o, \qquad \ell_o \ge q_o\,\ell, \tag{5}$$
 
-together with the lightness floor and ceiling and the sRGB cube. Equation
-(3) makes the map uniform in normal vision. The right side of (4) is the
-chord of a circle of diameter ρ spanning the arc a_ij, up to a quarter turn,
-and ρ beyond: parts of the curve far apart along it stay ρ apart, and
-nearby parts may approach no closer than on that circle, so that the curve
-cannot turn more sharply. This is a discrete form of the thickness of a
-curve (Gonzalez and Maddocks 1999). Equation (5) holds each colour-deficient
-observer's steps within the fraction b of a step ℓ_o of its own, so that its
-speed varies by no more than (1 + b)/(1 − b), and at least q_o times the
-normal step. Equal steps for every observer at once cannot be had in
-general: a direction has two degrees of freedom, and fixed ratios of speed
-for three other observers are three conditions on it.
+together with the lightness floor and ceiling and the sRGB cube. Here ℓ is
+the step in normal vision and ρ the thickness of the curve; b, ℓ_o and q_o
+are defined with (5) below. Equation (3) makes the map uniform in normal
+vision. The right side of (4) is the chord of a circle of diameter ρ
+spanning the arc a_ij, up to half a turn, and ρ beyond. Parts of the
+curve far apart along it therefore stay ρ apart, and nearby parts may
+approach no closer than on that circle, so that the curve cannot turn more
+sharply. This is a discrete form of the thickness of a curve (Gonzalez and
+Maddocks 1999). Equation (5) holds each colour-deficient observer's steps
+within the fraction b of a step ℓ_o of its own, so that its speed varies by
+no more than (1 + b)/(1 − b), and holds ℓ_o at least q_o times the normal
+step. Equal steps for every observer at once cannot be had in general: a
+direction has two degrees of freedom, and fixed ratios of speed for three
+other observers are three conditions on it.
 
 The conditions are met by sequential linear programming in a trust region.
-Each linear programme may violate them, each condition at its own penalty,
-so that a start that does not meet them can still move. With ℓ fixed the
-thickness ρ is maximised; with ρ fixed the step ℓ, and so the length, is
-maximised. The stages of both maps begin with q_o alone (no band), which
-leaves the deficient observers' steps uneven. A narrow band asked at once
-of such a curve folds it, so hdr-10 is brought to b = 0.1 through bands of
-0.3, 0.2 and 0.15, with ℓ fixed. hdr-20 is held at ρ = 9 with b = 0.15,
-then lengthened with b = 0.2. The build checks that (3) and (5) hold at the
-points of each map, with the band of its last stage; the measured step
-ratios are 1.22 for hdr-10 and 1.50 for hdr-20, the limits of their bands.
+Each linear programme may violate the conditions, at a penalty set for
+each, so that a start that does not meet them can still move. With ℓ fixed
+the thickness ρ is maximised; with ρ fixed the step ℓ, and so the length,
+is maximised. The stages of both maps begin with q_o alone (no band), which
+leaves the deficient observers' steps uneven. Imposing a narrow band on
+such a curve in one stage folds it, so hdr-10 is brought to b = 0.1
+through bands of 0.3, 0.2 and 0.15, with ℓ fixed. hdr-20 is held at
+ρ = 9 with b = 0.15, then lengthened with b = 0.2. The build checks that
+(3) and (5) hold at the points of each map, with the band of its last
+stage; the measured step ratios are 1.22 for hdr-10 and 1.50 for hdr-20,
+the limits of their bands.
 
 For protan and deutan observers the simulated colours lie nearly on a
 surface, spanned by lightness and a blue to yellow axis, so that in their
 view the map is a curve in a plane. A curve in a plane cannot pass through
 itself without its thickness first falling to zero, so the optimiser cannot
-undo a crossing in their view that is present in the start. For hdr-20 the
+undo a crossing that is present in their view at the start. For hdr-20 the
 palette is therefore ordered by the larger of the protan and deutan
-distances, rather than by the normal ones: a path that is short in a plane
-does not cross itself. hdr-10 uses MCCP's priorities in (4), 0.6 for protan
-and deutan and 0.2 for tritan. hdr-20 uses 0.7 and 0.6, since at its
-thickness MCCP's would guarantee tritan a separation of only about 1.4.
+distances, rather than by the normal ones, since a path that is short in a
+plane does not cross itself. In the separation condition (4), hdr-10 uses
+MCCP's priorities, 0.6 for protan and deutan and 0.2 for tritan. hdr-20
+uses 0.7 and 0.6, since at its thickness MCCP's would guarantee tritan a
+separation of only about 1.4.
 
 ## 6. Results
 
 The measures (`cmapkit.hdrmaps.assess`) are the length L; the speed, in
 colour difference per unit of data averaged over windows of 1/64 of the
-range, given by its ratios p95/p5 and max/min; and the separation, the
+range, given by the ratio p95/p5 of its 95th to its 5th percentile and the
+ratio max/min of its greatest to its least value; and the separation, the
 least colour difference between parts of the map at least 10 % of the range
 apart. A perfectly uniform map has speed ratios of 1.
 
@@ -191,18 +205,19 @@ The worst ratio and the least separation are taken over the four observers.
 J' is the lightness of CAM16-UCS under these viewing conditions, in which
 white is 100 and black 18. The table is printed by `tools/hdrmaps_table.py`;
 the rows for batlow and CET-L20 need their published tables, which are not
-distributed with cmapkit. The references are cividis (Nuñez et al. 2018), viridis (Smith and van der
-Walt 2015), batlow (Crameri et al. 2020), CET-L20 (Kovesi 2015) and turbo
-(Mikhailov 2019). For every observer, hdr-10 is 2.5 to 2.9 times as long as
-cividis and hdr-20 4.6 to 6.3 times. hdr-10 is more uniform than every
-reference, grey included. hdr-20 is less uniform than cividis by p95/p5,
-though not by max/min, and more uniform than the others. Their separations are lower than those of the monotone maps,
-whose separation is about a tenth of their length by construction. A
-separation above T = 3 means that two parts of the map at least 10 % of the
-range apart differ in colour by more than one standard deviation of the
-noise as the map shows it. Single pixels from the two parts can still be
-confused; the means of regions a few pixels across differ by several
-standard deviations of their noise.
+distributed with cmapkit. The references are cividis (Nuñez et al. 2018),
+viridis (Smith and van der Walt 2015), batlow (Crameri et al. 2020),
+CET-L20 (Kovesi 2015) and turbo (Mikhailov 2019). For every observer,
+hdr-10 is 2.5 to 2.9 times as long as cividis and hdr-20 4.6 to 6.3 times.
+hdr-10 is more uniform than every reference, grey included. hdr-20 is less
+uniform than cividis by p95/p5, though not by max/min, and more uniform
+than the others. Their separations are lower than those of the monotone
+maps, whose separation is about a tenth of their length by construction. A
+separation above the threshold T = 3 of Section 4 means that two parts of
+the map at least 10 % of the range apart differ in colour by more than one
+standard deviation of the noise as the map shows it. Single pixels from
+the two parts can still be confused; the means of regions a few pixels
+across differ by several standard deviations of their noise.
 
 The figure below shows the speed directly. In each band the data rise from
 left to right and carry a sine of constant amplitude, 0.01 of the range,
@@ -217,17 +232,18 @@ periods. In the strips of shortest period it averages the sine away, as it
 averages the noise of an image, and sees the mean colour; in those of
 longest period the sine is a slow change that it hardly notices. The
 periods at which this happens depend on the display and the distance from
-it. The bands are 2048 pixels wide. The figure is drawn by
-`tools/hdrmaps_figures.py`, with the one at the head of this note, and
-should be viewed at full size.
+it. The bands are 2048 pixels wide. `tools/hdrmaps_figures.py` draws this
+figure and the one at the head of this note; it should be viewed at full
+size.
 
 ![Small differences shown by each map: a ramp carrying a sine of constant amplitude, in strips of shorter period from the top of each band](img/hdrmaps_ripple.png)
 
-In normal vision alone the same construction gives much longer maps: about
-860 at N = 50 and 1900 at N = 200. For protan and deutan observers these
-maps cross themselves, and they are not shipped. Maps made from palettes of
-50 colours with the colour-deficient observers also cross themselves for
-protan and deutan observers, from either order of Section 5.
+Built for normal vision alone, the same construction gives much longer
+maps: about 860 at N = 50 and 1900 at N = 200. For protan and deutan
+observers these maps cross themselves, and they are not shipped. Maps made
+from palettes of 50 colours with the colour-deficient observers included
+also cross themselves for protan and deutan observers, whether the palette
+is ordered by the normal or by the protan and deutan distances (Section 5).
 
 ## 7. Limitations
 
@@ -246,8 +262,8 @@ protan and deutan observers, from either order of Section 5.
 - The optimum is local, and sensitive to the settings of the construction
   and to the linear programming solver: in a trial of hdr-20 with ρ = 10 in
   place of 9 (and slightly different priorities), the protan and deutan
-  separation fell to zero. The shipped maps were built
-  with scipy's HiGHS solver on Linux. `tools/make_hdrmaps.py` checks its
+  separation fell to zero. hdr-10 and hdr-20 were built with scipy's HiGHS
+  solver on Linux. `tools/make_hdrmaps.py` checks its
   result against conditions (3) and (5) and against targets (worst p95/p5
   at most 1.7, separation at least 3), and writes nothing if they are
   missed.
@@ -262,9 +278,9 @@ protan and deutan observers, from either order of Section 5.
   (protan), are close to the target of 3 and rest on the priorities given
   to the deficient observers.
 - When asked to, `render` matches the blur to the map's length in normal
-  vision. An observer for whom the map is longer sees more noise: hdr-20 is 617 long
-  for tritan vision against 594, so that tritan observers see the noise at
-  about 3.1 rather than 3.
+  vision. An observer for whom the map is longer sees more noise. hdr-20 is
+  617 long for tritan vision against 594, so that tritan observers see the
+  noise at about 3.1 rather than 3.
 - The simulation of colour vision is a model (Machado et al. 2009); the
   maps have not been checked by colour-deficient observers.
 

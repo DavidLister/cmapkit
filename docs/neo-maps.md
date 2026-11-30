@@ -1,9 +1,9 @@
 # Lengthened versions of common colour maps
 
-Status: exploratory. The maps described here are shipped in
-cmapkit.hdrmaps as the family "neo". They use the construction and the
-measures of [absolute-maps.md](absolute-maps.md) and
-[order-maps.md](order-maps.md), which are cited below as the earlier notes.
+Status: exploratory. The maps of this note are shipped in cmapkit.hdrmaps
+as the family "neo". They use the construction and the measures of
+[absolute-maps.md](absolute-maps.md) and [order-maps.md](order-maps.md),
+referred to below as the earlier notes.
 The author has compared them with their originals on images from the
 author's own work and judged them improvements; no study of readers
 supports them.
@@ -14,50 +14,54 @@ supports them.
 
 The earlier notes built long maps from helices and found that one of them,
 `heatA-n`, which started from cividis, was preferred to cividis by one
-observer in informal blind trials. This note applies the same construction
-to sixteen maps in common use to obtain for each a map of the same
-appearance and greater length: seven sequential maps (viridis, cividis,
-plasma, magma, inferno and jet of matplotlib, and turbo; Sections 2 to 4),
-five diverging maps (coolwarm, bwr, RdBu, RdYlBu and PuOr) and four
-light-to-dark maps (YlOrRd, OrRd, PuRd and RdPu; Section 5). The new maps
-are named by the prefix `neo-`.
+observer in informal blind trials. Here the same construction is applied
+to sixteen maps in common use, to give for each a map of the same
+appearance and greater length. They are seven sequential maps (viridis,
+cividis, plasma, magma, inferno and jet of matplotlib, and turbo; Sections
+2 to 4), five diverging maps (coolwarm, bwr, RdBu, RdYlBu and PuOr) and
+four light-to-dark maps (YlOrRd, OrRd, PuRd and RdPu; Section 5). The new
+maps carry the prefix `neo-`.
 
-Length is measured as in the earlier notes: the length of the path of the
-map in lightness-weighted CAM16-UCS, which is the number of just-noticeable
-steps the map holds, up to a constant. It is the dynamic range of the map in
-the sense that matters for reading an image. Because a path that zigzags
-gains length without helping the reading of values more than a step or two
-apart (order-maps.md, Section 5.1), the effective length L_e at a tolerance
-of 5, the length of the straight map with the same mean reading error, is
-the figure of merit used here.
+Length is measured as in the earlier notes, as the length of the path of
+the map in lightness-weighted CAM16-UCS. Up to a constant it is the number
+of just-noticeable steps the map holds, and so the dynamic range of the map
+in the sense that matters for reading an image. A path that zigzags gains
+length without helping to read values more than a step or two apart
+(order-maps.md, Section 5.1). The figure of merit used here is therefore
+the effective length L_e at a tolerance of 5, the length of the straight
+map with the same mean reading error.
 
 ## 2. Construction
 
-Each map is the curve of its original, resampled to 40 points at equal
-steps of colour difference and lengthened by `readable.lengthen` under the
-conditions of the readable maps of the earlier note: the map is
-distance-monotone and rises in lightness for normal vision and for the
-simulated protan, deutan and tritan observers, and its steps are equal in
-normal vision and within the band of ±30 per cent for the other observers.
-In a second stage the curve is resampled to 60 points and lengthened again
-with the turn at each point limited to 30°, which removes the zigzag that
-the first stage produces. The two stages give longer maps than the second
-alone for viridis and cividis (by 9 and 20 per cent), and maps of about the
-same length for the other three. The construction is local: it moves the curve
-of the original to the nearest longer curve that meets the conditions, and
-the hues of the original are kept in their order.
+Each map starts as the curve of its original, resampled to 40 points at
+equal steps of colour difference. `readable.lengthen` lengthens it under
+the conditions of the readable maps of absolute-maps.md. For normal vision
+and for the simulated protan, deutan and tritan observers, the map is
+distance-monotone (its colours grow steadily more different from any one
+of its colours in both directions along it) and rises in lightness. Its
+steps are equal in normal vision and within a band of ±30 per cent for the
+other observers. In a second stage the curve is resampled to 60 points and
+lengthened again with the turn at each point limited to 30°, which removes
+the zigzag that the first stage produces. The two stages give longer maps
+than the second alone for viridis and cividis (by 9 and 20 per cent), and
+maps of about the same length for plasma, magma and inferno. The construction is
+local: it moves the curve of the original to the nearest longer curve that
+meets the conditions, and so keeps the hues of the original in their
+order.
 
-No warmth condition is applied. In trials with the heat index required to
-rise for normal vision, as in `heatA-n`, the maps were shorter in every case
-(by 1 to 24 per cent) and magma and inferno lost the fall of the heat index
-from red to pale yellow that gives them their appearance.
+No warmth condition is applied. In trials with the heat index (the measure
+of warmth used in order-maps.md) required to rise for normal vision, as in
+`heatA-n`, the maps were shorter in every case (by 1 to 24 per cent), and
+magma and inferno lost the fall of the heat index from red to pale yellow
+that gives them their appearance.
 
 turbo and jet rise and then fall in lightness and are not
-distance-monotone. Their neo versions keep that form: the lightness is left
-free and the map is made locatable to a tolerance of 20 (absolute-maps.md,
-Section 3), as turbo and jet are in normal vision (32 and 51) but not for
-the colour-deficient observers (4.9 and 0.5). The distance-monotone version
-of turbo did not meet the conditions.
+distance-monotone. Their neo versions keep that form. The lightness is left
+free, and the map is made locatable to a tolerance of 20, which means that
+no two places of the map further apart than 20 have colours closer than 20
+(absolute-maps.md, Section 3). turbo and jet meet this in normal vision
+(32 and 51) but not for the colour-deficient observers (4.9 and 0.5). The
+distance-monotone version of turbo did not meet the conditions.
 
 ## 3. Results
 
@@ -65,9 +69,9 @@ Table 1 gives, for each map and its neo version, the length L and the
 effective length L_e in normal vision and for the observer who sees each
 least, the gain in the least effective length, the spread of the step
 (the ratio of the 95th to the 5th percentile of the colour difference per
-unit of data, the worst over the observers), the range of J' in normal
-vision, and the least locating tolerance δ0 ("none" for a distance-monotone
-map).
+unit of data, the worst over the observers), the range of J' (the
+lightness of CAM16-UCS) in normal vision, and the least locating tolerance
+δ0 ("none" for a distance-monotone map).
 
 Table 1. The seven sequential maps and their neo versions.
 
@@ -88,37 +92,40 @@ Table 1. The seven sequential maps and their neo versions.
 | jet | 262 | 223 | 197 | 132 |  | 6.47 | 28 to 96 | 0.5 |
 | neo-jet | 304 | 260 | 300 | 238 | +80% | 1.86 | 21 to 97 | 20.0 |
 
-Every neo map is longer than its original in normal vision and for every
-observer, by 8 to 52 per cent in L_e for normal vision and by 5 to 109 per
-cent for the observer who sees it least. neo-cividis (145; 116) is close to
-`heatA-s` (140; 105), its counterpart with the warmth condition, and longer
-for every observer. The steps of the neo maps are also more even for the
-colour-deficient observers: the spread is near the bound of 1.86 that the
-band of ±30 per cent allows, where plasma reaches 4.06, jet 6.47 and turbo 11.83.
-cividis is the exception: it was designed to appear nearly the same to
-normal and deutan observers (Nuñez et al. 2018), and its spread rises from
-1.38 to 1.81.
+Each of the seven neo maps is longer than its original in normal vision and
+for every observer, by 8 to 52 per cent in L_e for normal vision and by 5
+to 109 per cent for the observer who sees it least. neo-cividis, with
+effective lengths of 145 in normal vision and 116 for the least observer,
+is close to `heatA-s` (140 and 105), its counterpart with the warmth
+condition, and longer for every observer. The steps of the neo maps are
+also more even for the colour-deficient observers. Their spread is near the
+bound of 1.86 that the band of ±30 per cent allows, where plasma reaches
+4.06, jet 6.47 and turbo 11.83. cividis is the exception: it was designed
+to appear nearly the same to normal and deutan observers (Nuñez et al.
+2018), and its spread rises from 1.38 to 1.81.
 
 Part of the gain of viridis, cividis and plasma comes from a wider range of
 lightness: their originals stop short of black and white, and the neo
-versions extend the range by 10 to 16 units of J'. Lengthened with the
+versions extend the range by 8 to 15 units of J'. Lengthened with the
 range of J' held to that of the original (the setting `j_range` of
-`lengthen`), the three reach effective lengths of 142 (108), 139 (111) and
-145 (112), so that about half of the gain of viridis and most of that of
-cividis and plasma come from the path and not from the range. magma and
+`lengthen`), the three reach effective lengths of 142, 139 and 145 in
+normal vision (108, 111 and 112 for the least observer), so that about
+half of the gain of viridis and most of that of cividis and plasma come
+from the path and not from the range. magma and
 inferno already span the range and gain by the path alone.
 
 ## 4. Appearance
 
-The neo maps keep the sequence of hues of their originals (the figure
-above, and docs/img/neo_maps_ripple.png, a ramp with a ripple through each
-map). The added length appears as changes of chroma and small departures of
-hue along the way: neo-viridis passes through a saturated teal and a
-yellow-green, neo-cividis through a neutral grey and a pale orange,
-neo-plasma and neo-magma through a greyer mauve before a brighter rose. The
-ends of viridis, cividis and plasma are darker and lighter than those of the
-originals. neo-turbo is darker at both ends, and its middle passes through
-a pale cyan and a pale yellow-green where turbo is a saturated green. The
+The neo maps keep the sequence of hues of their originals (the figure at
+the head of this note, and docs/img/neo_maps_ripple.png, a ramp with a
+ripple through each map). The added length appears as changes of chroma
+and small departures of hue along the way: neo-viridis passes through a
+saturated teal and a yellow-green, neo-cividis through a neutral grey and a
+pale orange, neo-plasma and neo-magma through a greyer mauve before a
+brighter rose. The dark ends of neo-viridis, neo-cividis and neo-plasma
+are darker, and their light ends lighter, than those of the originals.
+neo-turbo is darker at both ends, and its middle passes through a pale
+cyan and a pale yellow-green where turbo is a saturated green. The
 colour-deficient observers see much the same sequence in the two maps, but
 in turbo two distant parts of the map come within 4.9 of each other for
 them, and in neo-turbo no closer than 19.9.
@@ -128,13 +135,15 @@ turbo was designed as a smoother jet with the same sequence of hues
 construction moves each map only to the nearest longer curve that meets the
 conditions. The mean colour difference between corresponding places of
 neo-jet and neo-turbo is 12.9 (the greatest 16.5), against 14.5 between jet
-and turbo. neo-jet is the longer, 300 (238) in effective length against
-275 (210). It differs from neo-turbo in a violet at the blue end, a
-greyer teal and a paler middle in place of the saturated green, and an end
-of dark crimson near black where neo-turbo ends in a lighter red. jet
-itself, with steps that vary sixfold for the colour-deficient observers
-and two places that they see as the same colour (δ0 of 0.5), gains the
-most of the seven.
+and turbo. neo-jet is the longer, with effective lengths of 300 in normal
+vision and 238 for the least observer, against 275 and 210. It differs from
+neo-turbo in a violet at the blue end, a greyer teal and a paler middle in
+place of the saturated green, and an end of dark crimson near black where
+neo-turbo ends in a lighter red. jet itself, with steps that vary sixfold
+for the colour-deficient observers and two places that they see as the
+same colour (δ0 of 0.5), gains the most of the seven in normal vision (52
+per cent); for the least observer turbo gains more (109 against 80 per
+cent).
 
 ## 5. Diverging and light-to-dark maps
 
@@ -143,25 +152,26 @@ most of the seven.
 A diverging map rises in lightness from one end to a light middle and falls
 to the other end, with a cool hue on one side and a warm one on the other.
 Its two ends have similar lightness, and no such map is distance-monotone
-for every observer. Built under that condition, the neo versions were
+for every observer. Built to be distance-monotone, the neo versions were
 shorter than their originals (101 to 138 against 145 to 196 in normal
 vision). They are therefore made locatable to a tolerance of 20, as
-neo-turbo is, a tolerance that bwr (8.4) and RdBu (20.3) barely meet or miss
-for the worst observer and coolwarm (42.6), RdYlBu (33.4) and PuOr (23.8)
-exceed. The lightness is made to rise up to the place of its peak in the
-original, measured at equal steps of colour difference in normal vision,
-and to fall after it (the setting `peak` of `lengthen`), and it is held
-within the range of J' of the original (`j_range`). Without that range the
-maps were a further 9 to 44 per cent longer in effective length, but their ends became nearly
-black and their middles gained yellow and cyan, so that neo-coolwarm, for
-example, looked more like a rainbow than like coolwarm.
+neo-turbo is. For the worst observer, RdBu (20.3) barely meets this
+tolerance and bwr (8.4) misses it, while coolwarm (42.6), RdYlBu (33.4) and
+PuOr (23.8) exceed it. The lightness is made to rise up to the place of its
+peak in the original, measured at equal steps of colour difference in
+normal vision, and to fall after it (the setting `peak` of `lengthen`). It
+is also held within the range of J' of the original (`j_range`). Without
+that range the maps were a further 9 to 44 per cent longer in effective
+length, but their ends became nearly black and their middles gained yellow
+and cyan, so that neo-coolwarm, for example, looked more like a rainbow
+than like coolwarm.
 
 The light-to-dark maps are the sequential maps of Brewer's ColorBrewer
 (Harrower and Brewer 2003) whose light end is pale and whose dark end is a
 deep red or purple, so that on a white background the darker and the
-warmer colour both stand for the higher value. Each is built rising in
-lightness from the reversed original, under the conditions of Section 2
-with the range of J' of the original held, and stored reversed. Without
+warmer colour both stand for the higher value. Each is built from the
+reversed original, rising in lightness, under the conditions of Section 2
+with the range of J' of the original held, and is stored reversed. Without
 the range held they were a further 2 to 24 per cent longer, with dark ends
 near black.
 
@@ -196,8 +206,8 @@ effective length in normal vision, and 21 to 38 per cent longer for the
 observer who sees each least. The light-to-dark maps gain 41 to 46 per cent
 in normal vision and 18 to 39 per cent for the least observer. As for the
 sequential maps, the steps become nearly even for every observer. The
-price, for coolwarm, RdYlBu and PuOr, is a smaller locating tolerance than
-the original's.
+price, for coolwarm, RdYlBu and PuOr, and slightly for RdBu, is a smaller
+locating tolerance than the original's.
 
 ### 5.3 Appearance
 
@@ -218,9 +228,9 @@ places, about as much as their originals (6.7).
 
 ### 5.4 The maps of order-maps.md
 
-The maps that order-maps.md built to show order by warmth are each matched
-or exceeded in effective length by a neo map of similar appearance, and are
-no longer shipped. Table 3 pairs them.
+For each map that order-maps.md built to show order by warmth, a neo map
+of similar appearance matches its effective length within 2 or exceeds it,
+and the maps of order-maps.md are no longer shipped. Table 3 pairs them.
 
 Table 3. The maps of order-maps.md and the neo maps that replace them, with
 the effective length in normal vision and for the least observer.
@@ -246,12 +256,12 @@ value has not been tested (order-maps.md, Section 12).
 The construction finds local optima, and other starts or settings may give
 longer maps (the spread between starts in the earlier note was up to a
 quarter). The peaks and ranges of lightness of Section 5 are taken from the
-originals and were not varied. The measures are those of the simulated observers of Machado et
-al. (2009), whose tritan model is the weakest. The effective length assumes
-a matching tolerance of 5, whose realism is the first unresolved question
-of order-maps.md. The neo maps have not been compared with their originals
-in the blind trials of `tools/blind_compare.py`, which is the test that
-would show whether they are preferred.
+originals and were not varied. The measures rest on the simulated observers
+of Machado et al. (2009), whose tritan model is the weakest. The effective
+length assumes a matching tolerance of 5, whose realism is the first
+unresolved question of order-maps.md. The neo maps have not been compared
+with their originals in the blind trials of `tools/blind_compare.py`, the
+test that would show whether they are preferred.
 
 ## 7. Use
 

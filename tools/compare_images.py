@@ -2,7 +2,7 @@
 
 Usage:
 
-    python tools/compare_images.py [IMAGE] [--maps DIR] [--height ROWS]
+    python tools/compare_images.py [IMAGE] [--maps DIR] [--height ROWS] [--size PIXELS]
 
 The window holds a browser of the file system on the left and the image on
 the right. An image is opened by choosing it in the browser, with File, Open

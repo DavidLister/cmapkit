@@ -102,7 +102,7 @@ class PathMap:
         lin = self.ucs.to_linear(self.u)
         self.out_of_gamut = float(np.mean(np.any((lin < -1e-6) | (lin > 1 + 1e-6), axis=1)))
         self.lut = linear_to_srgb(lin)
-        # Length of the colours actually shown, after clipping.
+        # Length of the colours as shown, after clipping.
         shown = self.ucs(self.lut)
         self.length = float(np.linalg.norm(np.diff(shown, axis=0), axis=1).sum())
         self.join = join

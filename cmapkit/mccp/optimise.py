@@ -146,7 +146,8 @@ class Problem:
 
 
 def _pair_grad(prob, ev, coef):
-    """Gradient wrt chosen sRGB of sum(coef * q), coef of shape (k, P)."""
+    """Gradient with respect to the chosen sRGB of sum(coef * q), coef of
+    shape (k, P)."""
     n = prob.n
     g = np.zeros((n, 3))
     unit = ev.diff / np.maximum(ev.dist, 1e-12)[..., None] * (coef / prob.prrk)[..., None]

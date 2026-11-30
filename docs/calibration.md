@@ -1,6 +1,7 @@
 # Calibration of the lightness limits
 
-The admissible colours of MCCP's default mode depend on lightness limits that
+The admissible colours of the default mode of MCCP (maximum contrast colour
+picking) depend on lightness limits that
 vary with hue and background ([design.md](design.md), Section 3). This note
 records how they were measured and gives the values.
 
@@ -12,8 +13,8 @@ of what remains satisfactory in a plot, not thresholds of detection. They
 apply only approximately to other displays and rooms.
 
 The monitor was in its DCI-P3 picture mode, without colour management, so
-sRGB colour values were shown with the monitor's wider primaries. Taking the
-mode to use Display P3 primaries with the sRGB tone curve, the colours at the
+sRGB colour values were shown with the monitor's wider primaries. If the mode
+uses Display P3 primaries with the sRGB tone curve, the colours at the
 measured limits were shown up to about 2 units of J' lighter or darker than
 the model assumes, and 2 to 18 % more colourful; the largest increases were
 for oranges, yellows and greens. The lightness shifts are smaller than the
@@ -49,10 +50,10 @@ those limits.
 
 ## 3. Values
 
-CAM16 hue h in degrees; lightness J' in the viewing conditions of each
-background. On white, "highest" is the limit on the background side and
-"lowest" on the text side; on black and #333333 it is the other way
-round.
+The table gives the limits of lightness J', computed in the viewing
+conditions of each background, at each CAM16 hue h in degrees. On white,
+"highest" is the limit on the background side and "lowest" on the text
+side; on black and #333333 it is the other way round.
 
 | h | 0 | 30 | 60 | 90 | 120 | 150 | 180 | 210 | 240 | 270 | 300 | 330 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -104,7 +105,8 @@ lightness_page("high", background="#ffffff", text="#000000", path="light.png")
 lightness_page("low", background="#ffffff", text="#000000", path="dark.png")
 ```
 
-Each chart is judged as in Section 2, one row per column, using the full rows.
+Each chart is judged as in Section 2, choosing one of the full rows for each
+column (hue).
 The values form a `cmapkit.bounds.HueBounds` table. There is at present no
 argument for supplying a calibration: adding one means editing `SRGB_BOUNDS`
 and `bounds_for` in `cmapkit/bounds.py`, which combines the tables for white,

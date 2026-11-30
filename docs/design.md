@@ -1,9 +1,9 @@
 # Design of MCCP
 
-This note gives the formulation and the method of MCCP as implemented in
-version 0.1. The README gives a summary; [results.md](results.md) reports
-comparisons, and [calibration.md](calibration.md) the measurement of the
-lightness limits.
+This note gives the formulation and method of MCCP (maximum contrast colour
+picking) as implemented in version 0.1. The README gives a summary;
+[results.md](results.md) reports comparisons, and
+[calibration.md](calibration.md) the measurement of the lightness limits.
 
 ## 1. The problem
 
@@ -34,7 +34,7 @@ the standard space predicts. The weighting corrected both. The constants of
 Luo et al. (2006) for large differences, which also reduce the compression of
 colourfulness, did not.
 
-CAM16-UCS has two limitations that bear on this use. Its constants were
+CAM16-UCS has two limitations that bear on this use. First, its constants were
 fitted to data with mean colour differences of 2 to 14 CIELAB units (Luo et
 al. 2006). Palette colours differ by more; the two closest colours of tab10
 are 28 CIELAB units apart. At that scale equation (1) may be expected to rank
@@ -48,23 +48,23 @@ a fraction f = 1 % of the white to every colour before conversion,
 XYZ' = \frac{XYZ + f\,XYZ_w}{1 + f},
 ```
 
-which makes the slope finite. The CAM16 equations are transcribed in
-[cam16-reference.md](cam16-reference.md).
+where $XYZ_w$ is the white. This makes the slope finite. The CAM16 equations
+are transcribed in [cam16-reference.md](cam16-reference.md).
 
 The viewing conditions, called the `screen` preset, are those of the sRGB
-reference environment (IEC 1999): display white 80 cd/m², a dim surround, and 1 % flare. The relative
-luminance of the background $Y_b$ is taken from the background colour, with
-a lower limit of 2, and the adapting luminance is $L_A = 80\,Y_b/100$
-cd/m².
+reference environment (IEC 1999): display white 80 cd/m², a dim surround,
+and 1 % flare. The relative luminance of the background $Y_b$ is taken from
+the background colour, with a lower limit of 2, and the adapting luminance
+is $L_A = 80\,Y_b/100$ cd/m².
 
 ## 3. Admissible colours
 
-A colour is admissible if an sRGB display can show it. Each colour is
-represented by its red, green and blue values between 0 and 1, so that this
-condition is a set of simple bounds.
+An admissible colour must first be one that an sRGB display can show. Each
+colour is represented by its red, green and blue values between 0 and 1, so
+that this condition is a set of simple bounds.
 
-A colour must also show well against the background. Each colour lies either
-darker or lighter than the background, its side. On the darker side its
+A colour must also show well against the background. Each colour lies on one
+side of the background, darker or lighter. On the darker side its
 lightness must lie between a floor $F(h)$, below which it reads as black, and
 $J'_b - M(h)$. On the lighter side it must lie between $J'_b + M(h)$ and a
 ceiling $C(h)$, above which it reads as white:
@@ -97,9 +97,10 @@ ceiling between black and #333333.
 The side of each colour is fixed by its starting position (Section 6).
 Different starts explore different assignments.
 
-The standard mode replaces condition (2) by a single condition on lightness,
-$|J'_i - J'_b| \ge \Delta J'_b$, with $\Delta J'_b = 25$, the value of the
-lightest colour of tab10 on white.
+The standard mode (`mode="standard"`), an alternative to the default,
+replaces condition (2) by a single condition on lightness,
+$|J'_i - J'_b| \ge \Delta J'_b$, with $\Delta J'_b = 25$, the difference of
+the lightest colour of tab10 from white.
 
 ## 4. Chosen colours, anchors and fixed members
 
@@ -122,7 +123,8 @@ colours but are not moved.
 
 Deficient colour vision is simulated by the matrices of Machado et al.
 (2009), applied to linear sRGB values. Each observer o has a type (normal,
-deutan, protan or tritan), a severity from 0 to 1, and a priority $p_o$ in
+or a deficiency of the green-, red- or blue-sensitive cones, called deutan,
+protan and tritan), a severity from 0 to 1, and a priority $p_o$ in
 (0, 1]. The priority is the fraction of the common spacing that observer is
 guaranteed. Normal vision has priority 1.
 
@@ -138,23 +140,25 @@ MCCP maximises the scale s subject to
 
 together with condition (2) for normal vision and the bounds of the sRGB
 cube. $\lVert\cdot\rVert_o$ is the distance (1) as seen by observer o. When
-all radii are 1 and the normal-vision condition binds, s is half the least
+all radii are 1 and the normal-vision condition binds (holds with equality
+at the optimum), s is half the least
 distance for normal vision; when a simulated observer binds, it is half that
 observer's least distance divided by its priority.
 
 The default observers are deutan and protan at severity 1 and priority 0.6,
 and tritan at severity 1 and priority 0.2. Requiring every observer to see
 every pair at the full spacing ($p_o = 1$) confines the palette to the
-directions all observers share, essentially lightness and blue–yellow. A
+directions that deutan and protan observers share with normal vision,
+essentially lightness and blue–yellow. A
 priority of 0.6 keeps most of the normal-vision separation while
 guaranteeing a large share to the simulated observers.
 
 The value of s is set by the closest pairs alone. With s held at its
-optimum, a secondary objective spreads the remaining colours. It maximises
-the sum, over observers and colours, of each colour's soft minimum distance
-to the others. A soft minimum is a smooth approximation of the minimum,
-$-\beta^{-1}\log\sum_j e^{-\beta d_j}$, which approaches the least $d_j$
-as $\beta$ grows.
+optimum, a secondary objective spreads the remaining colours. A soft
+minimum, $-\beta^{-1}\log\sum_j e^{-\beta d_j}$, is a smooth approximation
+of the minimum that approaches the least $d_j$ as $\beta$ grows. The
+secondary objective maximises the sum, over observers and colours, of each
+colour's soft minimum distance to the others.
 
 ## 6. Method
 
@@ -164,14 +168,17 @@ guaranteed global optimum. It works in four stages.
 
 1. Starting sets. A grid of 24³ candidate colours is reduced to those
    admissible for each colour's radius. The first set is built by
-   farthest-point selection, and each colour is then moved in turn to the
+   farthest-point selection, which adds at each step the candidate farthest
+   from those already chosen. Each colour is then moved in turn to the
    candidate farthest from the rest, until no move helps (after Schlömer et
    al. 2011). Seven further starting sets are random draws with fixed seeds.
 2. Refinement. Each set is improved by L-BFGS-B, a standard gradient method
-   for problems with bounds, on a soft minimum of the scaled distances, with penalties for the anchor and lightness conditions,
-   at increasing sharpness.
+   for problems with bounds. The objective is a soft minimum of the scaled
+   distances, with penalties for the anchor and lightness conditions, and is
+   made sharper in stages.
 3. Polish. The best three sets are polished by sequential linear
-   programming, which maximises the exact minimum within a trust region.
+   programming, which maximises the exact minimum within a trust region (a
+   limit on how far each step may move the colours).
    Only pairs whose distance is near the minimum enter each linear
    programme.
 4. Spreading. The best feasible set is spread by the secondary objective of
@@ -191,10 +198,10 @@ The colours have no natural order, but a plot assigns them to series in the
 order given. Two orderings are offered. The similar ordering approximately
 minimises the total distance between consecutive colours, so the sequence
 changes gradually. The contrasting ordering approximately maximises it. Both
-use nearest-neighbour construction followed by exchange of segments. A palette may also be
-arranged in groups of G colours, each group as well separated as possible
-within itself, for example to pair the first G series with solid lines and
-the next G with dashed.
+are built by nearest-neighbour construction followed by exchange of
+segments. A palette may also be arranged in groups of G colours, each group
+as well separated as possible within itself, for example to pair the first
+G series with solid lines and the next G with dashed.
 
 Each palette carries diagnostics: the scale achieved for each observer, the
 binding pairs, the distance of each colour from each anchor, the slack in
@@ -206,12 +213,13 @@ axes, and rebuilds the legend.
 
 ## 8. Experimental options
 
-Three options are available but not yet established. The power mean of the
-scaled distances with exponent −p (`power=p`) is an alternative to max-min.
-In trials at N = 10 and 16 it gave no better distribution of the smallest
-distances than max-min. The constants for large differences (`ucs="LCD"`)
-are a second option. Viewing presets other than "screen" have provisional
-values.
+Three options are available but not yet established. The first replaces
+max-min, the maximisation of the least scaled distance, by the power mean of
+the scaled distances with exponent −p (`power=p`). In trials at N = 10 and
+16 it gave no better distribution of the smallest distances than max-min.
+The second is the constants of Luo et al. (2006) for large differences
+(`ucs="LCD"`). The third is the viewing presets other than "screen", whose
+values are provisional.
 
 ## References
 

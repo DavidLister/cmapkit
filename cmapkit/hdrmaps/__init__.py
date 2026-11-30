@@ -9,8 +9,8 @@ deficient colour vision. They fall in two families (library.py): neo,
 common sequential, diverging and light-to-dark maps lengthened while
 keeping their appearance; and hdr, longer maps whose colours are unique
 (hdr-u), unique down to a stated colour difference (hdr-u20, hdr-u10), or
-recur (hdr-10 and hdr-20, paths through a large MCCP palette). The length a map
-needs is set by the noise of the image (noise.py). The methods and their
+recur (hdr-10 and hdr-20, paths through a large MCCP palette). The noise of
+the image sets the length a map needs (noise.py). The methods and their
 limits are given in docs/neo-maps.md, docs/absolute-maps.md and
 docs/hdrmaps.md.
 

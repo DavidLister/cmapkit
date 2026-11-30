@@ -29,8 +29,8 @@ the deficiency removes are short for that observer, so that the map is slow
 there. Condition (2) limits this. Each other observer o has a step l_o of
 its own, a free variable, and its steps must lie within the fraction b of
 it, so that its speed varies by no more than (1 + b) / (1 - b); l_o must be
-at least q_o l, so that the map is not merely uniform but also long enough
-in that observer's view. Without b (the default), only the lower limit
+at least q_o l, so that the map is long enough, as well as uniform, in that
+observer's view. Without b (the default), only the lower limit
 |u_{i+1} - u_i|_o >= l_o >= q_o l applies, and q_o = 0 (the default)
 leaves the observer's steps free. Equal steps for every observer at once
 cannot be had in general: a direction has two degrees of freedom, and fixed
@@ -138,9 +138,9 @@ def optimise(x, step=None, rho=None, observers=(), bounds=None, view=PATH_VIEW, 
     Give `step` to maximise the thickness at that step length, or `rho` to
     maximise the step at that thickness. least_step is q_o of (2), one value
     for all the observers or one for each, and band is b of (2), or None for
-    a lower limit only. The conditions are elastic: each
-    linear programme may violate them at a cost `penalty` per unit, so that a
-    start that does not meet them exactly can still move. Returns (x, info)."""
+    a lower limit only. The conditions are elastic: each linear programme
+    may violate them at a cost `penalty` per unit, so that a start that does
+    not meet them exactly can still move. Returns (x, info)."""
     from scipy.optimize import linprog
 
     if (step is None) == (rho is None):

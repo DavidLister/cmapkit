@@ -8,33 +8,32 @@ hdrmaps_gallery.png shows every shipped map as a colour bar in normal
 vision, grouped by family (cmapkit.hdrmaps.names), with its length L in
 normal vision.
 
-hdrmaps.png draws each map 1024 pixels long, one pixel per entry of the
-tables that hdrmaps.colormap gives; hdrmaps_ripple.png draws it 2048 long.
-
 hdrmaps.png shows the five hdr maps and three references as colour bars,
 each as a group of four: normal vision and simulated protan, deutan and
-tritan vision (Machado et al. 2009, at full severity). In both figures the
-maps of cmapkit are labelled in bold.
+tritan vision (Machado et al. 2009, at full severity). Each map is drawn
+1024 pixels long, one pixel per entry of the tables that hdrmaps.colormap
+gives. In this figure and in hdrmaps_ripple.png the maps of cmapkit are
+labelled in bold.
 
-hdrmaps_ripple.png shows, for each map, a band in which the data rise
-steadily from left to right and carry a sine of constant amplitude, 0.01 of
-the range. The band is divided into ten strips in which the period of the
-sine halves from 1024 pixels at the top to 2 at the bottom; the sines are
-in cosine phase, so that the last alternates between its greatest and least
-values from pixel to pixel. In the lower half of each strip but the last,
-the sine of the strip fades out as that of the next strip fades in, so that
-one strip passes into the next without an edge. The colour difference by
-which the map shows the sine at a point is its speed there times the
-amplitude (docs/hdrmaps.md, section 4), so a uniform map shows the sine
-equally plainly across the band, and the strength of the sine at one place
-against another is the ratio of the map's speeds there. A long map shows
-the sine more plainly than a short one throughout. The eye is most
-sensitive to the sine at the middle periods. In the strips of shortest
-period it averages the sine away, as it averages the noise of an image, and
-sees the mean colour; in those of longest period the sine is a slow change
-that it hardly notices. The periods at which this happens depend on the
-display and the viewing distance. The figure is drawn one image pixel to
-one screen pixel and should be viewed at full size.
+hdrmaps_ripple.png shows, for each map, a band 2048 pixels long in which
+the data rise steadily from left to right and carry a sine of constant
+amplitude, 0.01 of the range. The band is divided into ten strips in which
+the period of the sine halves from 1024 pixels at the top to 2 at the
+bottom. The sines are in cosine phase, so that the last alternates between
+its greatest and least values from pixel to pixel. In the lower half of
+each strip but the last, the sine of the strip fades out as that of the
+next strip fades in, so that one strip passes into the next without an
+edge. The colour difference by which the map shows the sine at a point is
+its speed there times the amplitude (docs/hdrmaps.md, section 4). A uniform
+map therefore shows the sine equally plainly across the band, and the
+strength of the sine at one place against another is the ratio of the
+map's speeds there. A long map shows the sine more plainly than a short one
+throughout. The eye is most sensitive to the sine at the middle periods. In
+the strips of shortest period it averages the sine away, as it averages the
+noise of an image, and sees the mean colour; in those of longest period the
+sine is a slow change that it hardly notices. The periods at which this
+happens depend on the display and the viewing distance. The figure is drawn
+one image pixel to one screen pixel and should be viewed at full size.
 """
 
 import argparse
