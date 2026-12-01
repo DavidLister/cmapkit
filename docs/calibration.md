@@ -107,6 +107,22 @@ lightness_page("low", background="#ffffff", text="#000000", path="dark.png")
 
 Each chart is judged as in Section 2, choosing one of the full rows for each
 column (hue).
+
+A display whose mapping departs far from sRGB, such as a projector, may move
+both limits beyond the rows of these charts. `cmapkit.calibrate.range_page`
+draws one 16:9 page per background that spans the whole range of lightness,
+from the darkest J' that black reaches on that background up to 100 in steps
+of 5, at full colourfulness. Each colour carries a code, a letter for the hue
+(A for 0° to L for 330°) and its J', such as A55, so that both limits can be
+read from an enlarged part of the projected page:
+
+```python
+from cmapkit.calibrate import range_page
+
+range_page("#ffffff", "#000000", path="range_white.pdf")
+range_page("#000000", "#ffffff", path="range_black.pdf")
+range_page("#333333", "#ffffff", path="range_grey.pdf")
+```
 The values form a `cmapkit.bounds.HueBounds` table. There is at present no
 argument for supplying a calibration: adding one means editing `SRGB_BOUNDS`
 and `bounds_for` in `cmapkit/bounds.py`, which combines the tables for white,

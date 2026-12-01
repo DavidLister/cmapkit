@@ -179,3 +179,60 @@ def bounds_page(bounds, side="high", offsets=None, background="#ffffff", text="#
         fig.savefig(path, dpi=120, facecolor=background)
         plt.close(fig)
     return fig
+
+
+def range_page(background="#ffffff", text="#000000", levels=None, path=None,
+               preset="screen", frac=1.0):
+    """One page spanning the whole range of lightness, for finding both
+    limits at once on a display whose mapping is far from sRGB, such as a
+    projector. Rows run in steps of 5 from the darkest J' that black reaches
+    in the viewing conditions of the background up to 100 (or `levels`); the
+    twelve columns are the hues of HUES. Each colour, at frac times the
+    strongest colourfulness available, is drawn as a thin line, a thick
+    line, markers and a patch, and carries its code: a letter for the hue
+    (A for 0°, B for 30°, ..., L for 330°) and its J', such as A55, so that
+    a judgement can be recorded from an enlarged part of the page without
+    its scales. A line in the text colour at the end of each row is the
+    reference for the text side. The page is 16:9, to fill a projected
+    screen."""
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    view = viewing(preset, background)
+    gamut = _gamut(view)
+    if levels is None:
+        j_black = Space(view).coords(hex_to_rgb("#000000"))[0, 0, 0]
+        levels = np.arange(5 * np.ceil(j_black / 5), 101, 5)
+    levels = np.asarray(levels)
+    letters = [chr(ord("A") + k) for k in range(len(HUES))]
+    rows = len(levels)
+    fig = plt.figure(figsize=(16, 9))
+    fig.patch.set_facecolor(background)
+    ax = fig.add_axes([0.005, 0.005, 0.99, 0.95])
+    ax.set_facecolor(background)
+    x = np.linspace(0, 1, 40)
+    for r, J in enumerate(levels[::-1]):           # lightest row at the top
+        y = -r
+        for k, hue in enumerate(HUES):
+            c = colour_at(J, hue, frac=frac, gamut=gamut)
+            if c is None:
+                continue
+            ax.plot(k + 0.04 + 0.36 * x, y + 0.22 + 0.07 * np.sin(8 * x), color=c, lw=0.8)
+            ax.plot(k + 0.04 + 0.36 * x, y + 0.02 + 0.07 * np.sin(8 * x), color=c, lw=2.2)
+            ax.scatter(k + np.array([0.46, 0.52, 0.58]), [y + 0.2, y + 0.06, y + 0.2], s=7,
+                       color=c, linewidths=0)
+            ax.add_patch(Rectangle((k + 0.64, y - 0.12), 0.3, 0.46, facecolor=c,
+                                   edgecolor="none"))
+            ax.text(k + 0.04, y - 0.2, f"{letters[k]}{J:g}", fontsize=6.5, ha="left",
+                    va="center", color=text)
+        ax.plot(len(HUES) + 0.04 + 0.3 * x, y + 0.1 + 0.07 * np.sin(8 * x), color=text, lw=2.2)
+    ax.set_xlim(-0.02, len(HUES) + 0.4)
+    ax.set_ylim(-rows + 0.6, 0.45)
+    ax.axis("off")
+    key = ", ".join(f"{a} {h:g}°" for a, h in zip(letters, HUES))
+    fig.text(0.5, 0.985, f"Background {background}.  Code: hue letter ({key}) and J'.  "
+             "Line at right: text colour.", ha="center", va="top", fontsize=9, color=text)
+    if path:
+        fig.savefig(path, dpi=120, facecolor=background)
+        plt.close(fig)
+    return fig
