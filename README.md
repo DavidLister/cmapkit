@@ -44,7 +44,7 @@ outer segments run to minus and plus infinity.
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
-0.2.0), and its interface may change.
+0.3.0), and its interface may change.
 
 ## 1. Installation
 
