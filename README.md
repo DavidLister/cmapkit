@@ -34,7 +34,7 @@ simulated protan, deutan and tritan vision. The maps fall in two families.
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
-0.1.0), and its interface may change.
+0.2.0), and its interface may change.
 
 ## 1. Installation
 
@@ -43,9 +43,8 @@ pip install cmapkit
 ```
 
 cmapkit requires numpy and scipy. The matplotlib helpers also require
-matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. Only
-the version under development holds the neo maps and hdr-u, hdr-u20 and
-hdr-u10; it is installed with
+matplotlib, which `pip install "cmapkit[matplotlib]"` installs with it. The
+version under development is installed with
 `pip install git+https://github.com/DavidLister/cmapkit`.
 
 ## 2. Use
