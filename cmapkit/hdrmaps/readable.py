@@ -394,10 +394,14 @@ def _warm(warmth, warm_kinds, kind):
 
 def _signs(m, peak):
     """+1 for the steps before the place `peak` (a fraction of the range)
-    and -1 after it; all +1 with peak None."""
+    and -1 after it; all +1 with peak None. With a sequence of places the
+    sign changes at each, so that the lightness rises to the first, falls
+    to the second, and so on."""
     s = np.ones(m - 1)
-    if peak is not None:
-        s[int(round(peak * (m - 1))):] = -1.0
+    if peak is None:
+        return s
+    for p in np.atleast_1d(np.asarray(peak, float)):
+        s[int(round(p * (m - 1))):] *= -1.0
     return s
 
 
@@ -441,7 +445,7 @@ def _state(space, x, prio, tolerance, growth, rise, q, band, chord, warmth=0.0, 
 def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_step=0.0,
              band=None, turn=90.0, view=PATH_VIEW, iters=200, radius=0.01, margin=4.0, penalty=20.0,
              warmth=0.0, warm_kinds=("normal", "protan", "deutan", "tritan"), span=1, peak=None,
-             j_range=None, order_kinds=None, verbose=False):
+             j_range=None, order_kinds=None, anchor=None, verbose=False):
     """Lengthen a curve x (M, 3) in sRGB while it stays readable.
 
     The points u_i (normal vision) and u_i^o (observer o of `observers`, of
@@ -475,11 +479,15 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     With `span` k greater than 1 it is asked over k steps,
     J_{i+k}^o - J_i^o >= r k l, so that the lightness may fall within k
     steps while it rises over any k. With `peak` p in (0, 1) the lightness
-    rises up to the place p of the range and falls after it. `j_range`
+    rises up to the place p of the range and falls after it; with a rising
+    sequence of places it rises and falls in turn between them (the
+    multi-diverging maps of cmapkit.multi). `j_range`
     (low, high) keeps J' of normal vision between two values. With
     `order_kinds`, a tuple of kinds, the second to fifth conditions are
     applied to the observers of those kinds alone; the limits on the steps
-    of the others remain.
+    of the others remain. With `anchor` a, each point stays within a of its
+    place in x in every sRGB coordinate, so that the curve is lengthened
+    about the given one and keeps its appearance.
 
     least_step and band are q_o and b of condition (2) of curve.py, on the
     steps of the other observers. The method is that of curve.optimise:
@@ -488,6 +496,7 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
     from scipy.optimize import linprog
 
     x = np.clip(np.asarray(x, float), 0, 1)
+    x0 = x.copy()
     m = len(x)
     obs = (Observer(),) + tuple(observers)
     kinds = {o.kind for o in obs}
@@ -608,8 +617,12 @@ def lengthen(x, tolerance=np.inf, observers=CVD, growth=0.0, rise=0.0, least_ste
             f = np.maximum(_corner(da, db, chord), 1e-12)
             row = -g2 + ((da + chord * db) / f)[:, None] * ga + ((db + chord * da) / f)[:, None] * gb
             add(row, d2 - f, EL)
-        lo = list(np.maximum(-radius, -x.ravel())) + [0.0] * (nv - 3 * m)
-        hi = list(np.minimum(radius, 1 - x.ravel())) + [None] * (nv - 3 * m)
+        lo, hi = np.maximum(-radius, -x.ravel()), np.minimum(radius, 1 - x.ravel())
+        if anchor is not None:
+            lo = np.minimum(np.maximum(lo, (x0 - anchor - x).ravel()), 0.0)
+            hi = np.maximum(np.minimum(hi, (x0 + anchor - x).ravel()), 0.0)
+        lo = list(lo) + [0.0] * (nv - 3 * m)
+        hi = list(hi) + [None] * (nv - 3 * m)
         cvec = np.zeros(nv)
         cvec[Z] = -1.0
         cvec[[ES, EL, EJ, EO]] = penalty

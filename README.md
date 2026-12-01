@@ -2,7 +2,7 @@
 
 cmapkit is a Python package for designing colours for plots and images in
 CAM16-UCS, a colour space in which equal distances look equally different.
-It gives two kinds of colour scheme.
+It gives three kinds of colour scheme.
 
 MCCP (maximum contrast colour picking) chooses the colours of a categorical
 plot. Given the number of data series N, it chooses N colours so that the
@@ -31,6 +31,16 @@ simulated protan, deutan and tritan vision. The maps fall in two families.
   finest contrast.
 
 ![Every shipped map, by family, in normal vision](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/hdrmaps_gallery.png?v=17f0da07)
+
+The module multi gives multi-diverging maps, for data with several
+critical values, such as a quantity whose values below 0, between 0 and 1,
+and above 1 mean different things. Each critical value, or bound, is shown
+by a light colour of its own, and each segment of the data between bounds
+by a colour of its own. The colour changes fastest near each bound, so that
+the segment in which a value lies can be seen from its colour. The two
+outer segments run to minus and plus infinity.
+
+![The multi-diverging maps for one to six bounds, each in normal vision above simulated deutan vision, and two test fields](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/multi_maps.png?v=2cf0eae6)
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
@@ -112,6 +122,33 @@ noise. Section 8 of
 gives the other functions. `tools/compare_images.py` shows an image through
 two maps side by side, with a browser of the file system, and
 `tools/blind_compare.py` compares maps by preference without their names.
+
+### 2.3 Multi-diverging maps
+
+```python
+import matplotlib.pyplot as plt
+import cmapkit
+
+cmap, norm = cmapkit.multi.multimap([0, 1])            # bounds at 0 and 1
+plt.imshow(data, cmap=cmap, norm=norm)
+plt.colorbar(extend="both")
+
+cmapkit.multi.multimap([-1, 0, 1], colours="mccp")     # segment colours from MCCP
+cmapkit.multi.multimap([0, 1], speed=30, width=0.001)  # sharper at the bounds
+cmapkit.multi.multimap([0, 1], mode="saturate")        # every finite value has a colour
+```
+
+`multimap` returns a matplotlib colormap and a norm that puts each bound
+at its place on the map. Between the bounds the norm is linear. Beyond the
+outer bounds it is linear to the limits of the data with `mode="range"`
+(the default), as matplotlib's TwoSlopeNorm is. With `mode="saturate"` a
+value at a distance d beyond an outer bound is placed at the fraction
+d / (d + c) of the outer part of the map, so that the colour approaches the
+end of the map as the value tends to infinity; the scale c (`scale`) is by
+default the one at which the norm has no kink at the bound. `speed` and
+`width` set how sharply the colour changes at the bounds (Section 3.3).
+`j_pivot` sets the lightness of the bounds, and `j_max` the greatest
+lightness of the MCCP colours.
 
 ## 3. The colour maps
 
@@ -227,6 +264,60 @@ The length a map needs is set by the noise of the image: a map shows the
 noise as a colour difference proportional to its length. Sections 3 and 4
 of [docs/hdrmaps.md](https://github.com/DavidLister/cmapkit/blob/main/docs/hdrmaps.md)
 give the model, and `render` reports the noise shown.
+
+### 3.3 Multi-diverging maps
+
+A multi-diverging map serves data with N bounds b_1 < ... < b_N, which
+divide it into N + 1 segments. Each bound is shown by a light colour, its
+pivot, tinted so that one bound can be told from another. Each segment
+runs from its pivots towards a colour of its own, and the two outer
+segments darken towards their ends. The colour is continuous. Its speed,
+the colour difference per unit of the colour bar, is
+
+    v(x) = V [1 + (e - 1) w / (d(x) + w)],
+
+where d(x) is the distance on the bar from x to the nearest pivot, e
+(`speed`) is the ratio of the speed at a pivot to the speed far from one,
+w (`width`) is a fraction of the bar, and V is a constant. The speed falls
+as 1/d away from a pivot, so that the colour leaves a bound quickly and
+the band about it in which the segment of a value cannot be told is
+narrow. As w tends to zero with (e - 1) w held, the map tends to one with
+a jump at each bound. The defaults are e = 12 and w = 0.004.
+
+Two sets of colours are given. With `colours="hues"`, for one to four
+bounds, each segment has a hue chosen by a search, and a chroma that is a
+fixed share of the greatest the screen can show at its lightness. With
+`colours="mccp"`, for one to six bounds, the segment colours are an MCCP
+palette made for colour maps (Section 4), whose colours differ in
+lightness as well as in hue; the lightest are darkened to a lightness J'
+of 85. The order of the colours along the map and the tints of the pivots
+are those, of all tried, for which the measure below is least.
+
+The measure is the ambiguous share of the bar: the share of the bar at
+which the colour lies within a colour difference of 10 of some colour of
+another segment, for each of the four observers. Protan and deutan vision
+keeps two hues, a blue and a yellow, besides neutral (Brettel et al.
+1997), so that for these observers hue alone separates about three
+segments. Beyond that, lightness must separate them, and the MCCP colours
+do so better.
+
+Table 2. Ambiguous share of the bar, for the observer who fares worst, and
+length in normal vision, with the default settings.
+
+| Bounds | Ambiguous, hues | Ambiguous, mccp | L hues | L mccp |
+|---|---|---|---|---|
+| 1 | 6 % | 8 % | 190 | 223 |
+| 2 | 12 % | 16 % | 292 | 274 |
+| 3 | 28 % | 13 % | 393 | 346 |
+| 4 | 45 % | 30 % | 510 | 416 |
+| 5 | | 27 % | | 466 |
+| 6 | | 39 % | | 532 |
+
+The maps were also lengthened by the optimiser of the other maps, freely
+and with each point held near the analytic curve. The optimised maps were
+9 to 28 per cent longer but looked duller and greyer to the author, and
+the analytic construction was kept. `tools/multi_maps.py` draws the figure
+and repeats the searches.
 
 ## 4. Method of the palettes
 
@@ -448,6 +539,12 @@ section.
 - The neo diverging maps are locatable to tolerances of 19 to 25, where
   coolwarm, RdYlBu and PuOr are locatable to larger ones. The light ends of neo-PuRd and
   neo-RdPu are tinted mint and lime.
+- The multi-diverging maps rest on a measure of the identification of
+  segments devised for them, and on the author's judgement by eye; neither
+  has been tested with readers. With four or more bounds the observer who
+  fares worst cannot tell the segment over a quarter or more of the bar.
+  The fast change of colour at a bound also shows noise near the bound
+  more plainly, and may be read as an edge in the data (Kovesi 2015).
 - The optima found for both palettes and maps are local. Palettes from
   different starting points come within about 1 % of one another; maps
   from different starting curves differed by up to a quarter in length.
@@ -475,6 +572,12 @@ observer.
 [docs/prior-work.md](https://github.com/DavidLister/cmapkit/blob/main/docs/prior-work.md)
 reviews earlier work.
 
+Maps with more than one break are in use. The oxy map of cmocean (Thyng
+et al. 2016) marks a low and a high level of oxygen, and the
+multi-sequential maps oleron and bukavu of Crameri (2018) mark one level.
+Each marks its breaks by a jump of colour. The multi-diverging maps of
+cmapkit are continuous, and have a jump as their limit.
+
 ## 10. Use of AI
 
 The code, tests, benchmarks and documentation, including the review of the
@@ -492,6 +595,11 @@ colour-science package.
 
 - Birch, J. (2012). Worldwide prevalence of red-green color deficiency.
   Journal of the Optical Society of America A 29(3), 313–320.
+- Brettel, H., Viénot, F., and Mollon, J. D. (1997). Computerized
+  simulation of color appearance for dichromats. Journal of the Optical
+  Society of America A 14(10), 2647–2655.
+- Crameri, F. (2018). Scientific colour maps. Zenodo,
+  doi:10.5281/zenodo.1243862.
 - Kovesi, P. (2015). Good colour maps: how to design them. arXiv:1509.03700.
 - Larsson, J. (2025). Qualpal: qualitative color palettes for everyone.
   Journal of Open Source Software 10(114), 8936.
@@ -514,6 +622,9 @@ colour-science package.
   colours. Color Research and Application 29, 232–240.
 - Smith, N. J., and van der Walt, S. (2015). A better default colormap for
   matplotlib. Talk, SciPy 2015.
+- Thyng, K. M., Greene, C. A., Hetland, R. D., Zimmerle, H. M., and
+  DiMarco, S. F. (2016). True colors of oceanography: guidelines for
+  effective and accurate colormap selection. Oceanography 29(3), 9–13.
 - W3C (2018). Web Content Accessibility Guidelines (WCAG) 2.1.
 
 ## Licence
