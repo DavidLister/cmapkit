@@ -8,7 +8,7 @@ multi gives multi-diverging maps, for data with several critical values
 (multi.multimap).
 """
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 from . import mccp, multi
 from .mccp import Anchor, Palette, default_anchors, palette
