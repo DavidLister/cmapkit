@@ -21,10 +21,10 @@ tint of each pivot. Three schemes of lightness are offered.
 - monotone: the lightness rises over the whole map, and the pivots are
   marked by the change of hue alone.
 
-The colour is continuous through each pivot. The pivots are given tints of
-different hue so that the colours near one pivot differ from those near
-another; with neutral pivots, values near 0 and near 1 would both be shown
-in the same light grey.
+The colour is continuous through each pivot. The pivots are given faint
+tints (chroma M' of about 8) of different hue, so that the colours near
+one pivot differ a little from those near another; by eye the pivots look
+white, and the tints of two pivots may coincide.
 
 The speed of the map, the colour difference per unit of x, is
 
@@ -64,9 +64,13 @@ the units of the data, and s the fraction of the outer part of the bar.
 Under (2) every finite value has a colour, and the colour approaches the
 end of the map as the value tends to infinity.
 
-The function multimap gives the light scheme for one to four bounds, with
-stored hues, as a matplotlib colormap and norm; its speed e and width w are
-chosen at each call, since the speed only reparameterises a fixed curve:
+The function multimap gives stored maps as a matplotlib colormap and
+norm: the light scheme for one to four bounds with searched hues
+(colours='hues'), and maps through MCCP colours for one to six bounds
+(colours='mccp', build_from_colours), whose inner segments by default turn
+through pairs of colours that MCCP keeps a set fraction of its spacing
+apart (pair_scale, arrange_pairs). The speed e and width w are chosen at
+each call, since the speed only reparameterises a fixed curve:
 
     cmap, norm = cmapkit.multi.multimap([0, 1], speed=12)
     plt.imshow(data, cmap=cmap, norm=norm)
@@ -165,7 +169,7 @@ class MultiMap:
         return multi_norm(bounds, self.pivots, mode, scale, vmin, vmax)
 
 
-def _segment_curve(ucs, k, n_bounds, scheme, levels, hues, tint_ab, fill, turn, dip, m):
+def _segment_curve(ucs, k, n_bounds, scheme, levels, hues, tint_ab, fill, turns, dip, m):
     """Dense colours (m, 3) in CAM16-UCS along segment k, from left to right."""
     lo_end, piv, hi_end = levels
     tau = np.linspace(0, 1, m)
@@ -174,7 +178,7 @@ def _segment_curve(ucs, k, n_bounds, scheme, levels, hues, tint_ab, fill, turn, 
     jr = piv[k] if right_pivot else hi_end
     if left_pivot and right_pivot:
         f = np.sin(np.pi * tau)
-        h = hues[k] + turn * (tau - 0.5)
+        h = hues[k] + turns[k] * (tau - 0.5)
         if scheme == "light":
             jp = jl - (jl - dip) * np.sin(np.pi * tau)
         else:
@@ -210,7 +214,8 @@ def _speed_shape(xl, wk, left_pivot, right_pivot, emphasis, width, profile="inve
 
 def build(n_bounds=2, scheme="light", hues=None, tints=None, tint=8.0, j_range=(25.0, 95.0),
           dip=None, start="light", fill=0.85, turn=30.0, emphasis=1.0, width=0.03,
-          profile="inverse", widths=None, view=PATH_VIEW, n=1024, dense=400):
+          profile="inverse", widths=None, view=PATH_VIEW, n=1024, dense=400,
+          turn_difference=None):
     """Build a multi-diverging map with `n_bounds` bounds.
 
     scheme: 'light', 'alternating' or 'monotone' (module docstring).
@@ -222,6 +227,9 @@ def build(n_bounds=2, scheme="light", hues=None, tints=None, tint=8.0, j_range=(
         pivot under 'alternating'.
     fill: the chroma of a segment as a fraction of the gamut's greatest.
     turn: the hue turn (degrees) across an inner segment.
+    turn_difference: in place of `turn`, the colour difference that the hue
+        turn makes at the middle of each inner segment, so that it is the
+        same for every segment whatever its chroma (turn_degrees).
     emphasis, width, profile: e, w and the form of the speed, equation (1)
         ('gauss') or (1a) ('inverse').
     widths: the shares of the bar given to the segments; by default they are
@@ -240,7 +248,12 @@ def build(n_bounds=2, scheme="light", hues=None, tints=None, tint=8.0, j_range=(
     tint_ab = tint * np.stack([np.cos(tr), np.sin(tr)], -1)
     levels = _levels(scheme, n_bounds, j_range, start)
     dip = (j_range[0] + j_range[1]) / 2 if dip is None else dip
-    curves = [_segment_curve(ucs, k, n_bounds, scheme, levels, hues, tint_ab, fill, turn, dip,
+    turns = [float(turn)] * (n_bounds + 1)
+    if turn_difference is not None:
+        for k in range(1, n_bounds):
+            jm = dip if scheme == "light" else (levels[1][k - 1] + levels[1][k]) / 2
+            turns[k] = turn_degrees(fill * float(max_chroma(ucs, jm, hues[k])), turn_difference)
+    curves = [_segment_curve(ucs, k, n_bounds, scheme, levels, hues, tint_ab, fill, turns, dip,
                              dense) for k in range(n_bounds + 1)]
     m = _assemble(ucs, curves, emphasis, width, widths, n, profile)
     m.settings = dict(n_bounds=n_bounds, scheme=scheme, hues=[float(h) for h in hues],
@@ -342,11 +355,49 @@ def _jab(ucs, rgb):
     return np.column_stack([u[:, 0] * ucs.K_L, u[:, 1:]])
 
 
-def _turned(c, deg):
-    """The colour (J', a', b') turned in hue by deg degrees."""
-    r = np.radians(deg)
-    a, b = c[1], c[2]
-    return np.array([c[0], a * np.cos(r) - b * np.sin(r), a * np.sin(r) + b * np.cos(r)])
+def _about(ucs, c, turn, chroma_turn, hue_sign=1.0, chroma_sign=1.0):
+    """Two colours (J', a', b'), before and after the colour c, that differ
+    from each other by the colour difference `turn` along the hue circle
+    and `chroma_turn` along the chroma, centred on c as far as the gamut
+    allows: where c cannot gain chroma, the loss is taken from the other
+    side, and where the gamut shortens the hue turn, its angle is widened,
+    so that the differences are kept. The signs give the directions: with
+    hue_sign 1 the hue rises from before to after, and with chroma_sign 1
+    the chroma falls."""
+    m = float(np.hypot(c[1], c[2]))
+    h = float(np.arctan2(c[2], c[1]))
+    top = float(max_chroma(ucs, c[0], np.degrees(h)))
+    hi = min(m + chroma_turn / 2, top)
+    lo = max(hi - chroma_turn, 0.0)
+    if chroma_sign < 0:
+        hi, lo = lo, hi
+    mean = max((hi + lo) / 2, 1e-9)
+    half = np.arcsin(min(1.0, turn / (2 * mean)))
+
+    def pair(half):
+        out = []
+        for mm, hh in ((hi, h - hue_sign * half), (lo, h + hue_sign * half)):
+            u = np.array([[c[0] / ucs.K_L, mm * np.cos(hh), mm * np.sin(hh)]])
+            out.append(np.array([c[0], *clip_chroma(ucs, u)[0, 1:]]))
+        return out
+
+    a, b = pair(half)
+    for _ in range(4):
+        if not turn or half >= np.pi / 2:
+            break
+        # The hue part of the difference, with the chroma part taken out.
+        got = np.sqrt(max(np.linalg.norm(a - b) ** 2 - chroma_turn ** 2, 1e-12))
+        if got >= 0.97 * turn:
+            break
+        half = min(half * turn / got, np.pi / 2)
+        a, b = pair(half)
+    return a, b
+
+
+def turn_degrees(chroma, difference):
+    """The hue turn (degrees) that moves a colour of chroma M' by the
+    colour difference `difference` along the hue circle."""
+    return float(np.degrees(2 * np.arcsin(min(1.0, difference / (2 * max(chroma, 1e-9))))))
 
 
 def pivot_colours(tints, tint=8.0, j=95.0, view=PATH_VIEW):
@@ -358,18 +409,23 @@ def pivot_colours(tints, tint=8.0, j=95.0, view=PATH_VIEW):
     return np.clip(linear_to_srgb(np.clip(ucs.to_linear(clip_chroma(ucs, u)), 0, 1)), 0, 1)
 
 
-def build_from_colours(segments, pivots, turn=30.0, j_end=25.0, end_fill=0.85, emphasis=12.0,
+def build_from_colours(segments, pivots, turn=0.0, j_end=25.0, end_fill=0.85, emphasis=12.0,
                        width=0.004, profile="inverse", widths=None, view=PATH_VIEW, n=1024,
-                       per=64, j_pivot=None, j_max=None):
+                       per=64, j_pivot=None, j_max=None, chroma_turn=0.0):
     """A multi-diverging map through given colours: segments (N + 1, 3) and
-    pivots (N, 3) in sRGB, from the low end.
+    pivots (N, 3) in sRGB, from the low end. An inner segment may instead
+    be given a pair of colours (2, 3), through which it turns in place of
+    the turns below.
 
     Each inner segment runs from its left pivot through its colour to its
-    right pivot; with `turn` not zero it passes the colour turned in hue by
-    -turn/2 and then +turn/2, so that its two halves differ in hue as well
-    as in the tints they approach. A turn near a boundary between named
-    hues (yellow and green, say) makes one segment look like two, so the
-    MCCP colours of multimap are used with no turn. Each outer segment runs
+    right pivot. Its two halves mirror each other but for the tints they
+    approach, and two turns centred on the colour break the symmetry: the
+    segment passes, before the colour and after it, two colours that differ
+    from each other by the colour difference `turn` in hue and
+    `chroma_turn` in chroma (CAM16-UCS units, in normal vision), so that
+    the turns are equal in colour difference whatever the chroma of the
+    colour (_about). A large hue turn near a boundary between named hues
+    (yellow and green, say) makes one segment look like two. Each outer segment runs
     from its pivot through its colour to a dark shade of the same hue at
     the end, of lightness J' = j_end (or 10 below the colour, if that is
     darker) and chroma `end_fill` of the gamut's greatest. The corners are
@@ -380,19 +436,25 @@ def build_from_colours(segments, pivots, turn=30.0, j_end=25.0, end_fill=0.85, e
     J' of a segment colour; each keeps its hue and chroma as far as the
     gamut allows. Both soften a map whose light colours are glaring."""
     ucs = CAM16UCS(view)
-    S, P = _jab(ucs, segments), _jab(ucs, pivots)
+    items = [np.asarray(c, float).reshape(-1, 3) for c in segments]
+    if any(len(c) not in (1, 2) for c in items):
+        raise ValueError("Each segment takes one colour, or an inner segment a pair")
+    F, P = _jab(ucs, np.vstack(items)), _jab(ucs, pivots)
     if j_pivot is not None:
         P[:, 0] = j_pivot
     if j_max is not None:
-        S[:, 0] = np.minimum(S[:, 0], j_max)
-    for c in (S, P):
+        F[:, 0] = np.minimum(F[:, 0], j_max)
+    for c in (F, P):
         u = c.copy()
         u[:, 0] /= ucs.K_L
         u = clip_chroma(ucs, u)
         c[:, 1:] = u[:, 1:]
+    S = np.split(F, np.cumsum([len(c) for c in items])[:-1])
     nb = len(P)
     if len(S) != nb + 1:
         raise ValueError(f"{nb} pivots need {nb + 1} segment colours, not {len(S)}")
+    if len(S[0]) > 1 or len(S[-1]) > 1:
+        raise ValueError("The outer segments take one colour each")
     j_black = float(_jab(ucs, [[0.0, 0.0, 0.0]])[0, 0])
 
     def end(c):
@@ -404,21 +466,38 @@ def build_from_colours(segments, pivots, turn=30.0, j_end=25.0, end_fill=0.85, e
     from .hdrmaps.paths import _catmull_rom
     curves = []
     for k in range(nb + 1):
-        c = S[k]
+        c = S[k][0]
         if k == 0:
             pts = [end(c), c, P[0]]
         elif k == nb:
             pts = [P[-1], c, end(c)]
-        elif turn:
-            pts = [P[k - 1], _turned(c, -turn / 2), _turned(c, turn / 2), P[k]]
+        elif len(S[k]) == 2:
+            # A pair of colours: the segment turns from the first to the second.
+            pts = [P[k - 1], S[k][0], S[k][1], P[k]]
         else:
-            pts = [P[k - 1], c, P[k]]
+            # The directions of the turns that add most to the difference
+            # between the two pivots, which the two halves approach.
+            best = None
+            for hs in (1.0, -1.0):
+                for cs in (1.0, -1.0):
+                    pair = _about(ucs, c, turn, chroma_turn, hs, cs)
+                    gain = float(np.dot(pair[0] - pair[1], P[k - 1] - P[k]))
+                    if best is None or gain > best[0]:
+                        best = (gain, pair)
+            before, after = best[1]
+            pts = [P[k - 1]]
+            pts += [before] if np.linalg.norm(before - c) > 0.5 else []
+            pts += [c]
+            pts += [after] if np.linalg.norm(after - c) > 0.5 else []
+            pts += [P[k]]
         u = np.array(pts, float)
         u[:, 0] /= ucs.K_L
         curves.append(clip_chroma(ucs, _catmull_rom(u, per)))
     m = _assemble(ucs, curves, emphasis, width, widths, n, profile)
-    m.settings = dict(segments=np.round(segments, 6).tolist(), pivots=np.round(pivots, 6).tolist(),
-                      turn=turn, j_end=j_end, end_fill=end_fill, **m.settings)
+    m.settings = dict(segments=[np.round(c, 6).tolist() for c in items],
+                      pivots=np.round(pivots, 6).tolist(),
+                      turn=turn, chroma_turn=chroma_turn, j_end=j_end, end_fill=end_fill,
+                      **m.settings)
     return m
 
 
@@ -426,6 +505,94 @@ def _score(m, tolerance=10.0, samples=300):
     v = np.array([r["ambiguous"][tolerance] for r in
                   ambiguity(m, tolerances=(tolerance,), samples=samples).values()])
     return float(v.max() + 0.1 * v.mean())
+
+
+def pair_scale(n_bounds, rho):
+    """The pair_scale of cmapkit.palette for the 2N colours of mccp_pairs:
+    the two colours of each inner segment's pair are kept rho of the
+    spacing apart, and every other two colours the full spacing."""
+    n = 2 * n_bounds
+    w = np.ones((n, n))
+    for k in range(1, n_bounds):
+        w[2 * k - 1, 2 * k] = w[2 * k, 2 * k - 1] = rho
+    return w
+
+
+def _level(pair, view=PATH_VIEW):
+    """The two sRGB colours of a pair at their mean lightness J', each
+    keeping its hue and chroma as far as the gamut allows."""
+    ucs = CAM16UCS(view)
+    c = _jab(ucs, pair)
+    u = np.column_stack([np.full(len(c), c[:, 0].mean()) / ucs.K_L, c[:, 1:]])
+    return np.clip(linear_to_srgb(np.clip(ucs.to_linear(clip_chroma(ucs, u)), 0, 1)), 0, 1)
+
+
+def arrange_pairs(colours, n_bounds, same_lightness=False, verbose=False, **kwargs):
+    """The order along the map of the 2N colours of an MCCP palette made with
+    pair_scale(n_bounds, rho): the two outer colours (first and last) go to
+    the ends, either way round, and the N - 1 pairs to the inner segments in
+    every order and either direction; the arrangement for which the worst
+    observer's ambiguous share at a tolerance of 10 is least is kept. With
+    same_lightness, each pair is first brought to one lightness (_level).
+    Returns (segments for build_from_colours, score)."""
+    from itertools import permutations, product
+    rgb = np.asarray(colours, float)
+    outer = [rgb[0], rgb[-1]]
+    pairs = [rgb[2 * k - 1:2 * k + 1] for k in range(1, n_bounds)]
+    if same_lightness:
+        pairs = [_level(p) for p in pairs]
+    white = np.ones((n_bounds, 3))
+    kw = dict(dict(j_pivot=J_PIVOT["mccp"], j_max=J_MAX, n=300, per=24), **kwargs)
+    best = None
+    for ends in (outer, outer[::-1]):
+        for perm in permutations(range(n_bounds - 1)):
+            for flips in product((False, True), repeat=n_bounds - 1):
+                segs = ([ends[0]] + [pairs[i][::-1] if f else pairs[i]
+                                     for i, f in zip(perm, flips)] + [ends[1]])
+                v = _score(build_from_colours(segs, white, **kw))
+                if best is None or v < best[0]:
+                    best = (v, segs)
+    if verbose:
+        print(f"{n_bounds} bounds: score {best[0]:.4f}")
+    return best[1], best[0]
+
+
+def search_tints(segments, tint=8.0, step=15.0, sweeps=3, verbose=False, **kwargs):
+    """Pivot colours (sRGB) for the segments of build_from_colours: light
+    tints of chroma M' = tint (pivot_colours) whose hues make the worst
+    observer's ambiguous share at a tolerance of 10 least, by coordinate
+    descent on a grid of `step` degrees from the hues midway between the
+    neighbouring colours of each pivot."""
+    ucs = CAM16UCS(PATH_VIEW)
+    items = [np.asarray(c, float).reshape(-1, 3) for c in segments]
+    nb = len(items) - 1
+
+    def hue(rgb):
+        c = _jab(ucs, rgb)[0]
+        return np.exp(1j * np.arctan2(c[2], c[1]))
+
+    t = np.array([np.degrees(np.angle(hue(items[k][-1]) + hue(items[k + 1][0]))) % 360
+                  for k in range(nb)])
+    kw = dict(dict(j_pivot=J_PIVOT["mccp"], j_max=J_MAX, n=300, per=24), **kwargs)
+
+    def score(t):
+        return _score(build_from_colours(segments, pivot_colours(t, tint), **kw))
+
+    cur = score(t)
+    for _ in range(sweeps):
+        moved = False
+        for i in range(nb):
+            for g in np.arange(0, 360, step):
+                q = t.copy()
+                q[i] = g
+                v = score(q)
+                if v < cur - 1e-9:
+                    t, cur, moved = q, v, True
+        if not moved:
+            break
+    if verbose:
+        print(f"{nb} bounds: score {cur:.4f}, tints {t.tolist()}")
+    return pivot_colours(t, tint), cur
 
 
 def mccp_colours(n_bounds, pivots="search", tint=8.0, step=15.0, sweeps=3, palette_kw=None,
@@ -682,24 +849,164 @@ MCCP_COLOURS = {
 SPEED = 12.0       # e of equation (1a)
 J_PIVOT = {"hues": 95.0, "mccp": 90.0}     # J' of the bounds
 J_MAX = 85.0       # greatest J' of a segment colour of an MCCP map
+# The colours of the MCCP maps with turn pairs, by (bounds, rho, same
+# lightness): each inner segment turns through a pair of colours (a tuple of
+# two hex colours), found by cmapkit.palette with pair_scale(bounds, rho) in
+# mode 'image' and arranged by arrange_pairs; the pivots are tints found by
+# search_tints (tools/multi_maps.py pairs).
+MCCP_PAIRS = {
+    (1, 0.25, False): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (1, 0.25, True): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (1, 0.4, False): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (1, 0.4, True): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (1, 0.6, False): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (1, 0.6, True): dict(
+        segments=('#c3ff00', '#6000dc'),
+        pivots=('#f9e9cc',)),
+    (2, 0.25, False): dict(
+        segments=('#c3ff00', ('#df0000', '#a20000'), '#00a2ff'),
+        pivots=('#e9eafa', '#f6e5f6')),
+    (2, 0.25, True): dict(
+        segments=('#c3ff00', ('#bf0900', '#b91e18'), '#00a2ff'),
+        pivots=('#e3ecf7', '#f6e5f6')),
+    (2, 0.4, False): dict(
+        segments=('#0038ff', ('#26fff0', '#d9f900'), '#f90000'),
+        pivots=('#dfeef1', '#f1e7f9')),
+    (2, 0.4, True): dict(
+        segments=('#0038ff', ('#d6f500', '#62fff1'), '#f90000'),
+        pivots=('#ffe4df', '#dfeef1')),
+    (2, 0.6, False): dict(
+        segments=('#d9f900', ('#ff0d00', '#940073'), '#00b5ff'),
+        pivots=('#ffe5da', '#f9e9cc')),
+    (2, 0.6, True): dict(
+        segments=('#d9f900', ('#cd1200', '#b42c8e'), '#00b5ff'),
+        pivots=('#ede8fa', '#e8eed8')),
+    (3, 0.25, False): dict(
+        segments=('#6800d3', ('#07c7fe', '#00afc6'), ('#f35b00', '#ef0000'), '#d9f900'),
+        pivots=('#dff0e8', '#e3ecf7', '#f6e5f6')),
+    (3, 0.25, True): dict(
+        segments=('#6800d3', ('#27bcd3', '#00b9ed'), ('#fe1811', '#e25500'), '#d9f900'),
+        pivots=('#e8eed8', '#f3e6f8', '#ffe4e3')),
+    (3, 0.4, False): dict(
+        segments=('#1d32ff', ('#eac200', '#d2fb00'), ('#9b1b10', '#e80005'), '#00cdff'),
+        pivots=('#ffe3e8', '#f3ebcf', '#f3e6f8')),
+    (3, 0.4, True): dict(
+        segments=('#1d32ff', ('#c40300', '#b53125'), ('#fcd221', '#c3e900'), '#00cdff'),
+        pivots=('#ffe3e8', '#f3ebcf', '#e9eafa')),
+    (3, 0.6, False): dict(
+        segments=('#3a20fe', ('#a10900', '#ff77ff'), ('#d9f921', '#f9a600'), '#009a87'),
+        pivots=('#f9e9cc', '#e0edf5', '#f3ebcf')),
+    (3, 0.6, True): dict(
+        segments=('#3a20fe', ('#df4134', '#c242c6'), ('#ffc371', '#c2e000'), '#009a87'),
+        pivots=('#f3ebcf', '#fae4f3', '#dfefed')),
+    (4, 0.25, False): dict(
+        segments=('#1335ff', ('#9bff62', '#d9f900'), ('#0fbbff', '#00d4fe'), ('#a57f01',
+            '#e48200'), '#9b004c'),
+        pivots=('#e4efdd', '#dff0e8', '#ede8fa', '#ffe4e3')),
+    (4, 0.25, True): dict(
+        segments=('#1335ff', ('#4fc3ff', '#00caf2'), ('#b38b18', '#d27800'), ('#d6f600',
+            '#a8ff76'), '#9b004c'),
+        pivots=('#e4efdd', '#e4efdd', '#f3ebcf', '#dff0e8')),
+    (4, 0.4, False): dict(
+        segments=('#1d32ff', ('#b1ff00', '#bff6af'), ('#b47f00', '#ea874b'), ('#00a2b4',
+            '#00b8fe'), '#9b004d'),
+        pivots=('#f9e9cc', '#e8eed8', '#ede8fa', '#dff0e8')),
+    (4, 0.4, True): dict(
+        segments=('#1d32ff', ('#b4ff21', '#bef5ae'), ('#26afc2', '#00aaea'), ('#c38c18',
+            '#da7a3f'), '#9b004d'),
+        pivots=('#ededd3', '#e4efdd', '#e1f0e3', '#dfeef1')),
+    (4, 0.6, False): dict(
+        segments=('#6000dc', ('#00feff', '#908c00'), ('#008eb4', '#7fa2ff'), ('#ff9698',
+            '#ddf600'), '#9b1628'),
+        pivots=('#dff0e8', '#e6ebf9', '#f1e7f9', '#e9eafa')),
+    (4, 0.6, True): dict(
+        segments=('#6000dc', ('#ffb9b9', '#c7dd00'), ('#6c8fe9', '#2da0c8'), ('#bbb638',
+            '#00c9ca'), '#9b1628'),
+        pivots=('#f1e7f9', '#dfefed', '#e8eed8', '#e0edf5')),
+    (5, 0.25, False): dict(
+        segments=('#6000dc', ('#a9f1ff', '#73ffec'), ('#9b1a19', '#c10000'), ('#efb400',
+            '#f19800'), ('#6b8589', '#519281'), '#f557f8'),
+        pivots=('#e1f0e3', '#f4ebce', '#ededd3', '#e7efd9', '#e6ebf9')),
+    (5, 0.25, True): dict(
+        segments=('#6000dc', ('#6d878b', '#4f907f'), ('#fa9f12', '#e5ad00'), ('#b10500',
+            '#a72422'), ('#abf1ff', '#72ffec'), '#f557f8'),
+        pivots=('#ffe7cd', '#e4efdd', '#ffe6d5', '#e8eed8', '#e6ebf9')),
+    (5, 0.4, False): dict(
+        segments=('#608292', ('#b0ff7b', '#ece800'), ('#8edefb', '#ff0fff'), ('#00aa00',
+            '#6200da'), ('#a90000', '#833b35'), '#e1a497'),
+        pivots=('#ffe5da', '#f3ebcf', '#e3ecf7', '#e8eed8', '#ffe7cd')),
+    (5, 0.4, True): dict(
+        segments=('#608292', ('#adfc78', '#efeb0a'), ('#a50100', '#853d37'), ('#0a8700',
+            '#7e39f9'), ('#ff7df5', '#73c3df'), '#e1a497'),
+        pivots=('#ffe4e3', '#ffe4e3', '#e4efdd', '#f6e5f6', '#f3e6f8')),
+    (5, 0.6, False): dict(
+        segments=('#0038ff', ('#e9ea00', '#f8ad00'), ('#6dffea', '#7dd7ff'), ('#07a87c',
+            '#777575'), ('#c66bff', '#92007b'), '#ff0200'),
+        pivots=('#e9eafa', '#dff0e8', '#e0edf5', '#ffe5da', '#e0edf5')),
+    (5, 0.6, True): dict(
+        segments=('#0038ff', ('#d6d700', '#ffc25e'), ('#a2e0ff', '#5ef1dd'), ('#848281',
+            '#009970'), ('#9d44d4', '#bc369f'), '#ff0200'),
+        pivots=('#f1e7f9', '#dfefed', '#e1f0e3', '#f1e7f9', '#ffe3e7')),
+    (6, 0.25, False): dict(
+        segments=('#5100f3', ('#c3ff00', '#87f400'), ('#ff4ff4', '#c17cff'), ('#823b3c',
+            '#902350'), ('#1d9894', '#627f90'), ('#ff5000', '#00f7f9'), '#ccb899'),
+        pivots=('#f9e9cc', '#ffe4e3', '#f6e5f6', '#e4efdd', '#e1f0e3', '#f9e9cc')),
+    (6, 0.25, True): dict(
+        segments=('#5100f3', ('#678596', '#10928e'), ('#90fe19', '#bbf400'), ('#00ced0',
+            '#ff9474'), ('#c380ff', '#fc4cf1'), ('#823b3c', '#902350'), '#ccb899'),
+        pivots=('#f9e9cc', '#ffe4df', '#dfeef1', '#fee2ee', '#ffe3e8', '#ffe6d5')),
+    (6, 0.4, False): dict(
+        segments=('#004bff', ('#92007b', '#783f57'), ('#f90000', '#fb6200'), ('#d9f900',
+            '#f2cd00'), ('#00f1dc', '#a4f4ff'), ('#94979b', '#678f80'), '#f86dff'),
+        pivots=('#ffe7cd', '#ffe7cd', '#e8eed8', '#e8eed8', '#e4efdd', '#e5ebf9')),
+    (6, 0.4, True): dict(
+        segments=('#004bff', ('#92007b', '#783f57'), ('#8b8e92', '#709889'), ('#ff3628',
+            '#ea5b00'), ('#ceec00', '#ffd91b'), ('#26fbe5', '#9beaf5'), '#f86dff'),
+        pivots=('#f3ebcf', '#ededd3', '#f5ebce', '#fde7cc', '#e6efda', '#e9eafa')),
+    (6, 0.6, False): dict(
+        segments=('#4600ff', ('#86ff00', '#ff7600'), ('#f51da8', '#4d84a0'), ('#9f3b00',
+            '#823558'), ('#d1c99f', '#00bb7b'), ('#47fffc', '#74d4ff'), '#a985ff'),
+        pivots=('#ede8fa', '#ffe4df', '#e3ecf7', '#f3ebcf', '#dff0e8', '#e8eafa')),
+    (6, 0.6, True): dict(
+        segments=('#4600ff', ('#74dd00', '#ffa674'), ('#33d08e', '#bbb48b'), ('#893b5e',
+            '#963800'), ('#e9069f', '#568da9'), ('#9ddeff', '#2ff0ed'), '#a985ff'),
+        pivots=('#ede8fa', '#ededd3', '#f3ebcf', '#dff0e8', '#e1f0e3', '#dff0e8')),
+}
 WIDTH = 0.004      # w of equation (1a)
 
 
 @lru_cache(maxsize=32)
-def _light(n_bounds, hues, tints, speed, width, n, j_pivot):
+def _light(n_bounds, hues, tints, speed, width, n, j_pivot, turn):
+    kw = dict(turn=30.0) if turn is None else dict(turn_difference=turn)
     return build(n_bounds, "light", hues=hues, tints=tints, emphasis=speed, width=width,
-                 profile="inverse", n=n, j_range=(25.0, j_pivot))
+                 profile="inverse", n=n, j_range=(25.0, j_pivot), **kw)
 
 
 @lru_cache(maxsize=32)
-def _mccp(segments, pivots, speed, width, n, j_pivot, j_max):
+def _mccp(segments, pivots, speed, width, n, j_pivot, j_max, turn, chroma_turn):
+    """An MCCP map from hex colours; an inner segment given a pair of
+    colours (a tuple of two) turns through them."""
     from .space import hex_to_rgb
-    return build_from_colours(hex_to_rgb(list(segments)), hex_to_rgb(list(pivots)), turn=0.0,
-                              emphasis=speed, width=width, n=n, j_pivot=j_pivot, j_max=j_max)
+    segs = [hex_to_rgb(list(c)) if isinstance(c, tuple) else hex_to_rgb(c)[0]
+            for c in segments]
+    return build_from_colours(segs, hex_to_rgb(list(pivots)), turn=turn,
+                              chroma_turn=chroma_turn, emphasis=speed, width=width, n=n,
+                              j_pivot=j_pivot, j_max=j_max)
 
 
 def multimap(bounds, speed=SPEED, width=None, mode="range", scale=None, vmin=None, vmax=None,
-             colours="hues", j_pivot=None, j_max=None, hues=None, tints=None, n=1024):
+             colours="hues", rho=0.4, same_lightness=False, j_pivot=None, j_max=None,
+             turn=None, chroma_turn=0.0, hues=None, tints=None, n=1024):
     """A multi-diverging map for the given bounds, as (cmap, norm) for
     matplotlib.
 
@@ -713,20 +1020,40 @@ def multimap(bounds, speed=SPEED, width=None, mode="range", scale=None, vmin=Non
         bounds, linear to the limits of the data ('range') or by equation
         (2) ('saturate'); see multi_norm.
     colours: 'hues', the light scheme of build with the hues of LIGHT_HUES
-        (one to four bounds); or 'mccp', the colours of MCCP_COLOURS
-        through build_from_colours (one to six bounds), whose segments
-        differ in lightness as well as hue and are told apart better when
-        there are three or more bounds.
+        (one to four bounds); or 'mccp', colours chosen by MCCP (one to six
+        bounds), whose segments differ in lightness as well as hue and are
+        told apart better when there are three or more bounds.
+    rho, same_lightness: with colours 'mccp', the colours of each inner
+        segment. With rho 0.25, 0.4 (the default) or 0.6, each inner
+        segment turns through a pair of colours that MCCP keeps at least rho
+        of the spacing of the segments apart (MCCP_PAIRS, made with
+        pair_scale and arrange_pairs); with same_lightness the two colours
+        of a pair share one lightness. With rho None, each segment has one
+        colour (MCCP_COLOURS), and `turn` and `chroma_turn` apply. Which
+        setting serves best depends on the number of bounds and on how far
+        apart they lie in the data.
     j_pivot: the lightness J' of the bounds (default J_PIVOT: 95 for
         'hues', 90 for 'mccp').
     j_max: with colours 'mccp', the greatest J' of a segment colour
         (default J_MAX, 85); the lighter MCCP colours (lime, cyan, yellow)
         are darkened to it at their hue and chroma, which softens them but
         makes yellow olive. 100 leaves them as MCCP chose them.
+    turn, chroma_turn: for 'hues', and for 'mccp' with rho None, the turns
+        that make the two halves of an inner segment differ, which would
+        otherwise mirror each other, given as colour differences in
+        CAM16-UCS so that they are the same for every segment: `turn` along
+        the hue circle, about the colour at the middle of the segment, and
+        with colours 'mccp' `chroma_turn` along its chroma
+        (build_from_colours). By default 'mccp' maps with rho None have no
+        turn and 'hues' maps the hue turn of 30 degrees of version 0.3.0.
+        Either turn costs some separation between segments, and a large hue
+        turn can carry a segment across a named hue (yellow to green).
     hues, tints: with colours 'hues', the hues of the segments and pivot
         tints (degrees), in place of those of LIGHT_HUES.
 
-    In both, each bound is a light pivot with a tint of its own, each
+    In both, each bound is a light pivot with a faint tint (chroma M' of
+    about 8), which by eye looks white; the tints differ from bound to
+    bound by little, and with four or more MCCP bounds some coincide. Each
     segment runs from its bounds towards a colour of its own, and the two
     outer segments darken towards their ends.
     """
@@ -744,17 +1071,26 @@ def multimap(bounds, speed=SPEED, width=None, mode="range", scale=None, vmin=Non
     j_pivot = J_PIVOT[colours] if j_pivot is None else float(j_pivot)
     if colours == "mccp":
         j_max = J_MAX if j_max is None else float(j_max)
-        if nb not in MCCP_COLOURS:
-            raise ValueError(f"No stored MCCP colours for {nb} bounds (there are for "
-                             f"{sorted(MCCP_COLOURS)}); use mccp_colours and "
-                             "build_from_colours")
-        c = MCCP_COLOURS[nb]
-        m = _mccp(tuple(c["segments"]), tuple(c["pivots"]), float(speed), width, int(n),
-                  j_pivot, j_max)
-        cmap = m.colormap(name=f"cmapkit.multi.mccp{nb}")
+        if rho is None:
+            table, key, name = MCCP_COLOURS, nb, f"mccp{nb}"
+        else:
+            if turn is not None or chroma_turn:
+                raise ValueError("turn and chroma_turn apply to 'mccp' maps with rho None; "
+                                 "with rho the pairs of colours make the turns")
+            key = (nb, float(rho), bool(same_lightness))
+            table, name = MCCP_PAIRS, f"mccp{nb}-rho{rho:g}" + ("-sameJ" if same_lightness else "")
+        if key not in table:
+            raise ValueError(f"No stored MCCP colours for {key} (there are for "
+                             f"{sorted(table)}); use mccp_colours or pair_scale and "
+                             "arrange_pairs, with build_from_colours")
+        c = table[key]
+        segs = tuple(tuple(x) if isinstance(x, (list, tuple)) else x for x in c["segments"])
+        m = _mccp(segs, tuple(c["pivots"]), float(speed), width, int(n), j_pivot, j_max,
+                  0.0 if turn is None else float(turn), float(chroma_turn))
+        cmap = m.colormap(name=f"cmapkit.multi.{name}")
         return cmap, m.norm(bounds, mode=mode, scale=scale, vmin=vmin, vmax=vmax)
-    if j_max is not None:
-        raise ValueError("j_max applies to colours='mccp' only")
+    if j_max is not None or chroma_turn:
+        raise ValueError("j_max and chroma_turn apply to colours='mccp' only")
     if hues is None or tints is None:
         if nb not in LIGHT_HUES:
             raise ValueError(f"No stored hues for {nb} bounds (there are for "
@@ -763,6 +1099,6 @@ def multimap(bounds, speed=SPEED, width=None, mode="range", scale=None, vmin=Non
         hues = LIGHT_HUES[nb]["hues"] if hues is None else hues
         tints = LIGHT_HUES[nb]["tints"] if tints is None else tints
     m = _light(nb, tuple(float(h) for h in hues), tuple(float(t) for t in tints),
-               float(speed), width, int(n), j_pivot)
+               float(speed), width, int(n), j_pivot, None if turn is None else float(turn))
     cmap = m.colormap(name=f"cmapkit.multi.{nb}")
     return cmap, m.norm(bounds, mode=mode, scale=scale, vmin=vmin, vmax=vmax)

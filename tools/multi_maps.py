@@ -305,10 +305,36 @@ def gallery(out):
     print(path)
 
 
+def _pairs_solve(job):
+    from cmapkit.mccp import palette
+    nb, rho = job
+    rgb = palette(2 * nb, mode="image", pair_scale=multi.pair_scale(nb, rho)).rgb
+    return (nb, rho), rgb
+
+
+def _pairs_arrange(job):
+    (nb, rho), rgb, same = job
+    segs, score = multi.arrange_pairs(rgb, nb, same_lightness=same)
+    return dict(n_bounds=nb, rho=rho, same_lightness=same, score=score,
+                segments=[np.round(np.asarray(c), 6).tolist() for c in segs])
+
+
+def pairs(out, counts=(1, 2, 3, 4, 5, 6), rhos=(0.25, 0.4, 0.6)):
+    """MCCP turn pairs (multi.pair_scale, multi.arrange_pairs) for each number
+    of bounds and pair ratio rho, with the pairs free in lightness and held
+    to one lightness."""
+    from multiprocessing import Pool
+    with Pool(24) as pool:
+        solved = pool.map(_pairs_solve, [(nb, r) for nb in counts for r in rhos])
+        jobs = [(key, rgb, same) for key, rgb in solved for same in (False, True)]
+        res = pool.map(_pairs_arrange, jobs)
+    Path(out).write_text(json.dumps(res, indent=1))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["gallery", "search", "figures", "optimise", "around",
-                                   "mccp"])
+                                   "mccp", "pairs"])
     p.add_argument("--bounds", type=int, default=2)
     p.add_argument("--hues", default=None)
     p.add_argument("--out", default=".")
@@ -321,6 +347,8 @@ def main():
             res[s] = dict(hues=h, tints=t, score=v)
             print(s, res[s], flush=True)
         Path(args.out).write_text(json.dumps(res, indent=1))
+    elif args.cmd == "pairs":
+        pairs(args.out)
     elif args.cmd == "gallery":
         gallery(args.out)
     elif args.cmd == "mccp":

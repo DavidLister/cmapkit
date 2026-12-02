@@ -108,7 +108,11 @@ The N colours to be chosen are written $x_1, \dots, x_N$. Each carries a
 radius $r_i$, 1 by default, which states how much room the colour needs
 relative to the others. A colour drawn as a thin line is harder to
 distinguish than one drawn as a large marker (Szafir 2018), so it may be
-given a larger radius.
+given a larger radius. A pair of colours may also carry a factor $w_{ij}$,
+1 by default (`pair_scale`), on the spacing required of it. A factor below
+1 lets two colours that are meant to be related lie closer than the rest,
+as do the two colours through which a segment of a multi-diverging map of
+cmapkit.multi turns.
 
 Anchors $c_k$ are fixed colours that are not data colours: the background,
 the colour of text and axes, reference lines. Each has a clearance $d_k$, the
@@ -132,7 +136,7 @@ MCCP maximises the scale s subject to
 
 ```math
 \begin{aligned}
-\lVert x_i - x_j \rVert_o &\ge p_o\, s\,(r_i + r_j) && \text{for every pair and observer,} \\
+\lVert x_i - x_j \rVert_o &\ge p_o\, s\,(r_i + r_j)\, w_{ij} && \text{for every pair and observer,} \\
 \lVert x_i - c_k \rVert_o &\ge d_k\, r_i && \text{for every colour, anchor and observer,}
 \end{aligned}
 \tag{3}

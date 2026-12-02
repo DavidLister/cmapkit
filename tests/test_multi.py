@@ -84,7 +84,7 @@ def test_mccp_maps_for_one_to_six_bounds(nb):
     cmap, norm = multi.multimap(bounds, colours="mccp")
     t = np.asarray(norm(np.array(bounds, float)))
     assert np.all(np.diff(t) > 0) and 0 < t[0] and t[-1] < 1
-    assert cmap.name == f"cmapkit.multi.mccp{nb}"
+    assert cmap.name == f"cmapkit.multi.mccp{nb}-rho0.4"
 
 
 def test_mccp_maps_tell_segments_apart_better_than_hues_at_three_bounds():
@@ -127,3 +127,69 @@ def test_j_max_is_for_mccp_maps_only():
         multi.multimap([0.0, 1.0], j_max=80)
     cmap, _ = multi.multimap([0.0, 1.0], j_pivot=90)
     assert cmap.N == 1024
+
+
+def test_turns_make_the_halves_of_a_segment_differ():
+    def mirror(cmap, norm, bounds):
+        p = np.asarray(norm(np.array(bounds, float)))
+        f = np.linspace(0.1, 0.9, 20)
+        mid = (p[0] + p[1]) / 2
+        a = cmap(p[0] + f * (mid - p[0]))[:, :3]
+        b = cmap(p[1] - f * (p[1] - mid))[:, :3]
+        return float(np.abs(a - b).mean())
+    bounds = [0.0, 1.0, 2.0]
+    plain = mirror(*multi.multimap(bounds, colours="mccp", rho=None), bounds)
+    assert mirror(*multi.multimap(bounds, colours="mccp", rho=None, turn=10), bounds) > plain
+    assert mirror(*multi.multimap(bounds, colours="mccp", rho=None, chroma_turn=10),
+                  bounds) > plain
+    assert mirror(*multi.multimap(bounds, colours="mccp", rho=0.4), bounds) > plain
+    with pytest.raises(ValueError):
+        multi.multimap(bounds, colours="mccp", rho=0.4, turn=10)
+    with pytest.raises(ValueError):
+        multi.multimap(bounds, chroma_turn=10)
+
+
+def test_turns_are_equal_in_colour_difference_for_every_colour():
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import CAM16UCS, hex_to_rgb
+    ucs = CAM16UCS(PATH_VIEW)
+    for c in multi._jab(ucs, hex_to_rgb(list(multi.MCCP_COLOURS[5]["segments"]))):
+        c[0] = min(c[0], 85.0)
+        u = np.array([[c[0] / ucs.K_L, c[1], c[2]]])
+        c[1:] = multi.clip_chroma(ucs, u)[0, 1:]
+        for turn, chroma in ((10.0, 0.0), (0.0, 10.0)):
+            a, b = multi._about(ucs, c, turn, chroma)
+            assert np.linalg.norm(a - b) == pytest.approx(10.0, abs=1.0)
+
+
+
+@pytest.mark.parametrize("rho", [None, 0.25, 0.4, 0.6])
+@pytest.mark.parametrize("same", [False, True])
+def test_every_stored_mccp_setting_builds(rho, same):
+    if rho is None and same:
+        pytest.skip("same_lightness applies to pairs")
+    for nb in range(1, 7):
+        cmap, norm = multi.multimap(list(range(nb)), colours="mccp", rho=rho, same_lightness=same)
+        assert cmap.N == 1024
+    with pytest.raises(ValueError):
+        multi.multimap([0, 1], colours="mccp", rho=0.5)
+
+
+def test_same_lightness_pairs_share_one_lightness():
+    from cmapkit.hdrmaps.paths import PATH_VIEW
+    from cmapkit.space import CAM16UCS, hex_to_rgb
+    ucs = CAM16UCS(PATH_VIEW)
+    for (nb, rho, same), c in multi.MCCP_PAIRS.items():
+        pairs = [x for x in c["segments"] if isinstance(x, tuple)]
+        assert len(pairs) == nb - 1
+        if same:
+            for pair in pairs:
+                j = ucs(hex_to_rgb(list(pair)))[:, 0] * ucs.K_L
+                assert abs(j[0] - j[1]) < 1.0
+
+
+def test_pair_scale_marks_the_inner_pairs():
+    w = multi.pair_scale(3, 0.4)
+    assert w.shape == (6, 6)
+    assert w[1, 2] == w[2, 1] == w[3, 4] == 0.4
+    assert w[0, 1] == w[2, 3] == w[4, 5] == 1.0

@@ -54,6 +54,22 @@ def test_radius_reserves_room():
     assert d[0, 1:].min() >= 3 * s - 1e-3
 
 
+def test_pair_scale_lets_a_pair_come_closer():
+    w = np.ones((4, 4))
+    w[1, 2] = w[2, 1] = 0.4
+    p = cmapkit.palette(4, pair_scale=w, **FAST)
+    u = Space(viewing()).coords(p.rgb)[0]
+    d = np.linalg.norm(u[:, None] - u[None], axis=-1)
+    s = p.diagnostics["scale"]
+    others = [d[i, j] for i in range(4) for j in range(i + 1, 4) if (i, j) != (1, 2)]
+    assert min(others) >= 2 * s - 1e-3
+    assert d[1, 2] >= 2 * 0.4 * s - 1e-3
+    plain = cmapkit.palette(4, **FAST)
+    assert s > plain.diagnostics["scale"] - 1e-6
+    with pytest.raises(ValueError):
+        cmapkit.palette(4, pair_scale=np.ones((3, 3)), **FAST)
+
+
 def test_orderings():
     rng = np.random.default_rng(0)
     rgb = rng.random((8, 3))

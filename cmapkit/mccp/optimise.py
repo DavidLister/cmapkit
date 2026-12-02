@@ -63,6 +63,9 @@ class Problem:
     fixed_rgb: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))
     fixed_radii: np.ndarray = field(default_factory=lambda: np.zeros(0))
     bounds: object = None  # HueBounds, or None
+    # (n, n) factors on the required spacing of each pair of chosen colours,
+    # or None for all 1.
+    pair_scale: np.ndarray = None
 
     def __post_init__(self):
         self.radii = np.asarray(self.radii, dtype=float)
@@ -87,6 +90,10 @@ class Problem:
         self.pj = np.concatenate([j, n + fj.ravel()]).astype(int)
         allr = np.concatenate([self.radii, np.asarray(self.fixed_radii, dtype=float)])
         self.prr = allr[self.pi] + allr[self.pj]
+        if self.pair_scale is not None:
+            w = np.asarray(self.pair_scale, dtype=float)
+            free = self.pj < n
+            self.prr[free] *= w[self.pi[free], self.pj[free]]
         # Per observer: the required spacing of a pair is s * (r_i + r_j) * f_o.
         f = np.array([o.priority for o in self.space.observers], dtype=float)
         if np.any(f <= 0) or np.any(f > 1):
@@ -228,16 +235,28 @@ def _feasible_candidates(prob, cand):
     return cand[ok], u[:, ok], cap[ok]
 
 
-def _nearest_to_set(u_cand, u_set, r_cand, r_set, f=None):
+def _nearest_to_set(u_cand, u_set, r_cand, r_set, f=None, w_set=None):
     """Least scaled distance from each candidate to a set: (C,). f holds the
-    observer priorities."""
+    observer priorities, and w_set the factors on the spacing required of
+    the candidate from each member (the row of Problem.pair_scale)."""
     if u_set.shape[1] == 0:
         return np.full(u_cand.shape[1], np.inf)
     d = np.linalg.norm(u_cand[:, :, None, :] - u_set[:, None, :, :], axis=-1)
     d = d / (r_cand + r_set[None, None, :])
+    if w_set is not None:
+        d = d / w_set[None, None, :]
     if f is not None:
         d = d / f[:, None, None]
     return d.min(axis=(0, 2))
+
+
+def _w_set(prob, i, members):
+    """Factors on the spacing of colour i from the chosen colours `members`
+    and then the fixed colours, or None if there are none."""
+    if prob.pair_scale is None:
+        return None
+    w = np.asarray(prob.pair_scale, float)[i, list(members)]
+    return np.concatenate([w, np.ones(len(prob.fixed_rgb))])
 
 
 def farthest_point(prob, uc, cap):
@@ -253,7 +272,7 @@ def farthest_point(prob, uc, cap):
         r = prob.radii[i]
         u_set = np.concatenate([uc[:, chosen], prob.fixed_coords], axis=1)
         r_set = np.concatenate([prob.radii[:i], fr])
-        score = _nearest_to_set(uc, u_set, r, r_set, prob.priority)
+        score = _nearest_to_set(uc, u_set, r, r_set, prob.priority, _w_set(prob, i, range(i)))
         if np.all(np.isinf(score)):
             score = cap.copy()
         score[(cap < r) | taken] = -np.inf
@@ -274,7 +293,8 @@ def swap_search(prob, uc, cap, idx, sweeps=20):
             others = np.delete(idx, i)
             u_set = np.concatenate([uc[:, others], prob.fixed_coords], axis=1)
             r_set = np.concatenate([np.delete(prob.radii, i), fr])
-            near = _nearest_to_set(uc, u_set, prob.radii[i], r_set, prob.priority)
+            near = _nearest_to_set(uc, u_set, prob.radii[i], r_set, prob.priority,
+                                   _w_set(prob, i, np.delete(np.arange(prob.n), i)))
             near[others] = -np.inf
             near[cap < prob.radii[i]] = -np.inf
             cur = near[idx[i]]
@@ -682,7 +702,7 @@ SRGB_CLEARANCE = (20.0, 15.0)
 
 def make_problem(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, observers=None,
                  preset="screen", fixed=(), fixed_radii=None, ucs="UCS", lightness_weight=None,
-                 mode=None, text=None, replace_anchors=False):
+                 mode=None, text=None, replace_anchors=False, pair_scale=None):
     if n < 0:
         raise ValueError("n must be non-negative")
     background = to_hex(background)
@@ -732,6 +752,11 @@ def make_problem(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, obs
                    else np.asarray(fixed_radii, float))
     if fixed_radii.shape != (len(fixed),) or np.any(fixed_radii <= 0):
         raise ValueError("fixed_radii must be positive, one per fixed colour.")
+    if pair_scale is not None:
+        pair_scale = np.asarray(pair_scale, float)
+        if (pair_scale.shape != (n, n) or np.any(pair_scale <= 0)
+                or not np.allclose(pair_scale, pair_scale.T)):
+            raise ValueError("pair_scale must be a symmetric (n, n) array of positive numbers.")
     if bounds == "srgb":
         from ..bounds import bounds_for
         j_bg = float(space.ucs(hex_to_rgb(background))[0, 0]) * space.ucs.K_L
@@ -744,14 +769,19 @@ def make_problem(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, obs
     if bounds == "image":
         from ..bounds import image_bounds
         bounds = image_bounds(viewing(preset, background))
-    return Problem(n, space, anchors, radii, fixed_rgb, fixed_radii, bounds)
+    return Problem(n, space, anchors, radii, fixed_rgb, fixed_radii, bounds, pair_scale)
 
 
 def palette(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, observers=None,
             preset="screen", fixed=(), fixed_radii=None, starts=8, seed=0, grid=24,
             order=None, ucs="UCS", lightness_weight=None, mode="auto", power=np.inf,
-            use_cache=True, text=None, replace_anchors=False):
+            use_cache=True, text=None, replace_anchors=False, pair_scale=None):
     """Choose n colours. The formulation is given in docs/design.md.
+
+    pair_scale: a symmetric (n, n) array of factors on the spacing required
+    of each pair of colours, in place of 1 for every pair. A pair with
+    factor 0.4 is kept at least 0.4 of the spacing apart, for example two
+    colours that are to be related (the turn pairs of cmapkit.multi).
 
     anchors are added to the default anchors (the background with clearance
     20, and the text colour with clearance 15); with replace_anchors=True
@@ -775,7 +805,7 @@ def palette(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, observer
         import warnings
         warnings.warn("power= and ucs= are experimental options.", stacklevel=2)
     if use_cache:
-        cached = (None if text is not None or replace_anchors else
+        cached = (None if text is not None or replace_anchors or pair_scale is not None else
                   _from_cache(n, background, anchors, radii, observers, preset, fixed,
                               fixed_radii, starts, seed, grid, ucs, lightness_weight, mode,
                               power))
@@ -792,12 +822,12 @@ def palette(n, background=DEFAULT_BACKGROUND, anchors=None, radii=None, observer
             return Palette(rgb_to_hex(rgb), rgb, diag["min_distance"], diag["scale"], diag)
     prob = make_problem(n, background, anchors, radii, observers, preset, fixed, fixed_radii,
                         ucs, lightness_weight, None if mode == "standard" else mode, text,
-                        replace_anchors)
+                        replace_anchors, pair_scale)
     if n == 0:
         return Palette([], np.zeros((0, 3)), np.inf, np.inf, {})
-    if order is not None and np.ptp(prob.radii) > 0:
-        raise ValueError("order= would separate colours from their radii; "
-                         "when radii differ, the series must be put in order before the call.")
+    if order is not None and (np.ptp(prob.radii) > 0 or pair_scale is not None):
+        raise ValueError("order= would separate colours from their radii or pair scales; "
+                         "when these differ, the series must be put in order before the call.")
     if n == 1 and not len(prob.fixed_rgb):
         cand, uc, cap = _feasible_candidates(prob, candidate_grid(grid))
         rgb, log = cand[farthest_point(prob, uc, cap)], {}

@@ -35,12 +35,12 @@ simulated protan, deutan and tritan vision. The maps fall in two families.
 The module multi gives multi-diverging maps, for data with several
 critical values, such as a quantity whose values below 0, between 0 and 1,
 and above 1 mean different things. Each critical value, or bound, is shown
-by a light colour of its own, and each segment of the data between bounds
-by a colour of its own. The colour changes fastest near each bound, so that
+by a near-white colour, and each segment of the data between bounds by
+colours of its own. The colour changes fastest near each bound, so that
 the segment in which a value lies can be seen from its colour. The two
 outer segments run to minus and plus infinity.
 
-![The multi-diverging maps for one to six bounds, each in normal vision above simulated deutan vision, and two test fields](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/multi_maps.png?v=2cf0eae6)
+![The multi-diverging maps for one to six bounds, each in normal vision above simulated deutan vision, and two test fields](https://raw.githubusercontent.com/DavidLister/cmapkit/main/docs/img/multi_maps.png?v=9a1d23be)
 
 cmapkit works with matplotlib. Section 7 compares the palettes and maps
 with those in common use. The package is at the alpha stage (version
@@ -133,9 +133,10 @@ cmap, norm = cmapkit.multi.multimap([0, 1])            # bounds at 0 and 1
 plt.imshow(data, cmap=cmap, norm=norm)
 plt.colorbar(extend="both")
 
-cmapkit.multi.multimap([-1, 0, 1], colours="mccp")     # segment colours from MCCP
-cmapkit.multi.multimap([0, 1], speed=30, width=0.001)  # sharper at the bounds
-cmapkit.multi.multimap([0, 1], mode="saturate")        # every finite value has a colour
+cmapkit.multi.multimap([-1, 0, 1], colours="mccp")            # MCCP colours
+cmapkit.multi.multimap([-1, 0, 1], colours="mccp", rho=None)  # one MCCP colour per segment
+cmapkit.multi.multimap([0, 1], speed=30, width=0.001)         # sharper at the bounds
+cmapkit.multi.multimap([0, 1], mode="saturate")               # every finite value has a colour
 ```
 
 `multimap` returns a matplotlib colormap and a norm that puts each bound
@@ -146,9 +147,10 @@ value at a distance d beyond an outer bound is placed at the fraction
 d / (d + c) of the outer part of the map, so that the colour approaches the
 end of the map as the value tends to infinity; the scale c (`scale`) is by
 default the one at which the norm has no kink at the bound. `speed` and
-`width` set how sharply the colour changes at the bounds (Section 3.3).
-`j_pivot` sets the lightness of the bounds, and `j_max` the greatest
-lightness of the MCCP colours.
+`width` set how sharply the colour changes at the bounds, and `rho`,
+`same_lightness`, `turn` and `chroma_turn` how each segment between two
+bounds turns (Section 3.3). `j_pivot` sets the lightness of the bounds,
+and `j_max` the greatest lightness of the MCCP colours.
 
 ## 3. The colour maps
 
@@ -269,9 +271,13 @@ give the model, and `render` reports the noise shown.
 
 A multi-diverging map serves data with N bounds b_1 < ... < b_N, which
 divide it into N + 1 segments. Each bound is shown by a light colour, its
-pivot, tinted so that one bound can be told from another. Each segment
-runs from its pivots towards a colour of its own, and the two outer
-segments darken towards their ends. The colour is continuous. Its speed,
+pivot, of lightness J' 95 or 90 (for the two sets of colours below) and a
+faint tint, of chroma M' about 8. By eye the pivots look white. Their tints
+differ from bound to bound by colour differences of 4 to 16, and with four
+or more MCCP bounds some coincide, so that the colour near a bound shows
+that a bound is near more plainly than which bound it is. Each segment runs
+from its pivots towards colours of its own, and the two outer segments
+darken towards their ends. The colour is continuous. Its speed,
 the colour difference per unit of the colour bar, is
 
     v(x) = V [1 + (e - 1) w / (d(x) + w)],
@@ -284,14 +290,28 @@ the band about it in which the segment of a value cannot be told is
 narrow. As w tends to zero with (e - 1) w held, the map tends to one with
 a jump at each bound. The defaults are e = 12 and w = 0.004.
 
-Two sets of colours are given. With `colours="hues"`, for one to four
-bounds, each segment has a hue chosen by a search, and a chroma that is a
-fixed share of the greatest the screen can show at its lightness. With
-`colours="mccp"`, for one to six bounds, the segment colours are an MCCP
-palette made for colour maps (Section 4), whose colours differ in
-lightness as well as in hue; the lightest are darkened to a lightness J'
-of 85. The order of the colours along the map and the tints of the pivots
-are those, of all tried, for which the measure below is least.
+An inner segment is light at both of its ends, so that its two halves
+would mirror each other, and a value just above one bound would look like
+a value just below the next. Each segment therefore turns as it passes
+its colour. Two sets of colours are given. With `colours="hues"`, for one
+to four bounds, each segment has a hue chosen by a search, a chroma that is
+a fixed share of the greatest the screen can show at its lightness, and a
+turn of hue of 30 degrees across it. With `colours="mccp"`, for one to six
+bounds, the colours are an MCCP palette made for colour maps (Section 4),
+whose colours differ in lightness as well as in hue. By default MCCP
+chooses for each inner segment a pair of colours, through which the
+segment turns, and keeps the two colours of a pair at least the fraction
+ρ (`rho`, 0.4 by default) of the spacing of the segments apart. This uses
+a factor on the spacing required of chosen pairs of colours (`pair_scale`,
+Section 6). MCCP enforces only this least distance, so that the turns
+differ in size from segment to segment. With `same_lightness=True` the two
+colours of each pair are brought to one lightness, and with `rho=None`
+each segment has one MCCP colour, about which `turn` and `chroma_turn` set
+turns of hue and chroma of equal colour difference for every segment.
+Pairs with ρ of 0.25, 0.4 and 0.6 are stored. The lightest MCCP colours are
+darkened to J' 85. The order of the colours along the map and the tints of
+the pivots are those, of all tried, for which the measure below is
+least.
 
 The measure is the ambiguous share of the bar: the share of the bar at
 which the colour lies within a colour difference of 10 of some colour of
@@ -302,22 +322,29 @@ segments. Beyond that, lightness must separate them, and the MCCP colours
 do so better.
 
 Table 2. Ambiguous share of the bar, for the observer who fares worst, and
-length in normal vision, with the default settings.
+length in normal vision.
 
-| Bounds | Ambiguous, hues | Ambiguous, mccp | L hues | L mccp |
-|---|---|---|---|---|
-| 1 | 6 % | 8 % | 190 | 223 |
-| 2 | 12 % | 16 % | 292 | 274 |
-| 3 | 28 % | 13 % | 393 | 346 |
-| 4 | 45 % | 30 % | 510 | 416 |
-| 5 | | 27 % | | 466 |
-| 6 | | 39 % | | 532 |
+| Bounds | Ambiguous, hues | Ambiguous, mccp | Ambiguous, mccp with rho=None | L hues | L mccp |
+|---|---|---|---|---|---|
+| 1 | 6 % | 8 % | 8 % | 190 | 223 |
+| 2 | 12 % | 22 % | 16 % | 292 | 327 |
+| 3 | 28 % | 26 % | 13 % | 393 | 437 |
+| 4 | 45 % | 34 % | 30 % | 510 | 467 |
+| 5 | | 61 % | 27 % | | 745 |
+| 6 | | 69 % | 39 % | | 689 |
+
+The pairs make the two halves of each inner segment plainly different,
+which the author judged by eye the most useful setting in general. They
+cost a larger ambiguous share, above all with five or six bounds, where one
+colour per segment (`rho=None`) keeps the segments further apart. The best
+setting depends on the number of bounds and on their spacing in the data,
+and the settings are therefore left to the user.
 
 The maps were also lengthened by the optimiser of the other maps, freely
 and with each point held near the analytic curve. The optimised maps were
 9 to 28 per cent longer but looked duller and greyer to the author, and
 the analytic construction was kept. `tools/multi_maps.py` draws the figure
-and repeats the searches.
+and repeats the searches and the choice of the pairs.
 
 ## 4. Method of the palettes
 
@@ -396,6 +423,7 @@ palette.
 | `observers` | Simulated observers, for example `[cmapkit.Observer("deutan", 1.0, 0.6)]`: type, severity from 0 to 1, and fraction of the normal-vision separation guaranteed. `[]` designs for normal vision alone. |
 | `radii` | One number per colour. A colour with a larger radius is kept further from the others and from the background. |
 | `fixed` | Colours already in use, which the new colours are kept apart from. |
+| `pair_scale` | A symmetric N by N array of factors on the spacing required of each pair of colours, 1 by default. A pair with factor 0.4 may lie 0.4 of the spacing apart, for colours meant to be related. |
 | `anchors` | Further colours to keep clear of, each `cmapkit.Anchor(colour, clearance)`, added to the background and text anchors (clearances 20 and 15). `replace_anchors=True` replaces those. |
 | `mode` | `'auto'` (the default, currently the same as `'srgb'`), `'srgb'`, or `'standard'`. The standard mode uses unweighted CAM16-UCS, one lightness limit for all hues, and normal vision only unless observers are given. |
 
@@ -542,7 +570,10 @@ section.
 - The multi-diverging maps rest on a measure of the identification of
   segments devised for them, and on the author's judgement by eye; neither
   has been tested with readers. With four or more bounds the observer who
-  fares worst cannot tell the segment over a quarter or more of the bar.
+  fares worst cannot tell the segment over a quarter or more of the bar,
+  and over two thirds with the pairs of the default MCCP maps at five or
+  six bounds. The bounds are faint tints that look white and differ little
+  from one another.
   The fast change of colour at a bound also shows noise near the bound
   more plainly, and may be read as an edge in the data (Kovesi 2015).
 - The optima found for both palettes and maps are local. Palettes from
